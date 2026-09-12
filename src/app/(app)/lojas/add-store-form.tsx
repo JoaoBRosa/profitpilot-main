@@ -7,6 +7,7 @@ import {
   COGS_MODES,
   COGS_MODE_LABELS,
   COGS_INPUT_CURRENCIES,
+  type CogsMode,
 } from "@/lib/cogs-modes";
 import { DecimalInput } from "@/components/decimal-input";
 import { SHOPIFY_REQUIRED_SCOPES } from "@/lib/shopify-scopes";
@@ -81,6 +82,8 @@ export function AddStoreForm({
   const [bankrollMode, setBankrollMode] = useState<"workspace" | "own">(
     "workspace",
   );
+  const [cogsMode, setCogsMode] = useState<CogsMode>("shopify");
+  const [cogsPercent, setCogsPercent] = useState("");
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
@@ -309,16 +312,45 @@ export function AddStoreForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className={labelCls}>Como vais preencher o COGS?</label>
-            <select name="cogsMode" defaultValue="shopify" className={inputCls}>
+            <select
+              name="cogsMode"
+              value={cogsMode}
+              onChange={(e) => setCogsMode(e.target.value as CogsMode)}
+              className={inputCls}
+            >
               {COGS_MODES.map((m) => (
                 <option key={m} value={m}>
                   {COGS_MODE_LABELS[m]}
                 </option>
               ))}
             </select>
+            {cogsMode === "percent" && (
+              <div className="mt-3">
+                <label className={labelCls}>
+                  % da receita usada como COGS
+                </label>
+                <input
+                  type="number"
+                  name="cogsPercent"
+                  inputMode="decimal"
+                  min={0}
+                  max={100}
+                  step="0.1"
+                  required
+                  value={cogsPercent}
+                  onChange={(e) => setCogsPercent(e.target.value)}
+                  className={inputCls}
+                  placeholder="ex.: 30"
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  COGS = esta % da receita bruta de cada venda. Os reembolsos
+                  entram no P&amp;L no dia em que são emitidos.
+                </p>
+              </div>
+            )}
             <p className="mt-1 text-xs text-muted-foreground">
-              Por encomenda ou por dia: o top produtos na dashboard passa a ser por
-              unidades vendidas.
+              Por encomenda, por dia ou % da receita: o top produtos na
+              dashboard passa a ser por unidades vendidas.
             </p>
           </div>
           <div>

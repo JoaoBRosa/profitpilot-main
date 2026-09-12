@@ -125,8 +125,8 @@ export async function loadProfitSheetExportData(
       cogs: 0,
     };
 
-    /** Gross Revenue = REV + reembolsos para Net Revenue (D) = REV da app. */
-    const grossRevenue = roundMoney(orders.revenue + orders.refunds);
+    /** Gross Revenue = vendas do dia; Refunds = emitidos nesse dia. */
+    const grossRevenue = roundMoney(orders.revenue);
     updates.push({
       sheet: sheetName,
       row,

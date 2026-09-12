@@ -8,7 +8,7 @@ Criar uma plataforma centralizada para gestão e análise de **múltiplas lojas 
 
 * **Visão consolidada** — ver todas as lojas ao mesmo tempo num único dashboard, e fazer drill-down loja a loja.
 * **Histórico permanente** — guardar todos os dados (mesmo de lojas removidas ou de plataformas que cancelaste), sem depender da retenção limitada da Shopify/WooCommerce.
-* **Lucro real (Net Profit)** — não apenas revenue bruto, mas o lucro depois de COGS, envio, taxas de pagamento, ad spend, chargebacks, custos de apps e impostos. **REV** nas métricas = vendas líquidas (Shopify Net sales) de encomendas **já pagas** (`paid`, parcialmente pagas/reembolsadas), usando `currentSubtotalPriceSet` / total actual (reflete edições de encomenda). **Pendentes** (ex. Multibanco à espera) ficam em `/pedidos` mas **não entram** em REV/lucro até pagarem; **expiradas/anuladas** são removidas no sync.
+* **Lucro real (Net Profit)** — não apenas revenue bruto, mas o lucro depois de COGS, envio, taxas de pagamento, ad spend, chargebacks, custos de apps e impostos. **REV** nas métricas = vendas **brutas** do dia da encomenda (`currentSubtotalPriceSet` / total actual, encomendas já pagas). **Reembolsos** entram no P&L no **dia em que são emitidos** (`refund.createdAt` / `refundLines.refundedAt`), não no dia da venda. **Pendentes** (ex. Multibanco à espera) ficam em `/pedidos` mas **não entram** em REV/lucro até pagarem; **expiradas/anuladas** são removidas no sync.
 
 > Alternativa própria ao **Triple Whale** e **Polar Analytics**, focada em dropshipping, com controlo total dos dados.
 
@@ -276,7 +276,7 @@ Organização orientada ao lucro (alinhada com o design system — sóbria, sem 
 1. **KPIs principais** (grelha responsiva, até 6 por linha): **Faturamento**, **Net Profit** (card destacado — borda accent, valor maior), **Custos totais**, **Margem %**, **Ad Spend**, **ROAS**.
 2. **Gráfico «Lucro líquido» + painel «Repartição de custos»** lado a lado (`lg:grid-cols-3` — gráfico ocupa 2/3, painel 1/3; empilham no telemóvel).
    * Com **2+ lojas** no consolidado: toggle **Por loja** / **Total**. Períodos longos (≥45 dias) agregam por **mês** com eixo jan, fev, mar…; meses **sem actividade = 0** para a linha crescer desde zero. Escala Y do lucro ancora em **0**. Dia em curso excluído do gráfico.
-   * O painel mostra Faturamento, cada custo real (custo de produto, envio, taxas, anúncios, despesas operacionais) com barra proporcional e % da receita, **Custos totais** e **Lucro líquido** em destaque. Reembolsos aparecem em rodapé como informativo (já estão na receita líquida).
+   * O painel mostra Faturamento, cada custo real (custo de produto, envio, taxas, anúncios, despesas operacionais, **reembolsos emitidos no período**) com barra proporcional e % da receita, **Custos totais** e **Lucro líquido** em destaque.
 3. **Metas do mês** (se configuradas) e **tabela comparativa loja a loja**.
 4. **Ver mais métricas** (painel expansível): BER, Margem contrib. %, COGS, Envio, Taxas, Refunds, Encomendas, AOV, MER, POAS, etc.
 
@@ -284,9 +284,9 @@ Organização orientada ao lucro (alinhada com o design system — sóbria, sem 
 
 ## Métricas principais (agregadas)
 
-* Faturamento (vendas líquidas — subtotal após descontos, sem envio/IVA, menos reembolsos)
+* Faturamento (vendas brutas do período — subtotal após descontos, sem envio/IVA; reembolsos são linha à parte no dia de emissão)
 * **Net Profit (lucro real)** · **Margem de lucro (%)**
-* **Custos totais** (produto + envio + taxas + anúncios + despesas operacionais)
+* **Custos totais** (produto + envio + taxas + anúncios + despesas operacionais + reembolsos emitidos)
 * Orders
 * AOV (Average Order Value)
 * Conversion Rate
@@ -352,6 +352,7 @@ Net Profit =
 | `variant` | Manual / CSV por variante | Por lucro |
 | `order` | COGS total por encomenda em `/cogs` | **Por unidades vendidas** |
 | `day` | COGS total por dia civil (fuso da loja) em `/cogs` | **Por unidades vendidas** |
+| `percent` | % da receita bruta (`cogsPercent`, 0–100) em Definições | **Por unidades vendidas** |
 
 * **Moeda de entrada** — EUR ou USD no setup (`cogsInputCurrency`). Valores em USD convertem com taxa do dia (Frankfurter/ECB; moedas fora da ECB, ex. RSD, via API secundária; fallback fixo se tudo falhar).
 * **Dashboard sempre em EUR** (moeda base do workspace) — encomendas de lojas Shopify em USD/GBP/etc. guardam `amountsBase` no sync; revenue, COGS, envio e taxas entram convertidos no lucro.
@@ -360,13 +361,14 @@ Net Profit =
 * Importar COGS via **CSV** (modos `shopify` / `variant`)
 * **COGS por encomenda** — `manualCogs` na order, convertido para moeda base; lucro usa este valor em vez da soma das linhas.
 * **COGS por dia** — coleção `manualCogsDays` (espelho do ad spend manual); um valor por dia com vendas.
+* **COGS em % da receita** — modo `percent` + `cogsPercent`. O custo de cada encomenda é `receita bruta × %` (receita bruta = líquida + reembolsos da encomenda). Aplica-se no sync e, ao guardar em Definições, às vendas já importadas (excepto COGS manual por encomenda). Entra no P&L como as outras lojas com COGS na order. Não mistura taxa UE automática nem força modo `day` com 2+ países de sessões.
 * **Taxa alfandegária UE (Win-Win)** — 3 € por encomenda paga em lojas com COGS `shopify` desde **2026-06-26**, soma ao COGS do dia (conta **logo** no report diário / coach). Se a encomenda for **cancelada ou reembolsada sem ter sido enviada**, o sync incremental **corrige** e a taxa deixa de contar; `voided`/`expired` saem da BD. Já enviadas (`fulfilled` / `partially_fulfilled`) mantêm a taxa mesmo com reembolso posterior. O mercado UE vem do **país das sessões** (Definições → «Países das sessões»): com **1 país** UE (ex. `BE`) → todas as encomendas pagas elegíveis; fora UE → nenhuma; vazio (mundo) → fallback por `shippingCountryCode`. Com **2+ países** o automático pode continuar até existir encomenda noutro país de sessões; aí `cogsMode` passa a `day` e a taxa automática **desliga-se** (COGS já gravados nas encomendas mantêm-se). Lojas COGS manual (`variant` / `order` / `day`) **não** incluem esta taxa. Painel informativo na dashboard/Métricas/Notas. Botão «Atualizar países de envio» em Definições só aparece no fallback (país das sessões vazio).
 * **COGS histórico** — coleção `cogsHistory` com versões por variante (`effectiveFrom` / `effectiveTo`). O lucro de cada encomenda usa o custo válido na **data da venda**; quando o fornecedor muda o preço, só se ajustam vendas a partir de `effectiveFrom` (não se reescreve o passado antes dessa data).
 * **COGS no dia + correcção no sync** — modos `shopify`, `variant` e `order`: o custo de produto **conta logo** no dia em que a encomenda é paga (report diário / coach), mesmo ainda por processar. Se depois for **cancelada ou reembolsada sem ter sido enviada**, o sync incremental (`cancelledAt` / `refunded` + ainda `unfulfilled`) **reverte o COGS** (zera linhas/`amountsBase` e limpa `manualCogs`). Encomendas `voided`/`expired` continuam a ser removidas da BD. A **taxa UE** (3 €) segue a mesma lógica. Modo `day` mantém a lógica própria.
 * **Fornecedor externo (ex. Primeflow → Shopify)** — custo/preço entra via `InventoryItem.unitCost` e `variant.price` na Shopify. Quando o fornecedor faz desconto, a app regista `effectiveFrom` com `inventoryItem.updatedAt` / `variant.updatedAt` (quando a Shopify actualizou), não a hora do nosso sync. Cada sync rever variantes **já vendidas** para apanhar alterações tardias; `assimilatePendingCogsForStore` corrige encomendas a partir dessa data.
 * **Preço de venda histórico** — coleção `priceHistory` com o mesmo modelo de vigência. Cada linha de encomenda guarda `unitPrice` e `unitCost` no momento da importação; re-syncs não sobrescrevem snapshots já confirmados (>0). O backfill `backfillOrderLinePricesForStore` repõe preços antigos a partir do `originalUnitPriceSet` da Shopify (correção de dados importados antes desta regra).
 * **Fallback catálogo (preço e COGS)** — ao importar variantes vendidas da Shopify, se a variante não tiver preço/custo: usa outra variante do mesmo produto ou o preço mínimo do produto (`priceRangeV2`). Nas encomendas, linhas sem preço/custo preenchem-se via resolver (inclui variante irmã). Quando o catálogo muda num sync, `assimilatePendingCogsForStore` / `assimilatePendingPricesForStore` actualizam linhas vendidas que ainda estavam a 0. **Variante** = combinação cor/tamanho na Shopify. Sync incremental: só variantes novas + 1 lote de 50 para rever descontos; importação inicial percorre todas em lotes.
-* **Página COGS** — painel conforme o modo: variantes em falta, tabela de encomendas, dias desde importação, ou taxas EU por categoria (modos shopify/variant).
+* **Página COGS** — painel conforme o modo: variantes em falta, tabela de encomendas, dias desde importação, percentagem da receita, ou taxas EU por categoria (modos shopify/variant).
 * **Assimilação automática** — só nos modos `shopify` e `variant`; em `order`/`day` o utilizador preenche manualmente.
 * **Sync manual/cron** — só o modo `shopify` importa `InventoryItem.unitCost` da Shopify; em `day`/`order`/`variant` o sync salta essa fase (mais rápido).
 * **Aviso de COGS em falta** (dashboard / «Gerir custos») — conforme o modo: variantes sem custo (`shopify`/`variant`), encomendas sem `manualCogs` (`order`), ou dias com vendas sem registo (`day`). A contagem respeita o **período seleccionado** (modo `day` já não soma desde a importação). Ao clicar, `/cogs` abre o painel do modo da loja com o que falta em primeiro.
@@ -630,11 +632,11 @@ Principais dificuldades: 0
 |---|---|
 | DIA | Dia selecionado |
 | LOJA | URL público da loja (`displayUrl`, ex. `minhaloja.com`) |
-| REV | Vendas líquidas do dia (subtotal após descontos − reembolsos já na encomenda) — **só encomendas pagas**, dia da venda |
-| COGS | Custo dos produtos vendidos no dia (cost per item × unidades) |
-| REFUNDS | Reembolsos **emitidos** nesse dia (`refund.createdAt` Shopify) — informativo; a REV já é líquida |
+| REV | Vendas **brutas** do dia (subtotal após descontos) — **só encomendas pagas**, dia da venda; reembolsos posteriores **não** reduzem este valor |
+| COGS | Custo dos produtos vendidos no dia (cost per item × unidades, ou % da receita no modo `percent`) |
+| REFUNDS | Reembolsos **emitidos** nesse dia (`refund.createdAt` Shopify) — linha do P&L, não informativo |
 | ADSPEND | Valor **só** quando registado em Anúncios (`manualAdSpend`); dias por preencher mostram `—` e **não** entram no lucro |
-| PROFIT | Net Profit = REV − COGS − envio − taxas − ad spend − **reembolsos emitidos nesse dia** (quando registado); aviso se faltar COGS em produtos vendidos nesse dia |
+| PROFIT | Net Profit = REV − COGS − envio − taxas − ad spend − **reembolsos emitidos nesse dia**; aviso se faltar COGS em produtos vendidos nesse dia |
 | SESSÕES | ShopifyQL (`read_reports`), filtradas pelos **países das sessões** (`analyticsSessionCountries`; vazio = mundo); com 2+ países a dashboard **soma**; o report **separa** ATC/CVR por país |
 | ATC % | `sessões com add to cart / sessões` — mesma origem e **mesmo filtro de país(es)** que SESSÕES |
 | REACHED CHECKOUT % | `sessões que chegaram ao checkout / sessões` — mesma origem e **mesmo filtro de país(es)** |

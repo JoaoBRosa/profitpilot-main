@@ -45,7 +45,7 @@ export default async function CogsPage({
   if (!user) return null;
 
   const stores = await Store.find(activeStoreQueryForUser(user))
-    .select("name currency cogsMode cogsInputCurrency workspaceId importStartDate createdAt ianaTimezone")
+    .select("name currency cogsMode cogsPercent cogsInputCurrency workspaceId importStartDate createdAt ianaTimezone")
     .lean();
   const scoped =
     storeId && canAccessStore(user.storeAccess, storeId)
@@ -189,15 +189,21 @@ export default async function CogsPage({
           </p>
         )}
         <p className="mt-1 text-sm text-muted-foreground">
-          {activeMode === "order"
+            {activeMode === "order"
             ? "Preenche o custo total de cada encomenda. O lucro usa estes valores."
             : activeMode === "day"
               ? "Preenche o COGS total por dia civil (fuso da loja)."
-              : scoped
+              : activeMode === "percent"
+                ? `COGS = ${
+                    scoped?.cogsPercent != null
+                      ? `${String(scoped.cogsPercent).replace(".", ",")}%`
+                      : "—%"
+                  } da receita bruta de cada venda. Alteras a percentagem em Definições.`
+                : scoped
                 ? "Produtos vendidos nesta loja sem custo definido."
                 : showVariantTable
                   ? "Produtos vendidos sem custo (lojas Shopify ou por variante)."
-                  : "Selecciona uma loja para gerir COGS por dia ou por encomenda."}
+                  : "Selecciona uma loja para gerir COGS por dia, por encomenda ou em % da receita."}
         </p>
         {showEuCustomsFeeInfo && scoped && (
           <p className="mt-2 text-sm text-muted-foreground">
@@ -221,9 +227,11 @@ export default async function CogsPage({
             ? "order"
             : activeMode === "day"
               ? "day"
-              : showVariantTable
-                ? "variant"
-                : null
+              : activeMode === "percent"
+                ? "percent"
+                : showVariantTable
+                  ? "variant"
+                  : null
         }
         missingCount={rows.length}
         manualStoreLinks={
@@ -256,6 +264,30 @@ export default async function CogsPage({
         }
         main={
           <>
+            {scoped && activeMode === "percent" && (
+              <PageTabCard>
+                <h2 className="text-lg font-semibold">
+                  COGS em percentagem da receita
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Cada venda usa{" "}
+                  {scoped.cogsPercent != null
+                    ? `${String(scoped.cogsPercent).replace(".", ",")}%`
+                    : "a percentagem definida"}{" "}
+                  da receita bruta como custo de produto. Os reembolsos não
+                  alteram o COGS do dia da venda — entram no P&amp;L no dia em
+                  que a Shopify os emite.
+                </p>
+                <p className="mt-3 text-sm">
+                  <Link
+                    href={`/definicoes?store=${String(scoped._id)}`}
+                    className="font-medium text-accent hover:underline"
+                  >
+                    Alterar a percentagem nas definições da loja
+                  </Link>
+                </p>
+              </PageTabCard>
+            )}
             {scoped && activeMode === "order" && (
               <PageTabCard>
                 <div className="mb-4">

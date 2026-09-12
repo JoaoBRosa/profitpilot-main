@@ -340,7 +340,10 @@ export async function buildPortfolioSummary(
     row.profitRank = i + 1;
   });
 
-  const netProfit = calcNetProfit(totalAgg, totalAgg.adSpend);
+  const netProfit = calcNetProfit(
+    { ...totalAgg, refunds: totalAgg.refunds },
+    totalAgg.adSpend,
+  );
   const margin =
     totalAgg.revenue > 0 ? (netProfit / totalAgg.revenue) * 100 : 0;
   const roas =
@@ -365,7 +368,8 @@ export async function buildPortfolioSummary(
         totalAgg.cogs +
           totalAgg.shipping +
           totalAgg.fees +
-          totalAgg.adSpend,
+          totalAgg.adSpend +
+          totalAgg.refunds,
       ),
     },
     {

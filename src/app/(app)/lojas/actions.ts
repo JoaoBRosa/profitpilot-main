@@ -31,6 +31,7 @@ import {
   isCogsInputCurrency,
   isCogsMode,
 } from "@/lib/cogs-modes";
+import { isValidCogsPercent } from "@/lib/cogs-percent";
 import { normalizeFeeConfig, type FeeScheduleEntry } from "@/lib/fee-schedule";
 import { dateKeyInTimezone, normalizeStoreTimezone } from "@/lib/store-timezone";
 import { parseDateInput } from "@/lib/period";
@@ -67,6 +68,14 @@ const schema = z.object({
   transactionFeePercent: zLocaleNumber(z.number().min(0).max(100)),
   workspaceId: z.string().trim().optional(),
   cogsMode: z.enum(COGS_MODES).optional(),
+  cogsPercent: z.preprocess(
+    (v) => {
+      if (v === "" || v === null || v === undefined) return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    },
+    z.number().min(0).max(100).nullable(),
+  ),
   cogsInputCurrency: z.enum(["EUR", "USD"]).optional(),
   /** `workspace` = sem saldo inicial (usa lucro/caixa do workspace). `own` = banca própria. */
   bankrollMode: z.enum(["workspace", "own"]).optional(),
@@ -96,6 +105,7 @@ export async function addStoreAction(
     transactionFeePercent: formData.get("transactionFeePercent"),
     workspaceId: formData.get("workspaceId") ?? "",
     cogsMode: String(formData.get("cogsMode") ?? ""),
+    cogsPercent: formData.get("cogsPercent") ?? "",
     cogsInputCurrency: String(formData.get("cogsInputCurrency") ?? ""),
     bankrollMode: String(formData.get("bankrollMode") ?? "workspace"),
     startingBalance: formData.get("startingBalance") ?? "0",
@@ -120,6 +130,13 @@ export async function addStoreAction(
   const cogsMode = isCogsMode(parsed.data.cogsMode ?? "")
     ? parsed.data.cogsMode
     : defaultCogsMode();
+  if (cogsMode === "percent" && !isValidCogsPercent(parsed.data.cogsPercent)) {
+    return {
+      error: "Indica a percentagem da receita a usar como COGS (0–100).",
+    };
+  }
+  const cogsPercent =
+    cogsMode === "percent" ? parsed.data.cogsPercent : null;
   const cogsInputCurrency = isCogsInputCurrency(
     parsed.data.cogsInputCurrency ?? "",
   )
@@ -225,6 +242,7 @@ export async function addStoreAction(
     displayUrl: normalizeDisplayUrl(displayUrl),
     currency: shop.currencyCode || "EUR",
     cogsMode,
+    cogsPercent,
     cogsInputCurrency,
     credentials,
     scopes: grantedScopes,

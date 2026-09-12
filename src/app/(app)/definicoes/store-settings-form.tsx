@@ -83,7 +83,8 @@ export function StoreSettingsForm({
     store.cogsPercent != null ? String(store.cogsPercent) : "",
   );
   const multiCountry = selectedCountries.length > 1;
-  const forceDayCogs = store.forceDayCogs && multiCountry;
+  const forceDayCogs =
+    store.forceDayCogs && multiCountry && cogsMode !== "percent";
   const effectiveCogsMode = forceDayCogs ? "day" : cogsMode;
 
   const selectedLabels = useMemo(() => {
@@ -253,7 +254,7 @@ export function StoreSettingsForm({
                 <option
                   key={m}
                   value={m}
-                  disabled={forceDayCogs && m !== "day"}
+                  disabled={forceDayCogs && m !== "day" && m !== "percent"}
                 >
                   {COGS_MODE_LABELS[m]}
                 </option>
@@ -285,10 +286,10 @@ export function StoreSettingsForm({
                   />
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Aplica-se a todas as encomendas desta loja (novas e já
-                  sincronizadas) assim que guardares — substitui o custo por
-                  artigo. Encomendas com COGS manual por dia/encomenda
-                  mantêm-se como estão.
+                  COGS = esta % da receita bruta de cada encomenda (antes dos
+                  reembolsos). Aplica-se já às vendas sincronizadas ao
+                  guardares. Reembolsos entram no P&amp;L no dia em que são
+                  emitidos, sem mexer neste custo do dia da venda.
                 </p>
               </div>
             )}

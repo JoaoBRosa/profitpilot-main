@@ -56,6 +56,10 @@ describe("requiresManualDayCogs / cogsModeForSessionCountries", () => {
       "day",
     );
     assert.equal(cogsModeForSessionCountries(["BE"], "shopify"), "shopify");
+    assert.equal(
+      cogsModeForSessionCountries(["BE", "FR"], "percent", { forceDay: true }),
+      "percent",
+    );
   });
 });
 

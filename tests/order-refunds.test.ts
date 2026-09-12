@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mergeDailyAggWithRefundIssuance } from "../src/lib/order-refunds.ts";
 
 describe("mergeDailyAggWithRefundIssuance", () => {
-  it("subtrai reembolsos emitidos do lucro do dia sem alterar REV", () => {
+  it("coloca reembolsos no dia de emissão sem alterar a REV bruta da venda", () => {
     const orders = new Map([
       [
         "2026-08-15",

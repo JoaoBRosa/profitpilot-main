@@ -36,8 +36,8 @@ const zeroAgg = (): DailyOrderAgg => ({
 export { grossRevenueSumBaseExpr };
 
 /**
- * Junta vendas (dia da encomenda, REV líquida) com reembolsos informativos (dia de emissão).
- * A REV não é alterada — refunds já estão reflectidos no netRevenue das encomendas.
+ * Junta vendas (dia da encomenda, REV bruta) com reembolsos no dia de emissão.
+ * O lucro do dia subtrai os reembolsos emitidos nesse dia.
  */
 export function mergeDailyAggWithRefundIssuance(
   orderByDay: Map<string, DailyOrderAgg>,

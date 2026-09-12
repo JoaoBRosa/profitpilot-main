@@ -79,7 +79,7 @@ export async function buildWorkspaceAlerts(
 
   const stores = await Store.find(storeQuery)
     .select(
-      "name workspaceId cogsMode lastSyncError lastSessionMetricsError payoutsError importStartDate createdAt ianaTimezone",
+      "name workspaceId cogsMode cogsPercent lastSyncError lastSessionMetricsError payoutsError importStartDate createdAt ianaTimezone",
     )
     .lean();
 

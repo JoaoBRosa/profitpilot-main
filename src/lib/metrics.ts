@@ -6,9 +6,9 @@ import { Store } from "@/models/Store";
 import { Workspace } from "@/models/Workspace";
 import { Order } from "@/models/Order";
 import { Payout } from "@/models/Payout";
-import { netRevenueSumExpr, orderNetRevenue } from "@/lib/order-revenue";
+import { orderNetRevenue } from "@/lib/order-revenue";
 import {
-  netRevenueSumBaseExpr,
+  grossRevenueSumBaseExpr,
   shippingSumBaseExpr,
   feesSumBaseExpr,
   cogsSumBaseExpr,
@@ -30,8 +30,8 @@ import {
   sumManualCogsForPeriod,
   sumManualCogsByDay,
   countOrdersMissingManualCogs,
-  countMissingCogsDays,
   countMissingCogsForStores,
+  countMissingCogsForStore,
   formatMissingCogsWarning,
 } from "@/lib/manual-cogs";
 import {
@@ -49,8 +49,13 @@ import {
   buildStoreAdSpendSummaries,
   aggregateAdSpendForStores,
 } from "@/lib/ad-spend";
-import { countSoldVariantsMissingCost, countMissingCogsByDay } from "@/lib/cogs";
-import { ranksProductsByUnits, isCogsMode, type CogsMode } from "@/lib/cogs-modes";
+import { countMissingCogsByDay } from "@/lib/cogs";
+import {
+  ranksProductsByUnits,
+  isCogsMode,
+  usesStoredOrderCogs,
+  type CogsMode,
+} from "@/lib/cogs-modes";
 import { ManualAdSpend } from "@/models/ManualAdSpend";
 import { DailyMetric } from "@/models/DailyMetric";
 import {
@@ -172,7 +177,7 @@ export type CostBreakdownItem = {
   label: string;
   value: number;
   valueFmt: string;
-  /** Informativo (não soma ao total de custos, ex. refunds já na REV líquida). */
+  /** Linha informativa (não entra no total de custos / lucro). */
   informative?: boolean;
 };
 
@@ -419,7 +424,7 @@ async function aggregateStoreAggs(
     {
       $group: {
         _id: "$storeId",
-        revenue: netRevenueSumBaseExpr,
+        revenue: grossRevenueSumBaseExpr,
         cogs: { $sum: 0 },
         shipping: shippingSumBaseExpr,
         fees: feesSumBaseExpr,
@@ -460,10 +465,7 @@ async function aggregateStoreAggs(
   }
 
   const shopifyVariantOids = stores
-    .filter((s) => {
-      const m = storeCogsMode(s);
-      return m === "shopify" || m === "variant";
-    })
+    .filter((s) => usesStoredOrderCogs(storeCogsMode(s)))
     .map((s) => s._id);
   const orderOids = stores
     .filter((s) => storeCogsMode(s) === "order")
@@ -581,7 +583,7 @@ async function aggregateStoreAggs(
 }
 
 function calcProfit(
-  a: Pick<StoreAgg, "revenue" | "cogs" | "shipping" | "fees">,
+  a: Pick<StoreAgg, "revenue" | "cogs" | "shipping" | "fees" | "refunds">,
   adSpend = 0,
   operatingExpenses = 0,
   chargebacks = 0,
@@ -589,14 +591,14 @@ function calcProfit(
   return calcNetProfit(a, adSpend, operatingExpenses, chargebacks);
 }
 
-/** Lucro diário: custos habituais − reembolsos emitidos nesse dia (REV mantém-se). */
+/** Lucro do dia/período: REV bruta − custos − reembolsos emitidos nesse intervalo. */
 function calcDailyProfit(
   a: Pick<StoreAgg, "revenue" | "cogs" | "shipping" | "fees" | "refunds">,
   adSpend = 0,
   operatingExpenses = 0,
   chargebacks = 0,
 ) {
-  return calcNetProfit(a, adSpend, operatingExpenses, chargebacks) - (a.refunds ?? 0);
+  return calcProfit(a, adSpend, operatingExpenses, chargebacks);
 }
 
 function resolveDailyAdSpend(
@@ -1174,7 +1176,7 @@ async function aggregateDailyOrders(
           : {
               $dateToString: { format: "%Y-%m-%d", date: "$orderDate" },
             },
-        revenue: netRevenueSumBaseExpr,
+        revenue: grossRevenueSumBaseExpr,
         cogs: cogsExpr,
         shipping: shippingSumBaseExpr,
         fees: feesSumBaseExpr,
@@ -1303,7 +1305,7 @@ async function aggregateDailyOrdersByStore(
         {
           $group: {
             _id: dateExpr,
-            revenue: netRevenueSumBaseExpr,
+            revenue: grossRevenueSumBaseExpr,
             cogs: cogsExpr,
             shipping: shippingSumBaseExpr,
             fees: feesSumBaseExpr,
@@ -1733,7 +1735,7 @@ async function buildStoreDailyMetrics(
         slice,
         storeTimeZone,
       ),
-      cogsMode === "order" || cogsMode === "day"
+      cogsMode === "order" || cogsMode === "day" || cogsMode === "percent"
         ? Promise.resolve(new Map<string, number>())
         : countMissingCogsByDay([storeOid], slice, storeTimeZone),
     ]);
@@ -2212,7 +2214,7 @@ export async function buildWorkspacePnl(
     deletedAt: null,
     ...NON_ARCHIVED_STORE_FILTER,
   })
-    .select("name importStartDate createdAt ianaTimezone cogsMode workspaceId")
+    .select("name importStartDate createdAt ianaTimezone cogsMode cogsPercent workspaceId")
     .lean();
   if (stores.length === 0) return { ...empty, currency };
 
@@ -2414,7 +2416,6 @@ export function buildCostBreakdown(
       label: "Reembolsos",
       value: agg.refunds,
       valueFmt: fmtMoney(agg.refunds),
-      informative: true,
     });
   }
 
@@ -2495,7 +2496,7 @@ export async function buildWorkspaceSummary(
     ...NON_ARCHIVED_STORE_FILTER,
   })
     .select(
-      "name shopDomain displayUrl paymentsBalance importStartDate createdAt analyticsSessionCountry analyticsSessionCountries ianaTimezone lastSessionMetricsError cogsMode cogsDayFromKey cogsModePriorToDayForce workspaceId operationStatus operationKilledAt status collectionTestCycleDays collectionReminderDaysBefore",
+      "name shopDomain displayUrl paymentsBalance importStartDate createdAt analyticsSessionCountry analyticsSessionCountries ianaTimezone lastSessionMetricsError cogsMode cogsPercent cogsDayFromKey cogsModePriorToDayForce workspaceId operationStatus operationKilledAt status collectionTestCycleDays collectionReminderDaysBefore",
     )
     .lean();
 
@@ -2642,7 +2643,7 @@ export async function buildWorkspaceSummary(
       {
         $group: {
           _id: null,
-          revenue: netRevenueSumBaseExpr,
+          revenue: grossRevenueSumBaseExpr,
           cogs: cogsExpr,
           shipping: shippingSumBaseExpr,
           fees: feesSumBaseExpr,
@@ -2778,18 +2779,7 @@ export async function buildWorkspaceSummary(
 
   const [missingCogsCount, missingAdSpendDays] = await Promise.all([
     scoped
-      ? scopedCogsMode === "order"
-        ? countOrdersMissingManualCogs(
-            [scoped._id],
-            effectiveCurrentSlice,
-            storeTz,
-          )
-        : scopedCogsMode === "day"
-          ? countMissingCogsDays(scoped, effectiveCurrentSlice)
-          : countSoldVariantsMissingCost(
-              [scoped._id],
-              effectiveCurrentSlice,
-            )
+      ? countMissingCogsForStore(scoped, effectiveCurrentSlice)
       : countMissingCogsForStores(stores, effectiveCurrentSlice),
     sumMissingAdSpendDays(stores, currency),
   ]);
@@ -3268,7 +3258,7 @@ export async function buildWorkspaceSummary(
     topProducts = topProductsResult;
     dailyNotes = dailyNotesResult;
 
-    const grossRevenue = cur.revenue + cur.refunds;
+    const grossRevenue = cur.revenue;
     const adSpendForWaterfall = scopedAdSpendKnown ? curAdSpend : 0;
     const netProfit = calcProfit(
       cur,
@@ -3747,7 +3737,7 @@ export async function fetchStoreDayFinancials(
         slice,
         storeTz,
       ),
-      cogsMode === "order" || cogsMode === "day"
+      cogsMode === "order" || cogsMode === "day" || cogsMode === "percent"
         ? Promise.resolve(new Map<string, number>())
         : countMissingCogsByDay([storeOid], slice, storeTz),
       sessionCountries.length > 1
@@ -3899,7 +3889,7 @@ export async function fetchStoreRangeFinancials(
         slice,
         storeTz,
       ),
-      cogsMode === "order" || cogsMode === "day"
+      cogsMode === "order" || cogsMode === "day" || cogsMode === "percent"
         ? Promise.resolve(new Map<string, number>())
         : countMissingCogsByDay([storeOid], slice, storeTz),
       sessionCountries.length > 1
@@ -3963,6 +3953,8 @@ export async function fetchStoreRangeFinancials(
       const o = orderByDay.get(key);
       if (o && o.orders > 0 && o.cogs === 0) missingCogs += 1;
     }
+  } else if (cogsMode === "percent") {
+    missingCogs = 0;
   }
 
   const profit = calcDailyProfit(
@@ -4035,7 +4027,7 @@ export type StoreDailyOrderTotals = {
   cogs: number;
 };
 
-/** Totais diários de encomendas (receita líquida, reembolsos, COGS) para exportações. */
+/** Totais diários de encomendas (receita bruta, reembolsos emitidos, COGS). */
 export async function loadStoreDailyOrderTotalsByDay(
   workspaceId: string,
   storeId: string,

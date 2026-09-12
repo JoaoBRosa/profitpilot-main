@@ -35,14 +35,21 @@ export function syncsShopifyProductCosts(
 }
 
 /**
- * Taxa alfandegária UE automática (Win-Win) — modo Shopify automático, e
- * também modo percentagem (a % de COGS aí não inclui esta taxa; soma-se
- * à parte, nº de encomendas UE × €3).
+ * Taxa alfandegária UE automática (Win-Win) — só no COGS automático Shopify.
+ * O modo percentagem é a % da receita, sem taxas extra.
  */
 export function appliesAutoEuCustomsFees(
   mode: CogsMode | null | undefined,
 ): boolean {
-  return syncsShopifyProductCosts(mode) || mode === "percent";
+  return syncsShopifyProductCosts(mode);
+}
+
+/** COGS já gravado na encomenda (`amountsBase.cogs` / `cogs`). */
+export function usesStoredOrderCogs(
+  mode: CogsMode | null | undefined,
+): boolean {
+  const m = mode ?? defaultCogsMode();
+  return m === "shopify" || m === "variant" || m === "percent";
 }
 
 /**
@@ -55,6 +62,7 @@ export function cogsModeForSessionCountries(
   current?: CogsMode | null,
   opts?: { forceDay?: boolean },
 ): CogsMode {
+  if (current === "percent") return "percent";
   if (opts?.forceDay && countries.length > 1) return "day";
   return current ?? defaultCogsMode();
 }

@@ -410,6 +410,7 @@ export async function countMissingCogsForStore(
     _id: Types.ObjectId;
     workspaceId: Types.ObjectId;
     cogsMode?: string | null;
+    cogsPercent?: number | null;
     importStartDate?: Date | null;
     createdAt?: Date | null;
     ianaTimezone?: string | null;
@@ -418,6 +419,9 @@ export async function countMissingCogsForStore(
 ): Promise<number> {
   const mode = (store.cogsMode ?? "shopify") as CogsMode;
   const tz = normalizeStoreTimezone(store.ianaTimezone);
+  if (mode === "percent") {
+    return store.cogsPercent == null ? 1 : 0;
+  }
   if (mode === "order") {
     if (!period) return 0;
     return countOrdersMissingManualCogs([store._id], period, tz);
@@ -436,6 +440,9 @@ export function cogsMissingLabel(
   if (count <= 0) return "";
   if (mode === "order") {
     return `${count} ${count === 1 ? "encomenda sem COGS" : "encomendas sem COGS"}`;
+  }
+  if (mode === "percent") {
+    return "percentagem de COGS por definir";
   }
   if (mode === "day") {
     return `${count} ${count === 1 ? "dia com vendas sem COGS" : "dias com vendas sem COGS"}`;

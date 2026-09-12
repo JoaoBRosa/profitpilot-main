@@ -31,6 +31,8 @@ import {
   isCogsMode,
   type CogsMode,
 } from "@/lib/cogs-modes";
+import { applyRevenuePercentCogsToStoreOrders } from "@/lib/apply-percent-cogs";
+import { isValidCogsPercent } from "@/lib/cogs-percent";
 import { resolveCogsModeForStoreSessionCountries } from "@/lib/session-cogs-policy";
 import { parseLocaleNumberOrZero } from "@/lib/parse-number";
 
@@ -190,14 +192,20 @@ export async function updateStoreSettingsAction(
   const analyticsSessionCountry = mirrorSessionCountry(
     analyticsSessionCountries,
   );
-  const requestedCogsMode: CogsMode | undefined =
-    d.cogsMode && isCogsMode(d.cogsMode) ? d.cogsMode : undefined;
-  const cogsInputCurrency = isCogsInputCurrency(d.cogsInputCurrency ?? "")
-    ? d.cogsInputCurrency
-    : undefined;
   const startingBalanceDate = d.startingBalanceDate
     ? new Date(d.startingBalanceDate)
     : null;
+  const cogsInputCurrency = isCogsInputCurrency(d.cogsInputCurrency ?? "")
+    ? d.cogsInputCurrency
+    : undefined;
+
+  const requestedCogsMode: CogsMode | undefined =
+    d.cogsMode && isCogsMode(d.cogsMode) ? d.cogsMode : undefined;
+  if (requestedCogsMode === "percent" && !isValidCogsPercent(d.cogsPercent)) {
+    return {
+      error: "Indica a percentagem da receita a usar como COGS (0–100).",
+    };
+  }
 
   await connectToDatabase();
   const store = await findStoreForUser(
@@ -284,38 +292,8 @@ export async function updateStoreSettingsAction(
     );
   }
 
-  // Modo "percent": aplica a percentagem imediatamente às encomendas já
-  // sincronizadas (sem isto, só as próximas encomendas a chegar refletiam
-  // o novo valor). Encomendas com COGS manual (por dia/encomenda) mantêm-se.
-  if (cogsMode === "percent" && d.cogsPercent != null) {
-    const pct = d.cogsPercent / 100;
-    await Order.updateMany(
-      {
-        storeId: d.storeId,
-        $or: [{ manualCogs: null }, { manualCogs: { $exists: false } }],
-      },
-      [
-        {
-          $set: {
-            cogs: {
-              $round: [{ $multiply: [{ $ifNull: ["$netRevenue", 0] }, pct] }, 2],
-            },
-            "amountsBase.cogs": {
-              $cond: [
-                { $ne: ["$amountsBase.netRevenue", null] },
-                {
-                  $round: [
-                    { $multiply: ["$amountsBase.netRevenue", pct] },
-                    2,
-                  ],
-                },
-                "$amountsBase.cogs",
-              ],
-            },
-          },
-        },
-      ],
-    );
+  if (cogsMode === "percent") {
+    await applyRevenuePercentCogsToStoreOrders(d.storeId, d.cogsPercent);
   }
 
   if (countriesChanged) {

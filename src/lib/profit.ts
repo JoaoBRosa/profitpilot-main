@@ -1,12 +1,14 @@
-/** Inputs para cálculo de lucro (REV = vendas líquidas, refunds já deduzidos). */
+/** Inputs para cálculo de lucro (REV = vendas brutas do período). */
 export type ProfitInputs = {
   revenue: number;
   cogs: number;
   shipping: number;
   fees: number;
+  /** Reembolsos emitidos no período (dia de emissão Shopify). */
+  refunds?: number;
 };
 
-/** Net Profit = REV − COGS − envio − taxas − ad spend − opex − chargebacks. */
+/** Net Profit = REV − COGS − envio − taxas − ad spend − opex − chargebacks − reembolsos emitidos. */
 export function calcNetProfit(
   input: ProfitInputs,
   adSpend = 0,
@@ -18,6 +20,7 @@ export function calcNetProfit(
     input.cogs -
     input.shipping -
     input.fees -
+    (input.refunds ?? 0) -
     adSpend -
     operatingExpenses -
     chargebacks
@@ -59,6 +62,7 @@ export type ProfitBreakdownInput = {
   cogs: number;
   shipping?: number;
   fees?: number;
+  refunds?: number;
 };
 
 /** Texto legível: REV − custos − ads = lucro (para tooltips e títulos). */
@@ -77,12 +81,14 @@ export function formatProfitBreakdown(
   const adForProfit = adSpendKnown ? adSpend : 0;
   const operatingExpenses = opts?.operatingExpenses ?? 0;
   const chargebacks = opts?.chargebacks ?? 0;
+  const refunds = input.refunds ?? 0;
   const profit = calcNetProfit(
     {
       revenue: input.revenue,
       cogs: input.cogs,
       shipping: input.shipping ?? 0,
       fees: input.fees ?? 0,
+      refunds,
     },
     adForProfit,
     operatingExpenses,
@@ -93,6 +99,7 @@ export function formatProfitBreakdown(
   if ((input.shipping ?? 0) > 0) {
     parts.push(`envio −${fmtMoney(input.shipping ?? 0)}`);
   }
+  if (refunds > 0) parts.push(`reembolsos −${fmtMoney(refunds)}`);
   if (adSpendKnown && adSpend > 0) parts.push(`ads −${fmtMoney(adSpend)}`);
   if (operatingExpenses > 0) {
     parts.push(`despesas −${fmtMoney(operatingExpenses)}`);
@@ -103,6 +110,19 @@ export function formatProfitBreakdown(
   let note = opts?.note;
   if (!note && !adSpendKnown) {
     note = "ad spend por preencher — lucro sem ads";
+  }
+  if (
+    !note &&
+    adSpendKnown &&
+    input.revenue === 0 &&
+    input.cogs === 0 &&
+    (input.fees ?? 0) === 0 &&
+    refunds > 0 &&
+    adSpend === 0 &&
+    operatingExpenses === 0 &&
+    chargebacks === 0
+  ) {
+    note = "reembolsos emitidos neste dia";
   }
   if (
     !note &&
@@ -132,7 +152,8 @@ export function formatProfitBreakdown(
     input.cogs === 0 &&
     (input.fees ?? 0) === 0 &&
     adSpend === 0 &&
-    operatingExpenses === 0
+    operatingExpenses === 0 &&
+    refunds === 0
   ) {
     note = "sem vendas nem ads";
   }

@@ -13,7 +13,7 @@ function calcDailyProfit(
   },
   adSpend = 0,
 ) {
-  return calcNetProfit(a, adSpend) - (a.refunds ?? 0);
+  return calcNetProfit(a, adSpend);
 }
 
 describe("calcDailyProfit", () => {
@@ -40,5 +40,25 @@ describe("calcDailyProfit", () => {
       refunds: 30,
     });
     assert.equal(profit, -30);
+  });
+
+  it("venda num dia e reembolso noutro: o lucro cai no dia da emissão", () => {
+    const saleDay = calcDailyProfit({
+      revenue: 100,
+      cogs: 30,
+      shipping: 0,
+      fees: 0,
+      refunds: 0,
+    });
+    const refundDay = calcDailyProfit({
+      revenue: 0,
+      cogs: 0,
+      shipping: 0,
+      fees: 0,
+      refunds: 40,
+    });
+    assert.equal(saleDay, 70);
+    assert.equal(refundDay, -40);
+    assert.equal(saleDay + refundDay, 30);
   });
 });

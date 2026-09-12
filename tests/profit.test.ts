@@ -19,12 +19,12 @@ describe("calcNetProfit", () => {
     assert.equal(profit, 500);
   });
 
-  it("não subtrai refunds — já estão na revenue líquida", () => {
+  it("subtrai reembolsos emitidos quando a REV é bruta", () => {
     const profit = calcNetProfit(
-      { revenue: 800, cogs: 200, shipping: 0, fees: 0 },
-      0,
+      { revenue: 1000, cogs: 300, shipping: 50, fees: 30, refunds: 80 },
+      120,
     );
-    assert.equal(profit, 600);
+    assert.equal(profit, 420);
   });
 
   it("lucro negativo quando custos excedem revenue", () => {

@@ -2,6 +2,7 @@ import "server-only";
 import type { AnyBulkWriteOperation } from "mongoose";
 import { Types } from "mongoose";
 import { orderNetRevenue } from "@/lib/order-revenue";
+import { cogsFromRevenuePercent, orderGrossRevenueAmount } from "@/lib/cogs-percent";
 import { backfillOrderNetRevenueForStore } from "@/lib/order-backfill";
 import {
   backfillOrderLinePricesForStore,
@@ -1528,11 +1529,13 @@ export async function syncOrdersPage(
         ? 0
         : num(o.totalShippingPriceSet?.shopMoney.amount);
       const netRevenue = orderNetRevenue({ subtotal, totalPrice, refunded });
-      // Modo "percent": COGS = % fixa da receita líquida, em vez do custo
-      // por artigo (não depende de custos preenchidos na Shopify).
+      // Modo "percent": COGS = % fixa da receita bruta (antes de reembolsos).
       const cogs =
         store.cogsMode === "percent" && store.cogsPercent != null
-          ? Math.round(netRevenue * (store.cogsPercent / 100) * 100) / 100
+          ? cogsFromRevenuePercent(
+              orderGrossRevenueAmount(netRevenue, refunded),
+              store.cogsPercent,
+            )
           : perLineCogs;
       const feesForBase = existingFees.get(o.id) ?? 0;
 

@@ -11,14 +11,14 @@ export function CogsView({
   variantTable,
   manualStoreLinks,
 }: {
-  mode: "order" | "day" | "variant" | null;
+  mode: "order" | "day" | "variant" | "percent" | null;
   missingCount: number;
   main: ReactNode;
   csvImport?: ReactNode;
   variantTable?: ReactNode;
   manualStoreLinks?: ReactNode;
 }) {
-  if (mode === "order" || mode === "day") {
+  if (mode === "order" || mode === "day" || mode === "percent") {
     return <div className="space-y-5">{main}</div>;
   }
 
