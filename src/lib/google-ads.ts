@@ -24,6 +24,22 @@ export type GoogleAdAccountOption = {
   currency: string;
   /** MCC a usar na API — preenchido quando a conta vem de um gestor. */
   loginCustomerId?: string;
+  manager?: boolean;
+  hidden?: boolean;
+  status?: string;
+};
+
+export type ListGoogleAdAccountsOptions = {
+  /** MCC a expandir mesmo que não venha em listAccessibleCustomers. */
+  managerCustomerIds?: string[];
+};
+
+export type GoogleAdAccountsDiscovery = {
+  accounts: GoogleAdAccountOption[];
+  accessibleIds: string[];
+  expandedManagerIds: string[];
+  failedManagerIds: string[];
+  hint?: string;
 };
 
 export class GoogleAdsApiError extends Error {
@@ -235,6 +251,37 @@ export function normalizeCustomerId(id: string): string {
   return digits;
 }
 
+/** Como o Google Ads mostra o Customer ID (307-150-8958). */
+export function formatGoogleCustomerId(id: string): string {
+  const digits = id.replace(/\D/g, "");
+  if (digits.length !== 10) return id.replace(/\D/g, "") || id;
+  return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+}
+
+export function tryNormalizeCustomerId(
+  id: string | undefined | null,
+): string | undefined {
+  if (!id) return undefined;
+  const digits = id.replace(/\D/g, "");
+  return digits.length >= 10 ? digits : undefined;
+}
+
+export function uniqueCustomerIds(
+  ...groups: Array<Array<string | undefined | null>>
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const group of groups) {
+    for (const raw of group) {
+      const id = tryNormalizeCustomerId(raw);
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+    }
+  }
+  return out;
+}
+
 export async function refreshGoogleAccessToken(
   refreshToken: string,
 ): Promise<string> {
@@ -379,6 +426,54 @@ export function explainGoogleAdsLinkFailure(input: {
     listed +
     ` Confirma MCC, convite do Gmail e developer token Basic/Standard.`
   );
+}
+
+/**
+ * Porque o separador Contas API não mostra a árvore do seletor Google Ads.
+ * listAccessibleCustomers = contas em que o Gmail é utilizador directo, não a MCC.
+ */
+export function explainIncompleteGoogleAccountList(input: {
+  accessibleIds: string[];
+  requestedManagerIds: string[];
+  expandedManagerIds: string[];
+  failedManagerIds: string[];
+  accountCount: number;
+}): string | undefined {
+  const accessible = uniqueCustomerIds(input.accessibleIds);
+  const requested = uniqueCustomerIds(input.requestedManagerIds);
+  const expanded = new Set(uniqueCustomerIds(input.expandedManagerIds));
+  const listed = accessible.length
+    ? `Este Gmail só acede directamente na API a: ${accessible.map(formatGoogleCustomerId).join(", ")}.`
+    : "Este Gmail não lista nenhuma conta na API.";
+
+  const failedRequested = requested.filter((id) => !expanded.has(id));
+  if (requested.length && failedRequested.length === requested.length) {
+    const mcc = formatGoogleCustomerId(failedRequested[0]!);
+    return (
+      `Não foi possível abrir a MCC ${mcc} com este Gmail. ${listed} ` +
+      `O seletor do Google Ads usa o Gmail do canto superior direito (authuser) — autoriza esse mesmo Gmail aqui. ` +
+      `Na MCC: Admin → Access and security → convite aceite.`
+    );
+  }
+
+  if (
+    requested.some((id) => expanded.has(id)) &&
+    input.accountCount <= Math.max(accessible.length, 1)
+  ) {
+    return (
+      `A MCC ${formatGoogleCustomerId(requested[0]!)} abriu na API mas não listou clientes extra. ` +
+      `Confirma que o ID é da conta gestora (BettencourtRosa LLC, 307-150-8958) e não de um cliente. ${listed}`
+    );
+  }
+
+  if (!requested.length && accessible.length > 0 && input.accountCount <= accessible.length) {
+    return (
+      `A API só listou ${input.accountCount} conta${input.accountCount === 1 ? "" : "s"} em que este Gmail é utilizador directo — não a árvore completa do seletor Google Ads. ` +
+      `Cola o Customer ID da MCC (307-150-8958) e volta a procurar.`
+    );
+  }
+
+  return undefined;
 }
 
 /** Manager account ID opcional (contas via MCC). */
@@ -640,6 +735,7 @@ async function fetchAccessibleCustomerIds(
 const CUSTOMER_CLIENT_QUERY = `
 SELECT
   customer_client.client_customer,
+  customer_client.id,
   customer_client.descriptive_name,
   customer_client.currency_code,
   customer_client.manager,
@@ -647,12 +743,56 @@ SELECT
   customer_client.level,
   customer_client.status
 FROM customer_client
-WHERE customer_client.level <= 5
-  AND customer_client.status = 'ENABLED'
+WHERE customer_client.level <= 10
 `;
 
 function parseClientCustomerId(resource: string): string {
   return resource.replace("customers/", "").replace(/\D/g, "");
+}
+
+export type CustomerClientFields = {
+  clientCustomer?: string;
+  id?: string | number;
+  descriptiveName?: string;
+  currencyCode?: string;
+  manager?: boolean;
+  hidden?: boolean;
+  status?: string;
+};
+
+export function shouldIncludeCustomerClientStatus(status?: string): boolean {
+  const s = (status ?? "ENABLED").toUpperCase();
+  return s !== "CLOSED" && s !== "UNSPECIFIED";
+}
+
+/** Converte uma linha customer_client (testável sem a API). */
+export function accountOptionFromCustomerClient(
+  cc: CustomerClientFields,
+  managerId: string,
+): GoogleAdAccountOption | null {
+  const id = parseClientCustomerId(String(cc.clientCustomer ?? cc.id ?? ""));
+  if (!id || id.length < 10) return null;
+  if (!shouldIncludeCustomerClientStatus(cc.status)) return null;
+  const login = normalizeCustomerId(managerId);
+  if (cc.manager && id === login) return null;
+
+  const labels: string[] = [];
+  if (cc.manager) labels.push("MCC");
+  if (cc.hidden) labels.push("oculta");
+  const status = (cc.status ?? "ENABLED").toUpperCase();
+  if (status === "CANCELED") labels.push("cancelada");
+  if (status === "SUSPENDED") labels.push("suspensa");
+
+  const base = cc.descriptiveName?.trim() || `Conta ${formatGoogleCustomerId(id)}`;
+  return {
+    id,
+    name: labels.length ? `${base} · ${labels.join(" · ")}` : base,
+    currency: cc.currencyCode ?? "USD",
+    loginCustomerId: login,
+    manager: Boolean(cc.manager),
+    hidden: Boolean(cc.hidden),
+    status,
+  };
 }
 
 async function listGoogleClientAccountsUnderManager(
@@ -660,28 +800,15 @@ async function listGoogleClientAccountsUnderManager(
   managerId: string,
 ): Promise<GoogleAdAccountOption[]> {
   const rows = await googleAdsSearchOnce<{
-    customerClient?: {
-      clientCustomer?: string;
-      descriptiveName?: string;
-      currencyCode?: string;
-      manager?: boolean;
-      hidden?: boolean;
-    };
+    customerClient?: CustomerClientFields;
   }>(accessToken, managerId, CUSTOMER_CLIENT_QUERY, managerId);
 
   const out: GoogleAdAccountOption[] = [];
   for (const row of rows) {
-    const cc = row.customerClient;
-    if (!cc?.clientCustomer || cc.hidden) continue;
-    const id = parseClientCustomerId(cc.clientCustomer);
-    if (!id || id.length < 10) continue;
-    if (cc.manager && id === normalizeCustomerId(managerId)) continue;
-    out.push({
-      id,
-      name: cc.descriptiveName?.trim() || `Conta ${id}`,
-      currency: cc.currencyCode ?? "USD",
-      loginCustomerId: normalizeCustomerId(managerId),
-    });
+    const parsed = row.customerClient
+      ? accountOptionFromCustomerClient(row.customerClient, managerId)
+      : null;
+    if (parsed) out.push(parsed);
   }
   return out;
 }
@@ -724,10 +851,34 @@ async function enrichGoogleAccount(
   return null;
 }
 
+function mergeDiscoveredGoogleAccount(
+  byId: Map<string, GoogleAdAccountOption>,
+  client: GoogleAdAccountOption,
+  prefer: boolean,
+) {
+  const existing = byId.get(client.id);
+  if (!existing || existing.name.startsWith("Conta ") || prefer) {
+    byId.set(client.id, client);
+  }
+}
+
 /** Lista customers acessíveis com o refresh token (directos + clientes via MCC). */
 export async function listGoogleAdAccounts(
   refreshToken: string,
+  options?: ListGoogleAdAccountsOptions,
 ): Promise<GoogleAdAccountOption[]> {
+  const result = await discoverGoogleAdAccounts(refreshToken, options);
+  return result.accounts;
+}
+
+/**
+ * Igual a listGoogleAdAccounts, com diagnóstico quando a árvore da MCC não vem.
+ * O seletor ads.google.com lista clientes da MCC; listAccessibleCustomers não.
+ */
+export async function discoverGoogleAdAccounts(
+  refreshToken: string,
+  options?: ListGoogleAdAccountsOptions,
+): Promise<GoogleAdAccountsDiscovery> {
   const accessToken = await refreshGoogleAccessToken(refreshToken);
   const directIds = await fetchAccessibleCustomerIds(accessToken);
 
@@ -737,33 +888,60 @@ export async function listGoogleAdAccounts(
     );
   }
 
-  const byId = new Map<string, GoogleAdAccountOption>();
+  const userManagerIds = uniqueCustomerIds(options?.managerCustomerIds ?? []);
+  const requestedManagerIds = uniqueCustomerIds(
+    userManagerIds,
+    [envLoginCustomerId()],
+  );
+  const queue = uniqueCustomerIds(requestedManagerIds, directIds);
 
+  const byId = new Map<string, GoogleAdAccountOption>();
   for (const id of directIds) {
-    byId.set(id, { id, name: `Conta ${id}`, currency: "USD" });
+    byId.set(id, {
+      id,
+      name: `Conta ${formatGoogleCustomerId(id)}`,
+      currency: "USD",
+    });
   }
 
-  for (const managerId of directIds) {
+  const expandedManagerIds: string[] = [];
+  const failedManagerIds: string[] = [];
+  const seenManagers = new Set<string>();
+  const requested = new Set(requestedManagerIds);
+
+  while (queue.length) {
+    const managerId = queue.shift()!;
+    if (seenManagers.has(managerId)) continue;
+    seenManagers.add(managerId);
     try {
-      for (const client of await listGoogleClientAccountsUnderManager(
+      const clients = await listGoogleClientAccountsUnderManager(
         accessToken,
         managerId,
-      )) {
-        const existing = byId.get(client.id);
-        if (!existing || existing.name.startsWith("Conta ")) {
-          byId.set(client.id, client);
+      );
+      expandedManagerIds.push(managerId);
+      const prefer = requested.has(managerId);
+      for (const client of clients) {
+        mergeDiscoveredGoogleAccount(byId, client, prefer);
+        if (client.manager && client.id !== managerId) {
+          queue.push(client.id);
         }
       }
     } catch {
-      /* não é gestora ou sem permissão para listar clientes */
+      failedManagerIds.push(managerId);
     }
   }
 
+  const loginHints = uniqueCustomerIds(requestedManagerIds, directIds);
   for (const id of [...byId.keys()]) {
     const current = byId.get(id)!;
     if (!current.name.startsWith("Conta ")) continue;
-    const enriched = await enrichGoogleAccount(accessToken, id, directIds);
-    if (enriched) byId.set(id, enriched);
+    const enriched = await enrichGoogleAccount(accessToken, id, loginHints);
+    if (enriched) {
+      byId.set(id, {
+        ...enriched,
+        loginCustomerId: current.loginCustomerId,
+      });
+    }
   }
 
   const accounts = [...byId.values()].sort((a, b) =>
@@ -776,7 +954,21 @@ export async function listGoogleAdAccounts(
     );
   }
 
-  return accounts;
+  const hint = explainIncompleteGoogleAccountList({
+    accessibleIds: directIds,
+    requestedManagerIds: userManagerIds,
+    expandedManagerIds,
+    failedManagerIds: userManagerIds.filter((id) => !expandedManagerIds.includes(id)),
+    accountCount: accounts.length,
+  });
+
+  return {
+    accounts,
+    accessibleIds: directIds,
+    expandedManagerIds,
+    failedManagerIds,
+    hint,
+  };
 }
 
 export async function verifyGoogleAdAccountAccess(

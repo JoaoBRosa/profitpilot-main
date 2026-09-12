@@ -16,6 +16,12 @@ import { useActionOkOnce } from "@/lib/use-action-ok-once";
 const inputCls =
   "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-accent";
 
+function formatCid(id: string): string {
+  const digits = id.replace(/\D/g, "");
+  if (digits.length !== 10) return id;
+  return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+}
+
 type WorkspaceGoogleLogin = { id: string; loginEmail: string };
 
 type DiscoveredAccount = {
@@ -52,9 +58,12 @@ export function GoogleAdsStoreLink({
   const [credentialId, setCredentialId] = useState(
     workspaceGoogleLogins[0]?.id ?? "",
   );
+  const mccStorageKey = `pp-google-mcc:${storeId}`;
+  const [mccId, setMccId] = useState("");
   const [discovered, setDiscovered] = useState<DiscoveredAccount[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [discoverError, setDiscoverError] = useState("");
+  const [discoverHint, setDiscoverHint] = useState("");
   const [manualMode, setManualMode] = useState(!googleAdsApiReady);
   const [discovering, startDiscover] = useTransition();
 
@@ -64,6 +73,15 @@ export function GoogleAdsStoreLink({
   );
 
   useActionOkOnce(state.ok, onChanged);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(mccStorageKey);
+      if (saved) setMccId(saved);
+    } catch {
+      /* private mode */
+    }
+  }, [mccStorageKey]);
 
   useEffect(() => {
     if (searchParams.get("google_login") === "ok") {
@@ -92,6 +110,7 @@ export function GoogleAdsStoreLink({
     setDiscovered([]);
     setSelectedId("");
     setDiscoverError("");
+    setDiscoverHint("");
   }, [loginsSignature]);
 
   if (!canEdit) return null;
@@ -146,16 +165,24 @@ export function GoogleAdsStoreLink({
   const runDiscover = () => {
     if (!credentialId) return;
     setDiscoverError("");
+    setDiscoverHint("");
     setManualMode(false);
+    try {
+      window.localStorage.setItem(mccStorageKey, mccId.trim());
+    } catch {
+      /* ignore */
+    }
     startDiscover(async () => {
-      const res = await discoverGoogleCredentialAction(credentialId);
+      const res = await discoverGoogleCredentialAction(credentialId, mccId.trim());
       if (res.error) {
         setDiscoverError(res.error);
+        setDiscoverHint(res.googleHint ?? "");
         setDiscovered([]);
         setSelectedId("");
         return;
       }
       const accounts = res.google ?? [];
+      setDiscoverHint(res.googleHint ?? "");
       setDiscovered(
         accounts.map((a) => ({
           id: a.id,
@@ -179,7 +206,9 @@ export function GoogleAdsStoreLink({
       )}
       {!embedded && (
         <p className="mt-1 text-xs text-muted-foreground">
-          Escolhe o Gmail que aceitou o convite e o Customer ID (ou procura contas).
+          O seletor do Google Ads mostra a árvore da MCC; a API só lista contas em
+          que este Gmail é utilizador directo. Cola o ID da MCC (307-150-8958) e
+          procura para ver Laoise, Matias, Atelier, etc.
         </p>
       )}
 
@@ -243,6 +272,7 @@ export function GoogleAdsStoreLink({
                   setDiscovered([]);
                   setSelectedId("");
                   setDiscoverError("");
+                  setDiscoverHint("");
                   setManualMode(!googleAdsApiReady);
                 }}
                 className={inputCls}
@@ -254,19 +284,35 @@ export function GoogleAdsStoreLink({
                 ))}
               </select>
             </div>
-            {googleAdsApiReady && (
-              <div className="flex items-end">
-                <button
-                  type="button"
-                  disabled={discovering || !credentialId}
-                  onClick={runDiscover}
-                  className="w-full rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
-                >
-                  {discovering ? "A procurar…" : "Procurar contas Google Ads"}
-                </button>
-              </div>
-            )}
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                MCC / conta gestora
+              </label>
+              <input
+                value={mccId}
+                onChange={(e) => setMccId(e.target.value)}
+                inputMode="numeric"
+                placeholder="307-150-8958"
+                autoComplete="off"
+                className={inputCls}
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                BettencourtRosa LLC — precisa disto para listar todos os clientes,
+                não só as contas em que o Gmail é utilizador directo.
+              </p>
+            </div>
           </div>
+
+          {googleAdsApiReady && (
+            <button
+              type="button"
+              disabled={discovering || !credentialId}
+              onClick={runDiscover}
+              className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
+            >
+              {discovering ? "A procurar…" : "Procurar contas Google Ads"}
+            </button>
+          )}
 
           <Link
             href={googleOAuthStart}
@@ -278,19 +324,28 @@ export function GoogleAdsStoreLink({
           {discoverError && (
             <p className="text-sm text-negative">{discoverError}</p>
           )}
+          {discoverHint && (
+            <p className="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">
+              {discoverHint}
+            </p>
+          )}
 
           {discovered.length > 0 && !manualMode && (
             <p className="text-xs text-muted-foreground">
-              Não vês a conta partilhada? Usa{" "}
+              {discovered.length} conta{discovered.length === 1 ? "" : "s"} na
+              API
+              {mccId.trim()
+                ? ` (MCC ${formatCid(mccId.trim())})`
+                : ""}. Não vês a conta? Usa{" "}
               <button
                 type="button"
                 onClick={() => setManualMode(true)}
                 className="text-accent underline-offset-2 hover:underline"
               >
                 Customer ID manual
-              </button>{" "}
-              — o número no canto superior direito do Google Ads (ex: 962-828-5107).
-              Confirma que o Gmail seleccionado é o que aceitou o convite.
+              </button>
+              . Confirma que o Gmail seleccionado é o do canto superior direito
+              do Google Ads.
             </p>
           )}
 
@@ -314,7 +369,7 @@ export function GoogleAdsStoreLink({
                   <option value="">Escolhe uma conta…</option>
                   {discovered.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name} ({a.id}) · {a.currency}
+                      {a.name} ({formatCid(a.id)}) · {a.currency}
                     </option>
                   ))}
                 </select>
@@ -384,14 +439,17 @@ export function GoogleAdsStoreLink({
                     MCC / gestor (opcional)
                   </label>
                   <input
+                    key={mccId || "mcc-empty"}
                     name="googleLoginCustomerId"
                     inputMode="numeric"
-                    placeholder="ID da conta gestora"
+                    placeholder="307-150-8958"
+                    defaultValue={mccId}
                     className={inputCls}
                   />
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Só se a conta foi partilhada via MCC — o Customer ID da conta
-                    gestora (não o da loja). Pede ao dono da conta se não souberes.
+                    Customer ID da MCC BettencourtRosa (307-150-8958), não o da
+                    loja. Sem isto a API não lê clientes só visíveis na árvore da
+                    MCC.
                   </p>
                 </div>
                 {state.error && (

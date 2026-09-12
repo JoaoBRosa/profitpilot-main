@@ -93,9 +93,11 @@ themselves automatically per store as soon as `APP_URL` is set correctly.
 
 ## 7. Connect ad accounts per store
 Once logged into the live app: `/anuncios?store=<store>` → tab **Contas
-API** → "Ligar Google Ads" (or Meta/TikTok) → authorize → pick which ad
-account to attach to that store. Repeat per store; each store's ad-account
-tokens are independent.
+API** → authorize the Gmail → paste the MCC Customer ID (BettencourtRosa
+LLC: `307-150-8958`) → **Procurar contas**. The Ads account switcher shows
+the MCC tree; `listAccessibleCustomers` only returns accounts where that
+Gmail is a direct user, so without the MCC ID you only see a handful of
+accounts. Repeat per store.
 
 ---
 

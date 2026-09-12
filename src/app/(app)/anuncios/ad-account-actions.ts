@@ -20,7 +20,7 @@ import {
   GoogleAdsApiError,
   googleAdsServerConfigStatus,
   isGooglePermissionError,
-  listGoogleAdAccounts,
+  discoverGoogleAdAccounts,
   resolveGoogleCustomerIdLocal,
   resolveGoogleLoginCustomerId,
   verifyGoogleAdAccountAccess,
@@ -54,6 +54,7 @@ export type AdAccountsDiscoverState = {
   platform?: AdPlatform;
   meta?: MetaAdAccountOption[];
   google?: GoogleAdAccountOption[];
+  googleHint?: string;
   tiktok?: TiktokAdvertiserOption[];
   error?: string;
 };
@@ -301,6 +302,7 @@ export async function addAdAccountAction(
 /** Lista contas Google Ads com um login já guardado no workspace. */
 export async function discoverGoogleCredentialAction(
   credentialId: string,
+  managerCustomerId?: string,
 ): Promise<AdAccountsDiscoverState> {
   const user = await getCurrentUser();
   if (!user?.workspaceId) return { error: "Sessão inválida." };
@@ -312,13 +314,38 @@ export async function discoverGoogleCredentialAction(
     credentialId,
   );
   if (!cred) return { error: "Login Google não encontrado." };
-  const res = await discoverAdAccountsAction("google", cred.refreshToken);
-  if (res.error && cred.loginEmail) {
+
+  try {
+    if (!googleAdsServerConfigStatus().apiReady) {
+      return {
+        error:
+          "Pesquisa automática indisponível — falta GOOGLE_ADS_DEVELOPER_TOKEN na Vercel. Usa «Customer ID manual» com o ID da conta (ex: 962-828-5107).",
+      };
+    }
+    const discovered = await discoverGoogleAdAccounts(cred.refreshToken, {
+      managerCustomerIds: managerCustomerId ? [managerCustomerId] : [],
+    });
+    if (!discovered.accounts.length) {
+      return {
+        error:
+          "Nenhuma conta Google Ads listada com este Gmail — confirma que é o mesmo que aceitou o convite, ou usa Customer ID manual.",
+      };
+    }
     return {
-      error: `${res.error} (Gmail usado: ${cred.loginEmail})`,
+      platform: "google",
+      google: discovered.accounts,
+      googleHint: discovered.hint,
     };
+  } catch (e) {
+    const msg =
+      e instanceof GoogleAdsApiError
+        ? e.message
+        : e instanceof Error
+          ? e.message
+          : "Não foi possível listar contas.";
+    const withEmail = cred.loginEmail ? `${msg} (Gmail usado: ${cred.loginEmail})` : msg;
+    return { error: withEmail };
   }
-  return res;
 }
 
 export async function saveWorkspaceGoogleLoginAction(
@@ -387,14 +414,18 @@ export async function discoverAdAccountsAction(
             "Pesquisa automática indisponível — falta GOOGLE_ADS_DEVELOPER_TOKEN na Vercel. Usa «Customer ID manual» com o ID da conta (ex: 962-828-5107).",
         };
       }
-      const accounts = await listGoogleAdAccounts(trimmed);
-      if (!accounts.length) {
+      const discovered = await discoverGoogleAdAccounts(trimmed);
+      if (!discovered.accounts.length) {
         return {
           error:
             "Nenhuma conta Google Ads listada com este Gmail — confirma que é o mesmo que aceitou o convite, ou usa Customer ID manual.",
         };
       }
-      return { platform, google: accounts };
+      return {
+        platform,
+        google: discovered.accounts,
+        googleHint: discovered.hint,
+      };
     }
     const accounts = await listTiktokAdvertisers(trimmed);
     if (!accounts.length) {

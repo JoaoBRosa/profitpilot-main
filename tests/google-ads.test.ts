@@ -2,10 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   GoogleAdsApiError,
+  accountOptionFromCustomerClient,
   extractGoogleAdsApiError,
   explainGoogleAdsLinkFailure,
+  explainIncompleteGoogleAccountList,
+  formatGoogleCustomerId,
   humanizeGoogleAdsError,
   normalizeCustomerId,
+  uniqueCustomerIds,
 } from "../src/lib/google-ads.ts";
 
 describe("normalizeCustomerId", () => {
@@ -105,5 +109,106 @@ describe("explainGoogleAdsLinkFailure", () => {
     assert.match(msg, /Test/);
     assert.match(msg, /6647197893/);
     assert.match(msg, /2841280099/);
+  });
+});
+
+describe("formatGoogleCustomerId", () => {
+  it("formata 10 dígitos com hífens", () => {
+    assert.equal(formatGoogleCustomerId("3071508958"), "307-150-8958");
+    assert.equal(formatGoogleCustomerId("307-150-8958"), "307-150-8958");
+  });
+});
+
+describe("uniqueCustomerIds", () => {
+  it("normaliza, ignora inválidos e duplicados", () => {
+    assert.deepEqual(
+      uniqueCustomerIds(["307-150-8958", "2277291786"], ["3071508958", "abc"]),
+      ["3071508958", "2277291786"],
+    );
+  });
+});
+
+describe("accountOptionFromCustomerClient", () => {
+  it("inclui contas hidden e canceladas, ignora a MCC e CLOSED", () => {
+    const hidden = accountOptionFromCustomerClient(
+      {
+        clientCustomer: "customers/1636851007",
+        descriptiveName: "Laoise Dublin",
+        currencyCode: "EUR",
+        hidden: true,
+        status: "ENABLED",
+      },
+      "3071508958",
+    );
+    assert.equal(hidden?.id, "1636851007");
+    assert.match(hidden?.name ?? "", /oculta/);
+    assert.equal(hidden?.loginCustomerId, "3071508958");
+
+    const canceled = accountOptionFromCustomerClient(
+      {
+        clientCustomer: "customers/1060397391",
+        descriptiveName: "FR Atelier Lorrain #2",
+        status: "CANCELED",
+      },
+      "3071508958",
+    );
+    assert.match(canceled?.name ?? "", /cancelada/);
+
+    const selfMcc = accountOptionFromCustomerClient(
+      {
+        clientCustomer: "customers/3071508958",
+        descriptiveName: "BettencourtRosa LLC",
+        manager: true,
+        status: "ENABLED",
+      },
+      "3071508958",
+    );
+    assert.equal(selfMcc, null);
+
+    const closed = accountOptionFromCustomerClient(
+      {
+        clientCustomer: "customers/1111111111",
+        status: "CLOSED",
+      },
+      "3071508958",
+    );
+    assert.equal(closed, null);
+  });
+});
+
+describe("explainIncompleteGoogleAccountList", () => {
+  it("pede a MCC quando só há contas directas", () => {
+    const msg = explainIncompleteGoogleAccountList({
+      accessibleIds: ["2277291786", "6647197893", "2841280099"],
+      requestedManagerIds: [],
+      expandedManagerIds: ["2277291786", "6647197893", "2841280099"],
+      failedManagerIds: [],
+      accountCount: 3,
+    });
+    assert.match(msg ?? "", /307-150-8958/);
+    assert.match(msg ?? "", /utilizador directo/);
+  });
+
+  it("explica quando a MCC não abre na API", () => {
+    const msg = explainIncompleteGoogleAccountList({
+      accessibleIds: ["2277291786", "2841280099"],
+      requestedManagerIds: ["307-150-8958"],
+      expandedManagerIds: ["2277291786"],
+      failedManagerIds: ["3071508958"],
+      accountCount: 2,
+    });
+    assert.match(msg ?? "", /Não foi possível abrir a MCC 307-150-8958/);
+    assert.match(msg ?? "", /227-729-1786/);
+  });
+
+  it("não avisa quando a MCC devolveu a árvore", () => {
+    const msg = explainIncompleteGoogleAccountList({
+      accessibleIds: ["2277291786"],
+      requestedManagerIds: ["3071508958"],
+      expandedManagerIds: ["3071508958"],
+      failedManagerIds: [],
+      accountCount: 12,
+    });
+    assert.equal(msg, undefined);
   });
 });
