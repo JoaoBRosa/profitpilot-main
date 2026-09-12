@@ -15,6 +15,7 @@ type StoreAgg = {
   fees: number;
   refunds: number;
   orders: number;
+  euCustomsFee?: number;
 };
 
 type StoreCogsCtx = StoreWithOperation & {
@@ -30,6 +31,7 @@ const emptyAgg = (): StoreAgg => ({
   fees: 0,
   refunds: 0,
   orders: 0,
+  euCustomsFee: 0,
 });
 
 function mergeAgg(into: StoreAgg, from: StoreAgg) {
@@ -39,6 +41,7 @@ function mergeAgg(into: StoreAgg, from: StoreAgg) {
   into.fees += from.fees;
   into.refunds += from.refunds;
   into.orders += from.orders;
+  into.euCustomsFee = (into.euCustomsFee ?? 0) + (from.euCustomsFee ?? 0);
 }
 
 /** Agrega com recorte por loja matada (cada loja pode ter slice efectivo diferente). */

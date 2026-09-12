@@ -343,8 +343,9 @@ export function AddStoreForm({
                   placeholder="ex.: 30"
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
-                  COGS = esta % da receita bruta de cada venda. Os reembolsos
-                  entram no P&amp;L no dia em que são emitidos.
+                  COGS = esta % da receita bruta de cada venda. A taxa UE de
+                  3 €/encomenda entra no P&amp;L à parte, fora desta %. Os
+                  reembolsos entram no P&amp;L no dia em que são emitidos.
                 </p>
               </div>
             )}

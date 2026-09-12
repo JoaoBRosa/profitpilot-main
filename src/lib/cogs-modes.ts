@@ -35,13 +35,15 @@ export function syncsShopifyProductCosts(
 }
 
 /**
- * Taxa alfandegária UE automática (Win-Win) — só no COGS automático Shopify.
- * O modo percentagem é a % da receita, sem taxas extra.
+ * Taxa alfandegária UE automática (Win-Win, 3 €/encomenda).
+ * Aplica-se no COGS Shopify e no modo percentagem — sempre como linha
+ * própria no P&L, nunca misturada na % da receita.
  */
 export function appliesAutoEuCustomsFees(
   mode: CogsMode | null | undefined,
 ): boolean {
-  return syncsShopifyProductCosts(mode);
+  const m = mode ?? defaultCogsMode();
+  return m === "shopify" || m === "percent";
 }
 
 /** COGS já gravado na encomenda (`amountsBase.cogs` / `cogs`). */

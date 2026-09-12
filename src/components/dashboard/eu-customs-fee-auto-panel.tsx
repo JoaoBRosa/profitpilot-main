@@ -40,8 +40,9 @@ export function EuCustomsFeeAutoPanel({
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
             Win-Win: {summary.feePerOrderEur} € por encomenda paga
-            para a UE — soma ao COGS desde {summary.effectiveFrom}.
-            Canceladas sem envio são corrigidas no sync.
+            para a UE — linha própria no P&amp;L (não entra no COGS %).
+            Desde {summary.effectiveFrom}. Canceladas sem envio são
+            corrigidas no sync.
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-sm font-medium text-muted-foreground">

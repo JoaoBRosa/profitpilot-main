@@ -43,6 +43,7 @@ export async function GET(request: Request) {
       "Loja",
       "Receita",
       "COGS",
+      "Taxa UE",
       "Envio",
       "Taxas",
       "Ad Spend",
@@ -57,7 +58,8 @@ export async function GET(request: Request) {
     const rows = pnl.stores.map((s) => [
       s.name,
       fmt(s.revenue),
-      fmt(s.cogs),
+      fmt(s.cogs - (s.euCustomsFee ?? 0)),
+      fmt(s.euCustomsFee ?? 0),
       fmt(s.shipping),
       fmt(s.fees),
       fmt(s.adSpend),
@@ -73,7 +75,8 @@ export async function GET(request: Request) {
       rows.push([
         "TOTAL",
         fmt(t.revenue),
-        fmt(t.cogs),
+        fmt(t.cogs - (t.euCustomsFee ?? 0)),
+        fmt(t.euCustomsFee ?? 0),
         fmt(t.shipping),
         fmt(t.fees),
         fmt(t.adSpend),

@@ -64,6 +64,7 @@ type MoneyAgg = {
   refunds: number;
   adSpend: number;
   orders: number;
+  euCustomsFee: number;
 };
 
 async function convertMoney(
@@ -84,14 +85,16 @@ async function convertAgg(
   to: string,
   dateKey: string,
 ): Promise<MoneyAgg> {
-  const [revenue, cogs, shipping, fees, refunds, adSpend] = await Promise.all([
-    convertMoney(agg.revenue, from, to, dateKey),
-    convertMoney(agg.cogs, from, to, dateKey),
-    convertMoney(agg.shipping, from, to, dateKey),
-    convertMoney(agg.fees, from, to, dateKey),
-    convertMoney(agg.refunds, from, to, dateKey),
-    convertMoney(agg.adSpend, from, to, dateKey),
-  ]);
+  const [revenue, cogs, shipping, fees, refunds, adSpend, euCustomsFee] =
+    await Promise.all([
+      convertMoney(agg.revenue, from, to, dateKey),
+      convertMoney(agg.cogs, from, to, dateKey),
+      convertMoney(agg.shipping, from, to, dateKey),
+      convertMoney(agg.fees, from, to, dateKey),
+      convertMoney(agg.refunds, from, to, dateKey),
+      convertMoney(agg.adSpend, from, to, dateKey),
+      convertMoney(agg.euCustomsFee, from, to, dateKey),
+    ]);
   return {
     revenue,
     cogs,
@@ -100,6 +103,7 @@ async function convertAgg(
     refunds,
     adSpend,
     orders: agg.orders,
+    euCustomsFee,
   };
 }
 
@@ -234,6 +238,7 @@ export async function buildPortfolioSummary(
     refunds: 0,
     adSpend: 0,
     orders: 0,
+    euCustomsFee: 0,
   };
   let cogsIncomplete = false;
   let missingCogsCount = 0;
@@ -269,6 +274,7 @@ export async function buildPortfolioSummary(
           refunds: pnl.totals.refunds,
           adSpend: pnl.totals.adSpend,
           orders: pnl.totals.orders,
+          euCustomsFee: pnl.totals.euCustomsFee ?? 0,
         },
         pnl.currency,
         displayCurrency,
@@ -323,6 +329,7 @@ export async function buildPortfolioSummary(
       refunds: totalAgg.refunds + entry.converted.refunds,
       adSpend: totalAgg.adSpend + entry.converted.adSpend,
       orders: totalAgg.orders + entry.converted.orders,
+      euCustomsFee: totalAgg.euCustomsFee + entry.converted.euCustomsFee,
     };
 
     if (entry.pnl.cogsIncomplete) cogsIncomplete = true;
@@ -447,6 +454,8 @@ export async function buildPortfolioSummary(
       0,
       netProfit,
       fmtMoney,
+      0,
+      totalAgg.euCustomsFee,
     ),
     refundWindowDays: 30,
     profitWindowStatus: "provisional",

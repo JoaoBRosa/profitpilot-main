@@ -198,7 +198,7 @@ export default async function CogsPage({
                     scoped?.cogsPercent != null
                       ? `${String(scoped.cogsPercent).replace(".", ",")}%`
                       : "—%"
-                  } da receita bruta de cada venda. Alteras a percentagem em Definições.`
+                  } da receita bruta de cada venda (sem a taxa UE de 3 €, que é linha própria). Alteras a percentagem em Definições.`
                 : scoped
                 ? "Produtos vendidos nesta loja sem custo definido."
                 : showVariantTable
@@ -208,8 +208,9 @@ export default async function CogsPage({
         {showEuCustomsFeeInfo && scoped && (
           <p className="mt-2 text-sm text-muted-foreground">
             A taxa alfandegária UE (3 € por encomenda paga para
-            destinos UE) conta no dia e é corrigida no sync se for
-            cancelada sem envio — vê o detalhe no{" "}
+            destinos UE) não entra no COGS % — é uma linha própria no
+            P&amp;L. Conta no dia e é corrigida no sync se for cancelada
+            sem envio — vê o detalhe no{" "}
             <a
               href={`/metricas?store=${String(scoped._id)}`}
               className="text-accent hover:underline"
@@ -274,9 +275,10 @@ export default async function CogsPage({
                   {scoped.cogsPercent != null
                     ? `${String(scoped.cogsPercent).replace(".", ",")}%`
                     : "a percentagem definida"}{" "}
-                  da receita bruta como custo de produto. Os reembolsos não
-                  alteram o COGS do dia da venda — entram no P&amp;L no dia em
-                  que a Shopify os emite.
+                  da receita bruta como custo de produto — sem a taxa UE de
+                  3 €/encomenda, que entra no P&amp;L como linha própria. Os
+                  reembolsos não alteram o COGS do dia da venda — entram no
+                  P&amp;L no dia em que a Shopify os emite.
                 </p>
                 <p className="mt-3 text-sm">
                   <Link

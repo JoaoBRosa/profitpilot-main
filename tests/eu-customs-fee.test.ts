@@ -6,6 +6,10 @@ import {
 } from "../src/lib/eu-customs-countries.ts";
 import { appliesAutoEuCustomsFees } from "@/lib/cogs-modes.ts";
 import {
+  EU_CUSTOMS_FEE_PNL_LABEL,
+  productCogsExcludingEuFee,
+} from "../src/lib/eu-customs-display.ts";
+import {
   EU_CUSTOMS_FEE_EFFECTIVE_FROM,
   EU_CUSTOMS_FEE_PER_ORDER_EUR,
 } from "../src/lib/eu-category-fees-types.ts";
@@ -47,12 +51,18 @@ describe("eu-customs-fee — regras", () => {
     assert.equal(EU_CUSTOMS_FEE_PER_ORDER_EUR, 3);
   });
 
-  it("só o modo shopify tem taxa UE automática", () => {
+  it("shopify e percentagem aplicam a taxa UE automática", () => {
     assert.equal(appliesAutoEuCustomsFees("shopify"), true);
-    assert.equal(appliesAutoEuCustomsFees("percent"), false);
+    assert.equal(appliesAutoEuCustomsFees("percent"), true);
     assert.equal(appliesAutoEuCustomsFees("variant"), false);
     assert.equal(appliesAutoEuCustomsFees("order"), false);
     assert.equal(appliesAutoEuCustomsFees("day"), false);
+  });
+
+  it("COGS de produto exclui a taxa UE da percentagem", () => {
+    assert.equal(productCogsExcludingEuFee(4303.03, 0), 4303.03);
+    assert.equal(productCogsExcludingEuFee(4303.03, 150), 4153.03);
+    assert.equal(EU_CUSTOMS_FEE_PNL_LABEL.includes("3 €"), true);
   });
 
   it("vigência desde 2026-06-26", () => {

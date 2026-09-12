@@ -1,3 +1,5 @@
+import { productCogsExcludingEuFee } from "@/lib/eu-customs-display";
+
 /** Inputs para cálculo de lucro (REV = vendas brutas do período). */
 export type ProfitInputs = {
   revenue: number;
@@ -63,6 +65,8 @@ export type ProfitBreakdownInput = {
   shipping?: number;
   fees?: number;
   refunds?: number;
+  /** Taxa UE já incluída em `cogs`; na descrição sai à parte. */
+  euCustomsFee?: number;
 };
 
 /** Texto legível: REV − custos − ads = lucro (para tooltips e títulos). */
@@ -82,6 +86,8 @@ export function formatProfitBreakdown(
   const operatingExpenses = opts?.operatingExpenses ?? 0;
   const chargebacks = opts?.chargebacks ?? 0;
   const refunds = input.refunds ?? 0;
+  const euFee = input.euCustomsFee ?? 0;
+  const productCogs = productCogsExcludingEuFee(input.cogs, euFee);
   const profit = calcNetProfit(
     {
       revenue: input.revenue,
@@ -94,7 +100,8 @@ export function formatProfitBreakdown(
     operatingExpenses,
     chargebacks,
   );
-  const parts = [`REV ${fmtMoney(input.revenue)}`, `COGS −${fmtMoney(input.cogs)}`];
+  const parts = [`REV ${fmtMoney(input.revenue)}`, `COGS −${fmtMoney(productCogs)}`];
+  if (euFee > 0) parts.push(`taxa UE −${fmtMoney(euFee)}`);
   if ((input.fees ?? 0) > 0) parts.push(`taxas −${fmtMoney(input.fees ?? 0)}`);
   if ((input.shipping ?? 0) > 0) {
     parts.push(`envio −${fmtMoney(input.shipping ?? 0)}`);

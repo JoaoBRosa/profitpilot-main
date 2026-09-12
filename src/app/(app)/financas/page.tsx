@@ -12,6 +12,7 @@ import { buildWorkspaceTreasury } from "@/lib/treasury";
 import { scopeQueryFromInput } from "@/lib/scope-query";
 import { formatCurrency, formatPercent, cn } from "@/lib/utils";
 import { formatProfitBreakdown } from "@/lib/profit";
+import { EU_CUSTOMS_FEE_PNL_LABEL } from "@/lib/eu-customs-display";
 import { DataWarnings } from "@/components/dashboard/data-warnings";
 import { FinancasView } from "@/components/financas/financas-view";
 import { StoreCashFlowSection } from "@/components/financas/store-cash-flow";
@@ -90,7 +91,22 @@ export default async function FinancasPage({
     share?: number;
   }> = [
     { label: "Receita líquida", value: totals.revenue, tone: "" },
-    { label: "COGS", value: -totals.cogs, tone: "text-negative", share: totals.cogs },
+    {
+      label: "COGS",
+      value: -(totals.cogs - (totals.euCustomsFee ?? 0)),
+      tone: "text-negative",
+      share: totals.cogs - (totals.euCustomsFee ?? 0),
+    },
+    ...((totals.euCustomsFee ?? 0) > 0
+      ? [
+          {
+            label: EU_CUSTOMS_FEE_PNL_LABEL,
+            value: -totals.euCustomsFee,
+            tone: "text-negative",
+            share: totals.euCustomsFee,
+          },
+        ]
+      : []),
     { label: "Envio", value: -totals.shipping, tone: "text-negative", share: totals.shipping },
     { label: "Taxas de transação", value: -totals.fees, tone: "text-negative", share: totals.fees },
     { label: "Ad Spend", value: -totals.adSpend, tone: "text-negative", share: totals.adSpend },

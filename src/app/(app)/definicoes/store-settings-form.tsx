@@ -287,9 +287,11 @@ export function StoreSettingsForm({
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   COGS = esta % da receita bruta de cada encomenda (antes dos
-                  reembolsos). Aplica-se já às vendas sincronizadas ao
-                  guardares. Reembolsos entram no P&amp;L no dia em que são
-                  emitidos, sem mexer neste custo do dia da venda.
+                  reembolsos). A taxa UE de 3 €/encomenda entra no P&amp;L à
+                  parte — não entra nesta percentagem. Aplica-se já às vendas
+                  sincronizadas ao guardares. Reembolsos entram no P&amp;L no
+                  dia em que são emitidos, sem mexer neste custo do dia da
+                  venda.
                 </p>
               </div>
             )}

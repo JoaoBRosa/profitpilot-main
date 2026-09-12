@@ -129,6 +129,17 @@ describe("formatProfitBreakdown", () => {
     assert.doesNotMatch(text, /ads −/);
     assert.match(text, /60\.00€/);
   });
+
+  it("separa a taxa UE do COGS de produto", () => {
+    const text = formatProfitBreakdown(
+      { revenue: 1000, cogs: 360, fees: 0, euCustomsFee: 60 },
+      0,
+      (v) => `${v.toFixed(2)}€`,
+    );
+    assert.match(text, /COGS −300\.00€/);
+    assert.match(text, /taxa UE −60\.00€/);
+    assert.match(text, /640\.00€/);
+  });
 });
 
 describe("fmtBerRoas", () => {

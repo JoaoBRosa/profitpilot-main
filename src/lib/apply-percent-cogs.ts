@@ -1,10 +1,17 @@
 import "server-only";
-import type { Types } from "mongoose";
+import mongoose, { type Types } from "mongoose";
 import { Order } from "@/models/Order";
 import { isValidCogsPercent } from "@/lib/cogs-percent";
 
+function storeObjectId(storeId: Types.ObjectId | string): Types.ObjectId {
+  return typeof storeId === "string"
+    ? new mongoose.Types.ObjectId(storeId)
+    : storeId;
+}
+
 /**
  * Aplica COGS = % da receita bruta (net + reembolsos) às encomendas da loja.
+ * Usa o driver nativo (aggregation pipeline); Mongoose updateMany ignora o pipeline.
  * Encomendas com COGS manual por encomenda ficam de fora.
  */
 export async function applyRevenuePercentCogsToStoreOrders(
@@ -14,9 +21,9 @@ export async function applyRevenuePercentCogsToStoreOrders(
   if (!isValidCogsPercent(cogsPercent)) return;
   const pct = cogsPercent / 100;
 
-  await Order.updateMany(
+  await Order.collection.updateMany(
     {
-      storeId,
+      storeId: storeObjectId(storeId),
       $or: [{ manualCogs: null }, { manualCogs: { $exists: false } }],
     },
     [

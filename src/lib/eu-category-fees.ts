@@ -41,7 +41,7 @@ import {
 import { mergePaidOrderFilter } from "@/lib/order-financial-status";
 import { mergeEuCustomsEligibleOrderFilter } from "@/lib/order-fulfillment-status";
 
-/** Taxa EU automática — só lojas com COGS automático da Shopify. */
+/** Taxa EU automática — COGS Shopify e modo percentagem (linha própria no P&L). */
 export { appliesAutoEuCustomsFees } from "@/lib/cogs-modes";
 
 /** @deprecated use appliesAutoEuCustomsFees */

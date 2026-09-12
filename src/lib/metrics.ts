@@ -39,7 +39,10 @@ import {
   sumEuCategoryFeesByDay,
   appliesEuCategoryFees,
 } from "@/lib/eu-category-fees";
-import { appliesAutoEuCustomsFees } from "@/lib/cogs-modes";
+import {
+  EU_CUSTOMS_FEE_PNL_LABEL,
+  productCogsExcludingEuFee,
+} from "@/lib/eu-customs-display";
 import {
   aggregateStoreAdInsightsForPeriod,
   type StoreAdInsights,
@@ -371,6 +374,8 @@ type StoreAgg = {
   fees: number;
   refunds: number;
   orders: number;
+  /** Taxa UE Win-Win já incluída em `cogs` para o lucro; na UI sai à parte. */
+  euCustomsFee?: number;
 };
 
 type StoreCogsCtx = {
@@ -389,7 +394,14 @@ function emptyStoreAgg(): StoreAgg {
     fees: 0,
     refunds: 0,
     orders: 0,
+    euCustomsFee: 0,
   };
+}
+
+function addEuCustomsFeeToAgg(agg: StoreAgg, fee: number): void {
+  if (!(fee > 0)) return;
+  agg.euCustomsFee = (agg.euCustomsFee ?? 0) + fee;
+  agg.cogs += fee;
 }
 
 function storeCogsMode(store: StoreCogsCtx): CogsMode {
@@ -448,6 +460,7 @@ async function aggregateStoreAggs(
     result.set(sid, {
       ...agg,
       refunds: issued,
+      euCustomsFee: 0,
     });
   }
   for (const s of stores) {
@@ -549,7 +562,10 @@ async function aggregateStoreAggs(
         cogs += row?.cogs ?? 0;
         if (appliesEuCategoryFees(priorMode)) {
           const euByDay = await sumEuCategoryFeesByDay(s._id, beforeKeys);
-          for (const fee of euByDay.values()) cogs += fee;
+          for (const fee of euByDay.values()) {
+            cogs += fee;
+            agg.euCustomsFee = (agg.euCustomsFee ?? 0) + fee;
+          }
         }
       }
 
@@ -575,7 +591,7 @@ async function aggregateStoreAggs(
           slice,
           sharedTimeZone ?? tz,
         );
-        result.get(String(s._id))!.cogs += fees;
+        addEuCustomsFeeToAgg(result.get(String(s._id))!, fees);
       }),
   );
 
@@ -751,12 +767,27 @@ function buildExtendedStoreKpis(
     },
     {
       label: "COGS",
-      value: money(cur.cogs),
-      title: fmtMoney(cur.cogs),
-      delta: deltaPct(cur.cogs, prev.cogs),
+      value: money(productCogsExcludingEuFee(cur.cogs, cur.euCustomsFee)),
+      title: fmtMoney(productCogsExcludingEuFee(cur.cogs, cur.euCustomsFee)),
+      delta: deltaPct(
+        productCogsExcludingEuFee(cur.cogs, cur.euCustomsFee),
+        productCogsExcludingEuFee(prev.cogs, prev.euCustomsFee),
+      ),
       deltaLabel: deltaSuffix,
       icon: "euro",
     },
+    ...((cur.euCustomsFee ?? 0) > 0 || (prev.euCustomsFee ?? 0) > 0
+      ? [
+          {
+            label: EU_CUSTOMS_FEE_PNL_LABEL,
+            value: money(cur.euCustomsFee ?? 0),
+            title: fmtMoney(cur.euCustomsFee ?? 0),
+            delta: deltaPct(cur.euCustomsFee ?? 0, prev.euCustomsFee ?? 0),
+            deltaLabel: deltaSuffix,
+            icon: "euro" as const,
+          },
+        ]
+      : []),
     {
       label: "Envio",
       value: money(cur.shipping),
@@ -908,12 +939,27 @@ function buildExtendedWorkspaceKpis(
     },
     {
       label: "COGS",
-      value: money(cur.cogs),
-      title: fmtMoney(cur.cogs),
-      delta: deltaPct(cur.cogs, prev.cogs),
+      value: money(productCogsExcludingEuFee(cur.cogs, cur.euCustomsFee)),
+      title: fmtMoney(productCogsExcludingEuFee(cur.cogs, cur.euCustomsFee)),
+      delta: deltaPct(
+        productCogsExcludingEuFee(cur.cogs, cur.euCustomsFee),
+        productCogsExcludingEuFee(prev.cogs, prev.euCustomsFee),
+      ),
       deltaLabel: deltaSuffix,
       icon: "euro",
     },
+    ...((cur.euCustomsFee ?? 0) > 0 || (prev.euCustomsFee ?? 0) > 0
+      ? [
+          {
+            label: EU_CUSTOMS_FEE_PNL_LABEL,
+            value: money(cur.euCustomsFee ?? 0),
+            title: fmtMoney(cur.euCustomsFee ?? 0),
+            delta: deltaPct(cur.euCustomsFee ?? 0, prev.euCustomsFee ?? 0),
+            deltaLabel: deltaSuffix,
+            icon: "euro" as const,
+          },
+        ]
+      : []),
     {
       label: "Envio",
       value: money(cur.shipping),
@@ -2132,6 +2178,7 @@ export type PnlLine = {
   netProfit: number;
   margin: number;
   orders: number;
+  euCustomsFee: number;
 };
 
 export type WorkspacePnl = {
@@ -2197,6 +2244,7 @@ export async function buildWorkspacePnl(
       netProfit: 0,
       margin: 0,
       orders: 0,
+      euCustomsFee: 0,
     },
     stores: [],
     cogsIncomplete: false,
@@ -2292,6 +2340,7 @@ export async function buildWorkspacePnl(
       netProfit,
       margin: a.revenue > 0 ? (netProfit / a.revenue) * 100 : 0,
       orders: a.orders,
+      euCustomsFee: a.euCustomsFee ?? 0,
     };
   };
 
@@ -2323,9 +2372,10 @@ export async function buildWorkspacePnl(
       acc.fees += l.fees;
       acc.refunds += l.refunds;
       acc.orders += l.orders;
+      acc.euCustomsFee += l.euCustomsFee;
       return acc;
     },
-    { revenue: 0, cogs: 0, shipping: 0, fees: 0, refunds: 0, orders: 0 },
+    { revenue: 0, cogs: 0, shipping: 0, fees: 0, refunds: 0, orders: 0, euCustomsFee: 0 },
   );
   const totalAdSpend = [...adSpendByStore.values()].reduce((s, v) => s + v, 0);
   const totalChargebacks = [...cbByStore.values()].reduce((s, v) => s + v, 0);
@@ -2392,9 +2442,15 @@ export function buildCostBreakdown(
   netProfit: number,
   fmtMoney: (v: number) => string,
   chargebacks = 0,
+  euCustomsFee = 0,
 ): CostBreakdown {
+  const euFee = euCustomsFee > 0 ? euCustomsFee : (agg.euCustomsFee ?? 0);
+  const productCogs = productCogsExcludingEuFee(agg.cogs, euFee);
   const items: CostBreakdownItem[] = [
-    { key: "cogs", label: "Custo de produto", value: agg.cogs },
+    { key: "cogs", label: "Custo de produto", value: productCogs },
+    ...(euFee > 0
+      ? [{ key: "eu_tax", label: EU_CUSTOMS_FEE_PNL_LABEL, value: euFee }]
+      : []),
     { key: "shipping", label: "Envio", value: agg.shipping },
     { key: "fees", label: "Taxas", value: agg.fees },
     ...(adSpendKnown
@@ -2694,7 +2750,10 @@ export async function buildWorkspaceSummary(
           cogs += beforeRow?.cogs ?? 0;
           if (appliesEuCategoryFees(priorMode)) {
             const euByDay = await sumEuCategoryFeesByDay(storeOid, beforeKeys);
-            for (const fee of euByDay.values()) cogs += fee;
+            for (const fee of euByDay.values()) {
+              cogs += fee;
+              agg.euCustomsFee = (agg.euCustomsFee ?? 0) + fee;
+            }
           }
         }
         if (afterKeys.length) {
@@ -2711,7 +2770,10 @@ export async function buildWorkspaceSummary(
     }
 
     if (storeOid && mode && appliesEuCategoryFees(mode) && !hybridDay) {
-      agg.cogs += await sumEuCategoryFeesForPeriod([storeOid], slice, storeTz);
+      addEuCustomsFeeToAgg(
+        agg,
+        await sumEuCategoryFeesForPeriod([storeOid], slice, storeTz),
+      );
     }
 
     return agg;
@@ -2859,9 +2921,10 @@ export async function buildWorkspaceSummary(
       acc.fees += a.fees;
       acc.refunds += a.refunds;
       acc.orders += a.orders;
+      acc.euCustomsFee = (acc.euCustomsFee ?? 0) + (a.euCustomsFee ?? 0);
       return acc;
     },
-    { revenue: 0, cogs: 0, shipping: 0, fees: 0, refunds: 0, orders: 0 },
+    { revenue: 0, cogs: 0, shipping: 0, fees: 0, refunds: 0, orders: 0, euCustomsFee: 0 },
   );
 
   const netProfit = calcProfit(
@@ -3188,7 +3251,6 @@ export async function buildWorkspaceSummary(
       funnelCur,
       funnelPrev,
       dailyRows,
-      euCustomsFee,
     ] = await Promise.all([
       topProductsMode === "units"
         ? buildTopProductsByUnits(
@@ -3246,13 +3308,6 @@ export async function buildWorkspaceSummary(
             : null,
         },
       ),
-      appliesAutoEuCustomsFees(scopedCogsMode)
-        ? sumEuCategoryFeesForPeriod(
-            [scoped._id],
-            effectiveCurrentSlice,
-            storeTz,
-          )
-        : Promise.resolve(0),
     ]);
 
     topProducts = topProductsResult;
@@ -3266,8 +3321,9 @@ export async function buildWorkspaceSummary(
       curOperatingExpenses,
       scopedCurCb,
     );
-    /** Waterfall: taxa UE Win-Win em «EU TAX»; repartição de custos mantém-a no COGS. */
-    const waterfallCogs = cur.cogs - euCustomsFee;
+    /** Waterfall: COGS de produto vs taxa UE (3 €/encomenda) em linha própria. */
+    const euCustomsFee = cur.euCustomsFee ?? 0;
+    const waterfallCogs = productCogsExcludingEuFee(cur.cogs, euCustomsFee);
 
     const waterfallCostSteps: WaterfallStep[] = [
       {
@@ -3282,7 +3338,7 @@ export async function buildWorkspaceSummary(
     if (euCustomsFee > 0) {
       waterfallCostSteps.push({
         key: "eu_tax",
-        label: "EU TAX",
+        label: EU_CUSTOMS_FEE_PNL_LABEL,
         value: -euCustomsFee,
         display: fmtMoney(-euCustomsFee),
         type: "negative",
@@ -3530,6 +3586,7 @@ export async function buildWorkspaceSummary(
     netProfit,
     fmtMoney,
     scoped ? (curCbByStore.get(String(scoped._id)) ?? 0) : curChargebacks,
+    (scopedCurAgg ?? totals).euCustomsFee ?? 0,
   );
 
   const syncStoreIds = storeId
