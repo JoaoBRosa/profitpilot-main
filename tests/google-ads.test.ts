@@ -7,6 +7,7 @@ import {
   explainGoogleAdsLinkFailure,
   explainIncompleteGoogleAccountList,
   formatGoogleCustomerId,
+  googleAdsLoginAttemptOrder,
   humanizeGoogleAdsError,
   normalizeCustomerId,
   uniqueCustomerIds,
@@ -202,14 +203,30 @@ describe("explainIncompleteGoogleAccountList", () => {
     assert.match(msg ?? "", /227-729-1786/);
   });
 
-  it("não avisa quando a MCC devolveu a árvore", () => {
+  it("explica quando a MCC está na lista mas os clientes não vêm", () => {
     const msg = explainIncompleteGoogleAccountList({
-      accessibleIds: ["2277291786"],
-      requestedManagerIds: ["3071508958"],
-      expandedManagerIds: ["3071508958"],
-      failedManagerIds: [],
-      accountCount: 12,
+      accessibleIds: ["3071508958", "1021879011"],
+      requestedManagerIds: ["307-150-8958"],
+      expandedManagerIds: [],
+      failedManagerIds: ["3071508958"],
+      accountCount: 2,
+      expansionError: "UNRECOGNIZED_FIELD",
     });
-    assert.equal(msg, undefined);
+    assert.match(msg ?? "", /acede à MCC 307-150-8958/);
+    assert.match(msg ?? "", /UNRECOGNIZED_FIELD/);
+    assert.doesNotMatch(msg ?? "", /authuser/);
+  });
+});
+
+describe("googleAdsLoginAttemptOrder", () => {
+  it("tenta a MCC antes da conta cliente", () => {
+    assert.deepEqual(
+      googleAdsLoginAttemptOrder({
+        customerId: "2277291786",
+        preferred: "307-150-8958",
+        accessibleIds: ["2277291786", "1021879011", "3071508958"],
+      }),
+      ["3071508958", "1021879011", "2277291786"],
+    );
   });
 });

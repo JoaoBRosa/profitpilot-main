@@ -329,17 +329,13 @@ export function GoogleAdsStoreLink({
                 </select>
               </div>
               {selected && (
-                <>
-                  <input type="hidden" name="accountName" value={selected.name} />
-                  {selected.loginCustomerId && (
-                    <input
-                      type="hidden"
-                      name="googleLoginCustomerId"
-                      value={selected.loginCustomerId}
-                    />
-                  )}
-                </>
+                <input type="hidden" name="accountName" value={selected.name} />
               )}
+              <input
+                type="hidden"
+                name="googleLoginCustomerId"
+                value={selected?.loginCustomerId || mccId.trim()}
+              />
               {state.error && (
                 <p className="text-sm text-negative">{state.error}</p>
               )}

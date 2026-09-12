@@ -24,6 +24,7 @@ import {
   googleLoginCustomerIdFromCreds,
   loadSyncAdAccountsForStore,
   markAdAccountSync,
+  patchAdAccountGoogleLoginCustomerId,
   type AdAccountCredentials,
 } from "@/lib/ad-accounts";
 import { fetchMetaAdSpendForDay } from "@/lib/meta-ads";
@@ -87,11 +88,6 @@ async function upsertApiAdSpendForDay(
 
   const apiLines: AdSpendLineStored[] = [];
   for (const [platform, data] of apiByPlatform) {
-    const hasValue =
-      data.spend > 0 ||
-      data.fees.extraFeeFixed > 0;
-    if (!hasValue) continue;
-
     apiLines.push(
       await buildAdSpendLineFromInput(
         {
@@ -148,7 +144,7 @@ async function fetchSpendForAccount(
   creds: AdAccountCredentials,
   externalAccountId: string,
   dateKey: string,
-): Promise<{ spend: number; currency: string }> {
+): Promise<{ spend: number; currency: string; loginCustomerId?: string }> {
   const token = credentialTokenForPlatform(platform, creds);
   switch (platform) {
     case "meta":
@@ -227,12 +223,15 @@ export async function syncAdAccountsSpendForStore(
       const platform = acc.platform as AdPlatform;
       try {
         const creds = decryptAdCredentials<AdAccountCredentials>(acc.credentials);
-        const { spend, currency } = await fetchSpendForAccount(
+        const { spend, currency, loginCustomerId } = await fetchSpendForAccount(
           platform,
           creds,
           acc.externalAccountId,
           dateKey,
         );
+        if (platform === "google" && loginCustomerId) {
+          await patchAdAccountGoogleLoginCustomerId(acc._id, loginCustomerId);
+        }
         const alloc = (acc.allocation ?? 100) / 100;
         const part = spend * alloc;
         const inputCurrency =

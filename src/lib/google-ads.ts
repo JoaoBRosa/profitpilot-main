@@ -282,6 +282,21 @@ export function uniqueCustomerIds(
   return out;
 }
 
+export function googleAdsLoginAttemptOrder(input: {
+  customerId: string;
+  preferred?: string | null;
+  envLogin?: string | null;
+  accessibleIds: string[];
+}): string[] {
+  const cid = input.customerId.replace(/\D/g, "");
+  return uniqueCustomerIds(
+    [input.preferred],
+    [input.envLogin],
+    input.accessibleIds.filter((id) => id.replace(/\D/g, "") !== cid),
+    [cid],
+  );
+}
+
 export async function refreshGoogleAccessToken(
   refreshToken: string,
 ): Promise<string> {
@@ -437,17 +452,26 @@ export function explainIncompleteGoogleAccountList(input: {
   expandedManagerIds: string[];
   failedManagerIds: string[];
   accountCount: number;
+  expansionError?: string;
 }): string | undefined {
   const accessible = uniqueCustomerIds(input.accessibleIds);
   const requested = uniqueCustomerIds(input.requestedManagerIds);
   const expanded = new Set(uniqueCustomerIds(input.expandedManagerIds));
   const listed = accessible.length
-    ? `Este Gmail só acede directamente na API a: ${accessible.map(formatGoogleCustomerId).join(", ")}.`
+    ? `Este Gmail acede directamente na API a: ${accessible.map(formatGoogleCustomerId).join(", ")}.`
     : "Este Gmail não lista nenhuma conta na API.";
 
   const failedRequested = requested.filter((id) => !expanded.has(id));
   if (requested.length && failedRequested.length === requested.length) {
     const mcc = formatGoogleCustomerId(failedRequested[0]!);
+    const mccIsDirect = accessible.includes(failedRequested[0]!);
+    if (mccIsDirect) {
+      return (
+        `Este Gmail acede à MCC ${mcc}, mas a API recusou listar os clientes` +
+        (input.expansionError ? ` (${input.expansionError})` : "") +
+        `. ${listed} As contas do seletor Ads que não estão nesta lista não sincronizam gasto com este Gmail.`
+      );
+    }
     return (
       `Não foi possível abrir a MCC ${mcc} com este Gmail. ${listed} ` +
       `O seletor do Google Ads usa o Gmail do canto superior direito (authuser) — autoriza esse mesmo Gmail aqui. ` +
@@ -579,65 +603,40 @@ async function googleAdsSearch<T>(
   preferredLoginCustomerId?: string,
 ): Promise<T[]> {
   const cid = normalizeCustomerId(customerId);
-  const envLogin = envLoginCustomerId();
-
-  if (preferredLoginCustomerId) {
-    try {
-      return await googleAdsSearchOnce(
-        accessToken,
-        cid,
-        query,
-        normalizeCustomerId(preferredLoginCustomerId),
-      );
-    } catch (e) {
-      const msg = e instanceof GoogleAdsApiError ? e.message : String(e);
-      if (!isGooglePermissionError(msg)) throw e;
-    }
-  }
-
-  if (preferredLoginCustomerId === undefined && envLogin) {
-    try {
-      return await googleAdsSearchOnce(accessToken, cid, query, envLogin);
-    } catch (e) {
-      const msg = e instanceof GoogleAdsApiError ? e.message : String(e);
-      if (!isGooglePermissionError(msg)) throw e;
-    }
-  }
-
+  let accessible: string[] = [];
   try {
-    return await googleAdsSearchOnce(accessToken, cid, query);
-  } catch (e) {
-    const msg = e instanceof GoogleAdsApiError ? e.message : String(e);
-    if (!isGooglePermissionError(msg)) throw e;
-
-    let hints: string[] = [];
-    try {
-      hints = await fetchAccessibleCustomerIds(accessToken);
-    } catch {
-      /* ignora */
-    }
-
-    const attempts = [
-      envLogin,
-      preferredLoginCustomerId
-        ? normalizeCustomerId(preferredLoginCustomerId)
-        : undefined,
-      cid,
-      ...hints.filter((id) => id !== cid),
-    ].filter((id): id is string => Boolean(id));
-    const seen = new Set<string>();
-
-    for (const loginId of attempts) {
-      if (seen.has(loginId)) continue;
-      seen.add(loginId);
-      try {
-        return await googleAdsSearchOnce(accessToken, cid, query, loginId);
-      } catch {
-        /* próximo login-customer-id */
-      }
-    }
-    throw e;
+    accessible = await fetchAccessibleCustomerIds(accessToken);
+  } catch {
+    /* ignora */
   }
+
+  const loginIds = googleAdsLoginAttemptOrder({
+    customerId: cid,
+    preferred: preferredLoginCustomerId,
+    envLogin: envLoginCustomerId(),
+    accessibleIds: accessible,
+  });
+
+  const attempts: (string | undefined)[] = [...loginIds, undefined];
+  const seen = new Set<string>();
+  let lastError: unknown;
+
+  for (const loginId of attempts) {
+    const key = loginId ?? "__direct__";
+    if (seen.has(key)) continue;
+    seen.add(key);
+    try {
+      return await googleAdsSearchOnce(accessToken, cid, query, loginId);
+    } catch (e) {
+      lastError = e;
+      const msg = e instanceof GoogleAdsApiError ? e.message : String(e);
+      if (!isGooglePermissionError(msg)) throw e;
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new GoogleAdsApiError("Sem permissão na conta Google Ads.");
 }
 
 const GOOGLE_PROBE_QUERY = "SELECT customer.id FROM customer LIMIT 1";
@@ -731,19 +730,11 @@ async function fetchAccessibleCustomerIds(
   return (json.resourceNames ?? []).map((r) => r.replace("customers/", ""));
 }
 
-const CUSTOMER_CLIENT_QUERY = `
-SELECT
-  customer_client.client_customer,
-  customer_client.id,
-  customer_client.descriptive_name,
-  customer_client.currency_code,
-  customer_client.manager,
-  customer_client.hidden,
-  customer_client.level,
-  customer_client.status
-FROM customer_client
-WHERE customer_client.level <= 10
-`;
+const CUSTOMER_CLIENT_QUERIES = [
+  `SELECT customer_client.client_customer, customer_client.descriptive_name, customer_client.currency_code, customer_client.manager, customer_client.hidden, customer_client.level, customer_client.status FROM customer_client WHERE customer_client.level <= 1`,
+  `SELECT customer_client.client_customer, customer_client.descriptive_name, customer_client.currency_code, customer_client.manager, customer_client.status FROM customer_client WHERE customer_client.level <= 5`,
+  `SELECT customer_client.client_customer, customer_client.descriptive_name, customer_client.manager, customer_client.status FROM customer_client`,
+];
 
 function parseClientCustomerId(resource: string): string {
   return resource.replace("customers/", "").replace(/\D/g, "");
@@ -798,18 +789,27 @@ async function listGoogleClientAccountsUnderManager(
   accessToken: string,
   managerId: string,
 ): Promise<GoogleAdAccountOption[]> {
-  const rows = await googleAdsSearchOnce<{
-    customerClient?: CustomerClientFields;
-  }>(accessToken, managerId, CUSTOMER_CLIENT_QUERY, managerId);
-
-  const out: GoogleAdAccountOption[] = [];
-  for (const row of rows) {
-    const parsed = row.customerClient
-      ? accountOptionFromCustomerClient(row.customerClient, managerId)
-      : null;
-    if (parsed) out.push(parsed);
+  let lastError: unknown;
+  for (const query of CUSTOMER_CLIENT_QUERIES) {
+    try {
+      const rows = await googleAdsSearchOnce<{
+        customerClient?: CustomerClientFields;
+      }>(accessToken, managerId, query, managerId);
+      const out: GoogleAdAccountOption[] = [];
+      for (const row of rows) {
+        const parsed = row.customerClient
+          ? accountOptionFromCustomerClient(row.customerClient, managerId)
+          : null;
+        if (parsed) out.push(parsed);
+      }
+      return out;
+    } catch (e) {
+      lastError = e;
+    }
   }
-  return out;
+  throw lastError instanceof Error
+    ? lastError
+    : new GoogleAdsApiError("Não foi possível listar clientes da MCC.");
 }
 
 async function enrichGoogleAccount(
@@ -907,6 +907,7 @@ export async function discoverGoogleAdAccounts(
   const failedManagerIds: string[] = [];
   const seenManagers = new Set<string>();
   const requested = new Set(requestedManagerIds);
+  let expansionError: string | undefined;
 
   while (queue.length) {
     const managerId = queue.shift()!;
@@ -925,8 +926,12 @@ export async function discoverGoogleAdAccounts(
           queue.push(client.id);
         }
       }
-    } catch {
+    } catch (e) {
       failedManagerIds.push(managerId);
+      if (requested.has(managerId) || userManagerIds.includes(managerId)) {
+        expansionError =
+          e instanceof GoogleAdsApiError ? e.message : String(e);
+      }
     }
   }
 
@@ -959,6 +964,7 @@ export async function discoverGoogleAdAccounts(
     expandedManagerIds,
     failedManagerIds: userManagerIds.filter((id) => !expandedManagerIds.includes(id)),
     accountCount: accounts.length,
+    expansionError,
   });
 
   return {
@@ -1077,27 +1083,50 @@ export async function fetchGoogleAdSpendForDay(
   customerId: string,
   dateKey: string,
   loginCustomerId?: string,
-): Promise<{ spend: number; currency: string }> {
+): Promise<{ spend: number; currency: string; loginCustomerId?: string }> {
   const accessToken = await refreshGoogleAccessToken(refreshToken);
-  const rows = await googleAdsSearch<{
-    metrics?: { costMicros?: string };
-    customer?: { currencyCode?: string };
-  }>(
-    accessToken,
-    customerId,
-    `SELECT metrics.cost_micros, customer.currency_code FROM customer WHERE segments.date = '${dateKey}'`,
-    loginCustomerId,
-  );
-  let micros = 0;
-  let currency = "USD";
-  for (const row of rows) {
-    micros += Number(row?.metrics?.costMicros ?? 0);
-    if (row?.customer?.currencyCode) {
-      currency = row.customer.currencyCode;
+  const cid = normalizeCustomerId(customerId);
+  let resolvedLogin = loginCustomerId?.trim() || undefined;
+  if (!resolvedLogin) {
+    try {
+      resolvedLogin = await resolveGoogleLoginCustomerId(
+        refreshToken,
+        cid,
+        loginCustomerId,
+      );
+    } catch {
+      /* tenta na mesma */
     }
   }
-  const spend = Number.isFinite(micros) ? micros / 1_000_000 : 0;
-  return { spend, currency };
+
+  const queries = [
+    `SELECT metrics.cost_micros, customer.currency_code FROM customer WHERE segments.date = '${dateKey}'`,
+    `SELECT metrics.cost_micros FROM campaign WHERE segments.date = '${dateKey}'`,
+  ];
+
+  let lastError: unknown;
+  for (const query of queries) {
+    try {
+      const rows = await googleAdsSearch<{
+        metrics?: { costMicros?: string; cost_micros?: string };
+        customer?: { currencyCode?: string };
+      }>(accessToken, cid, query, resolvedLogin);
+      let micros = 0;
+      let currency = "EUR";
+      for (const row of rows) {
+        micros += numFromGoogleMetrics(row?.metrics, "costMicros", "cost_micros");
+        if (row?.customer?.currencyCode) currency = row.customer.currencyCode;
+      }
+      const spend = Number.isFinite(micros) ? micros / 1_000_000 : 0;
+      return { spend, currency, loginCustomerId: resolvedLogin };
+    } catch (e) {
+      lastError = e;
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new GoogleAdsApiError(`Sem permissão para ler gasto em ${cid}.`);
 }
 
 export type GoogleAdInsightsDay = {

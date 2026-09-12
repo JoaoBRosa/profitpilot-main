@@ -22,6 +22,7 @@ import {
   discoverGoogleAdAccounts,
   resolveGoogleCustomerIdLocal,
   resolveGoogleLoginCustomerId,
+  tryNormalizeCustomerId,
   verifyGoogleAdAccountAccess,
   type GoogleAdAccountOption,
 } from "@/lib/google-ads";
@@ -252,13 +253,14 @@ export async function addAdAccountAction(
     );
     const externalIdResolved =
       verified.externalAccountId ?? externalAccountId.trim();
+    const mccSaved =
+      verified.loginCustomerId ||
+      tryNormalizeCustomerId(googleLoginCustomerId);
     const credentials =
       platform === "google"
         ? {
             refreshToken: refreshTokenResolved,
-            ...(verified.loginCustomerId
-              ? { loginCustomerId: verified.loginCustomerId }
-              : {}),
+            ...(mccSaved ? { loginCustomerId: mccSaved } : {}),
           }
         : { accessToken: accessTokenResolved };
 
@@ -278,8 +280,16 @@ export async function addAdAccountAction(
     if (platform === "meta" && metaOAuthPending) {
       await clearOAuthToken("meta", storeId);
     }
-    // Sync em background — não bloquear a UI a «assumir» a conta.
-    void syncAdAccountsSpendForStore(storeId).catch(() => {});
+    try {
+      await syncAdAccountsSpendForStore(storeId);
+    } catch {
+      /* lastSyncError fica na conta */
+    }
+    void import("@/lib/ad-metrics-backfill")
+      .then(({ syncMissingAdMetricsForStore }) =>
+        syncMissingAdMetricsForStore(storeId, { force: true, maxDays: 45 }),
+      )
+      .catch(() => {});
     revalidatePath("/anuncios");
     revalidatePath("/definicoes");
     return { ok: true };

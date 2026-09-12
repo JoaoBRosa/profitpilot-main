@@ -114,6 +114,31 @@ export async function createAdAccount(opts: {
   const credentials = encryptAdCredentials(
     opts.credentials as unknown as Record<string, string>,
   );
+  const externalAccountId = opts.externalAccountId.trim();
+  const existing = await AdAccount.findOne({
+    workspaceId: opts.workspaceId,
+    storeId: opts.storeId,
+    platform: opts.platform,
+    externalAccountId,
+    deletedAt: null,
+  }).select("_id").lean();
+
+  if (existing) {
+    await AdAccount.updateOne(
+      { _id: existing._id },
+      {
+        $set: {
+          credentials,
+          accountName: opts.accountName?.trim() || undefined,
+          linkedLoginEmail: opts.linkedLoginEmail?.trim() ?? "",
+          status: "active",
+          lastSyncError: null,
+        },
+      },
+    );
+    return String(existing._id);
+  }
+
   const doc = await AdAccount.create({
     workspaceId: opts.workspaceId,
     storeId: opts.storeId,
@@ -227,8 +252,27 @@ export function pickSyncAdAccountPerPlatform(
 export async function loadSyncAdAccountsForStore(
   storeId: Types.ObjectId,
 ): Promise<ActiveAdAccountDoc[]> {
-  const accounts = await loadActiveAdAccounts(storeId);
-  return [...pickSyncAdAccountPerPlatform(accounts).values()];
+  return loadActiveAdAccounts(storeId);
+}
+
+export async function patchAdAccountGoogleLoginCustomerId(
+  accountId: Types.ObjectId,
+  loginCustomerId: string,
+): Promise<void> {
+  await connectToDatabase();
+  const acc = await AdAccount.findById(accountId).select("credentials").lean();
+  if (!acc?.credentials) return;
+  const current = decryptAdCredentials<Record<string, string>>(acc.credentials);
+  const id = loginCustomerId.replace(/\D/g, "");
+  if (!id || current.loginCustomerId === id) return;
+  await AdAccount.updateOne(
+    { _id: accountId },
+    {
+      $set: {
+        credentials: encryptAdCredentials({ ...current, loginCustomerId: id }),
+      },
+    },
+  );
 }
 
 export async function loadActiveAdAccountIdsForStore(
