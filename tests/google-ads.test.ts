@@ -68,7 +68,8 @@ describe("humanizeGoogleAdsError", () => {
       "2277291786",
     );
     assert.match(msg, /2277291786/);
-    assert.match(msg, /Users/);
+    assert.match(msg, /Admin/);
+    assert.match(msg, /Autorizar/);
     assert.doesNotMatch(msg, /Test só acede/);
   });
 });
@@ -229,12 +230,23 @@ describe("explainIncompleteGoogleAccountList", () => {
 });
 
 describe("googleAdsLoginAttemptOrder", () => {
-  it("tenta a MCC antes da conta cliente", () => {
+  it("se o Gmail é utilizador directo, tenta a conta cliente antes dos outros IDs", () => {
     assert.deepEqual(
       googleAdsLoginAttemptOrder({
         customerId: "2277291786",
         preferred: "307-150-8958",
         accessibleIds: ["2277291786", "1021879011", "3071508958"],
+      }),
+      ["2277291786", "3071508958", "1021879011"],
+    );
+  });
+
+  it("tenta a MCC primeiro quando a conta não está na lista directa", () => {
+    assert.deepEqual(
+      googleAdsLoginAttemptOrder({
+        customerId: "2277291786",
+        preferred: "307-150-8958",
+        accessibleIds: ["1021879011", "3071508958"],
       }),
       ["3071508958", "1021879011", "2277291786"],
     );

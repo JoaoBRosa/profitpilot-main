@@ -289,10 +289,15 @@ export function googleAdsLoginAttemptOrder(input: {
   accessibleIds: string[];
 }): string[] {
   const cid = input.customerId.replace(/\D/g, "");
+  const accessible = uniqueCustomerIds(input.accessibleIds);
+  const others = accessible.filter((id) => id !== cid);
+  if (accessible.includes(cid)) {
+    return uniqueCustomerIds([cid], [input.preferred], [input.envLogin], others);
+  }
   return uniqueCustomerIds(
     [input.preferred],
     [input.envLogin],
-    input.accessibleIds.filter((id) => id.replace(/\D/g, "") !== cid),
+    others,
     [cid],
   );
 }
@@ -524,9 +529,8 @@ export function humanizeGoogleAdsError(
   ) {
     return (
       `A API recusou ler a conta${idHint} com este Gmail (USER_PERMISSION_DENIED). ` +
-      `No Google Ads, nesta conta cliente: Access and security → + → convida o mesmo Gmail de ProfitPilot como Admin e aceita o convite. ` +
-      `Aceder pela MCC no ecrã Ads não chega — o Gmail tem de aparecer na tabela Users desta conta. ` +
-      `MCC 307-150-8958 deve ficar preenchida em ProfitPilot.`
+      `O Gmail já pode estar em Users: muda o acesso de Standard para Admin, depois em ProfitPilot clica «Autorizar outro Gmail» e escolhe O MESMO Gmail (o token antigo não vê o convite novo). ` +
+      `Em seguida Liga 227 outra vez com MCC 307-150-8958.`
     );
   }
   if (
@@ -617,7 +621,10 @@ async function googleAdsSearch<T>(
     accessibleIds: accessible,
   });
 
-  const attempts: (string | undefined)[] = [...loginIds, undefined];
+  const cidIsDirect = accessible.includes(cid);
+  const attempts: (string | undefined)[] = cidIsDirect
+    ? [undefined, ...loginIds]
+    : [...loginIds, undefined];
   const seen = new Set<string>();
   let lastError: unknown;
 
