@@ -240,14 +240,35 @@ export async function syncAdAccountsSpendForStore(
             ? (currency || "USD").toUpperCase()
             : currency.toUpperCase();
 
-        apiByPlatform.set(platform, {
+        const incoming: PlatformApiSpend = {
           spend: part,
           currency: inputCurrency,
           fees: {
             extraFeeFixed: acc.apiExtraFeeFixed ?? 0,
             agencyFeePercent: acc.apiAgencyFeePercent ?? 0,
           },
-        });
+        };
+        const prev = apiByPlatform.get(platform);
+        if (!prev) {
+          apiByPlatform.set(platform, incoming);
+        } else {
+          const totalSpend = prev.spend + incoming.spend;
+          const prevAgency = (prev.spend * prev.fees.agencyFeePercent) / 100;
+          const newAgency =
+            (incoming.spend * incoming.fees.agencyFeePercent) / 100;
+          apiByPlatform.set(platform, {
+            spend: totalSpend,
+            currency: prev.currency,
+            fees: {
+              extraFeeFixed:
+                prev.fees.extraFeeFixed + incoming.fees.extraFeeFixed,
+              agencyFeePercent:
+                totalSpend > 0
+                  ? ((prevAgency + newAgency) / totalSpend) * 100
+                  : 0,
+            },
+          });
+        }
         await markAdAccountSync(acc._id, true);
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Falha no sync.";

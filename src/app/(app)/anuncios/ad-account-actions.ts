@@ -19,7 +19,6 @@ import {
 import {
   GoogleAdsApiError,
   googleAdsServerConfigStatus,
-  isGooglePermissionError,
   discoverGoogleAdAccounts,
   resolveGoogleCustomerIdLocal,
   resolveGoogleLoginCustomerId,
@@ -131,22 +130,23 @@ async function verifyPlatformAccount(
           externalAccountId,
           googleLoginCustomerId,
         );
-      } catch (e) {
-        const msg = e instanceof GoogleAdsApiError ? e.message : String(e);
-        if (!isGooglePermissionError(msg)) throw e;
-
-        let loginCustomerId: string | undefined;
+      } catch {
+        /**
+         * Search pode falhar (MCC, permissões) mesmo quando listAccessibleCustomers
+         * já devolveu o ID. Ligar na mesma — o sync reporta o erro na conta.
+         */
+        const local = resolveGoogleCustomerIdLocal(externalAccountId);
+        let loginCustomerId = googleLoginCustomerId?.trim() || undefined;
         try {
-          loginCustomerId = await resolveGoogleLoginCustomerId(
-            refreshToken!,
-            externalAccountId,
-            googleLoginCustomerId,
-          );
+          loginCustomerId =
+            (await resolveGoogleLoginCustomerId(
+              refreshToken!,
+              externalAccountId,
+              googleLoginCustomerId,
+            )) ?? loginCustomerId;
         } catch {
           /* ignora */
         }
-
-        const local = resolveGoogleCustomerIdLocal(externalAccountId);
         return {
           name: local.name,
           currency: "EUR",

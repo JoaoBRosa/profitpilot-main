@@ -24,6 +24,7 @@ import {
   GOOGLE_SHEETS_OAUTH_RETURN_COOKIE,
   GOOGLE_SHEETS_OAUTH_STATE_COOKIE,
 } from "@/lib/google-sheets-oauth";
+import { readGoogleAdsOAuthState } from "@/lib/google-oauth-state";
 
 async function exchangeGoogleCode(
   code: string,
@@ -82,24 +83,33 @@ export async function GET(request: Request) {
     searchParams.get("error_description") ?? searchParams.get("error");
 
   const jar = await cookies();
+  const adsSigned = readGoogleAdsOAuthState(state);
 
   /* --- Profit Sheet (Google Sheets) --- */
   const sheetsExpectedState = jar.get(GOOGLE_SHEETS_OAUTH_STATE_COOKIE)?.value;
   const sheetsReturnPath =
     jar.get(GOOGLE_SHEETS_OAUTH_RETURN_COOKIE)?.value ?? "/metricas";
   const isSheetsFlow = Boolean(
-    sheetsExpectedState && state && state === sheetsExpectedState,
+    !adsSigned &&
+      sheetsExpectedState &&
+      state &&
+      state === sheetsExpectedState,
   );
   const sheetsFlowStarted = Boolean(
     sheetsExpectedState || jar.get(GOOGLE_SHEETS_OAUTH_RETURN_COOKIE)?.value,
   );
 
-  if (sheetsFlowStarted && !isSheetsFlow) {
+  if (sheetsFlowStarted && !isSheetsFlow && !adsSigned) {
     jar.delete(GOOGLE_SHEETS_OAUTH_STATE_COOKIE);
     jar.delete(GOOGLE_SHEETS_OAUTH_RETURN_COOKIE);
     const dest = new URL(sheetsReturnPath, request.url);
     dest.searchParams.set("sheets_oauth_error", "state");
     return NextResponse.redirect(dest);
+  }
+
+  if (adsSigned) {
+    jar.delete(GOOGLE_SHEETS_OAUTH_STATE_COOKIE);
+    jar.delete(GOOGLE_SHEETS_OAUTH_RETURN_COOKIE);
   }
 
   if (isSheetsFlow) {
@@ -151,9 +161,13 @@ export async function GET(request: Request) {
   }
 
   /* --- Google Ads --- */
+  const signed = adsSigned;
   const expectedState = jar.get(adOAuthStateCookie("google"))?.value;
-  const storeId = parseOAuthStoreId(jar.get(adOAuthStoreCookie("google"))?.value);
-  const returnTo = jar.get(adOAuthReturnCookie("google"))?.value ?? "";
+  const storeId = parseOAuthStoreId(
+    signed?.storeId ?? jar.get(adOAuthStoreCookie("google"))?.value,
+  );
+  const returnTo =
+    signed?.returnTo ?? jar.get(adOAuthReturnCookie("google"))?.value ?? "";
   const toDefinicoes = returnTo === "definicoes";
 
   jar.delete(adOAuthStateCookie("google"));
@@ -188,7 +202,8 @@ export async function GET(request: Request) {
     return NextResponse.redirect(dest);
   }
 
-  if (!state || state !== expectedState) {
+  const stateOk = Boolean(signed) || Boolean(state && expectedState && state === expectedState);
+  if (!stateOk) {
     dest.searchParams.set("oauth_error", "state");
     return NextResponse.redirect(dest);
   }

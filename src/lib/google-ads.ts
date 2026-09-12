@@ -317,9 +317,12 @@ export function isGooglePermissionError(message: string): boolean {
   const m = message.toLowerCase();
   return (
     m.includes("permission") ||
+    m.includes("permissão") ||
     m.includes("caller does not have") ||
     m.includes("user_permission_denied") ||
-    m.includes("developer_token_not_approved")
+    m.includes("developer_token_not_approved") ||
+    m.includes("recusou ler") ||
+    m.includes("não tem acesso à mcc")
   );
 }
 
@@ -410,21 +413,17 @@ export function explainGoogleAdsLinkFailure(input: {
   }
 
   if (accessible.includes(cid)) {
-    const others = accessible.filter((id) => id !== cid);
-    const mccHint = others.length
-      ? ` Se 227 está sob uma MCC, tenta no campo gestor: ${others.join(" ou ")}.`
-      : "";
     return (
-      `O Gmail vê a conta ${cid} na lista da API, mas o Google recusou ler os dados. ` +
-      `Isto é típico de developer token em Test no API Center — pede Basic/Standard.` +
-      mccHint
+      `A conta ${formatGoogleCustomerId(cid)} está na lista da API deste Gmail, mas o Search falhou. ` +
+      `Isso não impede ligar a conta — o sync de gasto pode falhar até o Gmail da MCC (BettencourtRosa LLC) estar autorizado. ` +
+      listed
     );
   }
 
   return (
     `Sem permissão na conta Google Ads (${cid}). ` +
     listed +
-    ` Confirma MCC, convite do Gmail e developer token Basic/Standard.`
+    ` Confirma MCC e convite do Gmail.`
   );
 }
 

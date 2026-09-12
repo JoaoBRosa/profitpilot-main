@@ -101,14 +101,15 @@ describe("explainGoogleAdsLinkFailure", () => {
     assert.match(msg, /Test/);
   });
 
-  it("quando o Gmail lista a conta mas a API recusa a leitura", () => {
+  it("quando o Gmail lista a conta mas o Search falha — não culpa o token Test nem sugere clientes como MCC", () => {
     const msg = explainGoogleAdsLinkFailure({
       customerId: "2277291786",
       accessibleIds: ["2277291786", "6647197893", "2841280099"],
     });
-    assert.match(msg, /Test/);
-    assert.match(msg, /6647197893/);
-    assert.match(msg, /2841280099/);
+    assert.match(msg, /Search falhou/);
+    assert.match(msg, /ligar/);
+    assert.doesNotMatch(msg, /Test/);
+    assert.doesNotMatch(msg, /6647197893 ou 2841280099/);
   });
 });
 

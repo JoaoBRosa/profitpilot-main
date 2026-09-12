@@ -139,10 +139,9 @@ export function AnunciosStoreView({
             <div>
               <h2 className="text-lg font-semibold">Contas API</h2>
               <p className="text-sm text-muted-foreground">
-                Opcional — puxa gasto e campanhas automaticamente. Ao trocar de
-                conta, desliga a antiga: o histórico fica na BD; o sync usa a
-                conta mais recente por plataforma. O Gmail Google autoriza-se uma
-                vez em{" "}
+                Opcional — puxa gasto e campanhas automaticamente. Podes ligar
+                várias contas Google à mesma loja; o gasto some. O Gmail
+                autoriza-se uma vez em{" "}
                 <Link
                   href="/definicoes#google-ads"
                   className="text-accent underline-offset-2 hover:underline"

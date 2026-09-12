@@ -8,7 +8,6 @@ import {
   discoverGoogleCredentialAction,
   type AdAccountActionState,
 } from "@/app/(app)/anuncios/ad-account-actions";
-import { DeleteAdAccountButton } from "@/components/anuncios/delete-ad-account-button";
 import type { AdAccountRow } from "@/lib/ad-accounts";
 import { hrefGoogleOAuthStart } from "@/lib/scope-query";
 import { useActionOkOnce } from "@/lib/use-action-ok-once";
@@ -115,51 +114,6 @@ export function GoogleAdsStoreLink({
 
   if (!canEdit) return null;
 
-  if (googleAccount) {
-    if (embedded) {
-      return (
-        <p className="text-sm text-muted-foreground">
-          Google já ligado — vê na lista acima.
-          {!googleAdsApiReady && (
-            <span className="text-warning">
-              {" "}
-              Sync automático pendente (developer token).
-            </span>
-          )}
-        </p>
-      );
-    }
-    return (
-      <div className="rounded-lg border border-border bg-surface p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-sm font-medium">Google Ads ligado</p>
-            <p className="mt-1 text-sm text-muted-foreground" data-sensitive>
-              {googleAccount.accountName || googleAccount.externalAccountId}
-              {googleAccount.linkedLoginEmail
-                ? ` · ${googleAccount.linkedLoginEmail}`
-                : ""}
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
-              ID {googleAccount.externalAccountId}
-            </p>
-            {!googleAdsApiReady && (
-              <p className="mt-2 text-xs text-warning">
-                Sync automático pendente — confirma GOOGLE_ADS_DEVELOPER_TOKEN no
-                servidor. O gasto manual na tabela abaixo funciona na mesma.
-              </p>
-            )}
-          </div>
-          <DeleteAdAccountButton
-            accountId={googleAccount.id}
-            label="Desligar a conta Google Ads desta loja? O histórico de gasto manual mantém-se."
-            onDeleted={onChanged}
-          />
-        </div>
-      </div>
-    );
-  }
-
   const selected = discovered.find((a) => a.id === selectedId);
 
   const runDiscover = () => {
@@ -204,13 +158,12 @@ export function GoogleAdsStoreLink({
       {!embedded && (
         <h3 className="text-sm font-semibold">Google Ads — esta loja</h3>
       )}
-      {!embedded && (
-        <p className="mt-1 text-xs text-muted-foreground">
-          O seletor do Google Ads mostra a árvore da MCC; a API só lista contas em
-          que este Gmail é utilizador directo. Cola o ID da MCC (307-150-8958) e
-          procura para ver Laoise, Matias, Atelier, etc.
-        </p>
-      )}
+      <p className="mt-1 text-xs text-muted-foreground">
+        Podes ligar várias contas Google Ads à mesma loja. O gasto some no P&amp;L.
+        {googleAccount
+          ? " Já tens pelo menos uma ligada — adiciona outra abaixo."
+          : ""}
+      </p>
 
       {oauthOk && (
         <p className="mt-3 rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-sm text-positive">
@@ -219,7 +172,9 @@ export function GoogleAdsStoreLink({
       )}
       {oauthErr && (
         <p className="mt-3 rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-          OAuth falhou: {oauthErr}
+          {oauthErr === "state"
+            ? "O login Google falhou no regresso (sessão OAuth). Tenta «Autorizar outro Gmail» outra vez e escolhe a conta no ecrã da Google."
+            : `OAuth falhou: ${oauthErr}`}
         </p>
       )}
 
@@ -353,7 +308,6 @@ export function GoogleAdsStoreLink({
             <form action={action} className="space-y-3">
               <input type="hidden" name="storeId" value={storeId} />
               <input type="hidden" name="platform" value="google" />
-              <input type="hidden" name="replacePlatformAccount" value="true" />
               <input type="hidden" name="googleCredentialId" value={credentialId} />
               <div>
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">
@@ -397,7 +351,7 @@ export function GoogleAdsStoreLink({
                 disabled={pending || !selectedId}
                 className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
               >
-                {pending ? "A ligar…" : "Ligar sync automático (opcional)"}
+                {pending ? "A ligar…" : "Ligar esta conta à loja"}
               </button>
             </form>
           )}
@@ -416,7 +370,6 @@ export function GoogleAdsStoreLink({
               <form action={action} className="space-y-3">
                 <input type="hidden" name="storeId" value={storeId} />
                 <input type="hidden" name="platform" value="google" />
-                <input type="hidden" name="replacePlatformAccount" value="true" />
                 <input type="hidden" name="googleCredentialId" value={credentialId} />
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted-foreground">

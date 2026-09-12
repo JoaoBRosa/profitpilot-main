@@ -1,4 +1,3 @@
-import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
@@ -14,6 +13,7 @@ import {
   oauthCookieOptions,
   parseOAuthStoreId,
 } from "@/lib/ad-oauth";
+import { signGoogleAdsOAuthState } from "@/lib/google-oauth-state";
 
 function anunciosDest(request: Request, storeId: string, extra?: Record<string, string>) {
   const dest = new URL("/anuncios", request.url);
@@ -78,18 +78,21 @@ export async function GET(request: Request) {
     );
   }
 
-  const state = randomBytes(16).toString("hex");
+  const state = signGoogleAdsOAuthState({
+    returnTo: toDefinicoes ? "definicoes" : "anuncios",
+    storeId,
+  });
   const jar = await cookies();
-  jar.set(adOAuthStateCookie("google"), state, oauthCookieOptions(600));
+  jar.set(adOAuthStateCookie("google"), state, oauthCookieOptions(1200));
   if (storeId) {
-    jar.set(adOAuthStoreCookie("google"), storeId, oauthCookieOptions(600));
+    jar.set(adOAuthStoreCookie("google"), storeId, oauthCookieOptions(1200));
   } else {
     jar.delete(adOAuthStoreCookie("google"));
   }
   if (toDefinicoes) {
-    jar.set(adOAuthReturnCookie("google"), "definicoes", oauthCookieOptions(600));
+    jar.set(adOAuthReturnCookie("google"), "definicoes", oauthCookieOptions(1200));
   } else if (toAnuncios) {
-    jar.set(adOAuthReturnCookie("google"), "anuncios", oauthCookieOptions(600));
+    jar.set(adOAuthReturnCookie("google"), "anuncios", oauthCookieOptions(1200));
   } else {
     jar.delete(adOAuthReturnCookie("google"));
   }
