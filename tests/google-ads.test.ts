@@ -61,6 +61,16 @@ describe("humanizeGoogleAdsError", () => {
     assert.match(msg, /Test/);
     assert.match(msg, /Basic/);
   });
+
+  it("pede convite directo na conta cliente, não culpa o token Test", () => {
+    const msg = humanizeGoogleAdsError(
+      "USER_PERMISSION_DENIED — User doesn't have permission to access customer.",
+      "2277291786",
+    );
+    assert.match(msg, /2277291786/);
+    assert.match(msg, /Users/);
+    assert.doesNotMatch(msg, /Test só acede/);
+  });
 });
 
 describe("explainGoogleAdsLinkFailure", () => {

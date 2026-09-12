@@ -523,10 +523,10 @@ export function humanizeGoogleAdsError(
     m.includes("user_permission_denied")
   ) {
     return (
-      `Sem permissão na conta Google Ads${idHint}. Confirma: (1) o Gmail em Definições é o que aceitou o convite; ` +
-      `(2) o developer token tem acesso Basic/Standard no API Center (modo Test só acede a contas de teste); ` +
-      `(3) se a conta foi partilhada via MCC, indica o Customer ID do gestor (MCC) ao ligar a conta; ` +
-      `(4) o Customer ID da conta está correcto. O gasto manual continua a funcionar.`
+      `A API recusou ler a conta${idHint} com este Gmail (USER_PERMISSION_DENIED). ` +
+      `No Google Ads, nesta conta cliente: Access and security → + → convida o mesmo Gmail de ProfitPilot como Admin e aceita o convite. ` +
+      `Aceder pela MCC no ecrã Ads não chega — o Gmail tem de aparecer na tabela Users desta conta. ` +
+      `MCC 307-150-8958 deve ficar preenchida em ProfitPilot.`
     );
   }
   if (
