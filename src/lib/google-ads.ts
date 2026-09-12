@@ -362,6 +362,18 @@ export function explainGoogleAdsLinkFailure(input: {
     );
   }
 
+  if (accessible.includes(cid)) {
+    const others = accessible.filter((id) => id !== cid);
+    const mccHint = others.length
+      ? ` Se 227 está sob uma MCC, tenta no campo gestor: ${others.join(" ou ")}.`
+      : "";
+    return (
+      `O Gmail vê a conta ${cid} na lista da API, mas o Google recusou ler os dados. ` +
+      `Isto é típico de developer token em Test no API Center — pede Basic/Standard.` +
+      mccHint
+    );
+  }
+
   return (
     `Sem permissão na conta Google Ads (${cid}). ` +
     listed +

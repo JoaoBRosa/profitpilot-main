@@ -96,4 +96,14 @@ describe("explainGoogleAdsLinkFailure", () => {
     });
     assert.match(msg, /Test/);
   });
+
+  it("quando o Gmail lista a conta mas a API recusa a leitura", () => {
+    const msg = explainGoogleAdsLinkFailure({
+      customerId: "2277291786",
+      accessibleIds: ["2277291786", "6647197893", "2841280099"],
+    });
+    assert.match(msg, /Test/);
+    assert.match(msg, /6647197893/);
+    assert.match(msg, /2841280099/);
+  });
 });
