@@ -13,6 +13,7 @@ import { CampaignsPanel } from "@/components/anuncios/campaigns-panel";
 import { LastSyncBadge } from "@/components/last-sync-badge";
 import { PageTabCard, PageTabs } from "@/components/page-tabs";
 import { DeleteAdAccountButton } from "@/components/anuncios/delete-ad-account-button";
+import { DiagnoseGoogleAdAccountButton } from "@/components/anuncios/diagnose-google-ad-account-button";
 import { AdAccountFeesForm } from "@/components/anuncios/ad-account-fees-form";
 import { cn } from "@/lib/utils";
 
@@ -192,9 +193,9 @@ export function AnunciosStoreView({
                         </p>
                       )}
                       {a.lastSyncError && (
-                        <p className="mt-1 text-xs text-negative">
+                        <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-negative/20 bg-negative/5 px-2 py-2 font-sans text-xs leading-relaxed text-negative">
                           {a.lastSyncError}
-                        </p>
+                        </pre>
                       )}
                       {s.canEdit && (
                         <AdAccountFeesForm
@@ -204,10 +205,18 @@ export function AnunciosStoreView({
                       )}
                     </div>
                     {s.canEdit && (
-                      <DeleteAdAccountButton
-                        accountId={a.id}
-                        onDeleted={onDataChanged}
-                      />
+                      <div className="flex flex-col items-end gap-2">
+                        {a.platform === "google" && (
+                          <DiagnoseGoogleAdAccountButton
+                            accountId={a.id}
+                            onDone={onDataChanged}
+                          />
+                        )}
+                        <DeleteAdAccountButton
+                          accountId={a.id}
+                          onDeleted={onDataChanged}
+                        />
+                      </div>
                     )}
                   </li>
                 ))}

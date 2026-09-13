@@ -28,7 +28,11 @@ import {
   type AdAccountCredentials,
 } from "@/lib/ad-accounts";
 import { fetchMetaAdSpendForDay } from "@/lib/meta-ads";
-import { fetchGoogleAdSpendForDay } from "@/lib/google-ads";
+import {
+  diagnoseGoogleAdsAccountAccess,
+  fetchGoogleAdSpendForDay,
+  isGooglePermissionError,
+} from "@/lib/google-ads";
 import { fetchTiktokAdSpendForDay } from "@/lib/tiktok-ads";
 import { syncAdCampaignMetricsForStoreDay, syncAdCampaignMetricsForStoreDays } from "@/lib/ad-campaign-sync";
 import { syncApiMetricsToDailyNote } from "@/lib/ad-note-sync";
@@ -221,8 +225,9 @@ export async function syncAdAccountsSpendForStore(
   if (canWriteSpend) {
     for (const acc of accounts) {
       const platform = acc.platform as AdPlatform;
+      let creds: AdAccountCredentials | undefined;
       try {
-        const creds = decryptAdCredentials<AdAccountCredentials>(acc.credentials);
+        creds = decryptAdCredentials<AdAccountCredentials>(acc.credentials);
         const { spend, currency, loginCustomerId } = await fetchSpendForAccount(
           platform,
           creds,
@@ -270,7 +275,20 @@ export async function syncAdAccountsSpendForStore(
         }
         await markAdAccountSync(acc._id, true);
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "Falha no sync.";
+        let msg = e instanceof Error ? e.message : "Falha no sync.";
+        if (platform === "google" && creds && isGooglePermissionError(msg)) {
+          try {
+            const diagnosis = await diagnoseGoogleAdsAccountAccess({
+              refreshToken: credentialTokenForPlatform(platform, creds),
+              customerId: acc.externalAccountId,
+              loginCustomerId: googleLoginCustomerIdFromCreds(creds),
+              loginEmail: acc.linkedLoginEmail ?? undefined,
+            });
+            msg = diagnosis.summary;
+          } catch {
+            /* mantém a mensagem original */
+          }
+        }
         await markAdAccountSync(acc._id, false, msg);
         anyError = true;
       }

@@ -7,8 +7,11 @@ import {
   explainGoogleAdsLinkFailure,
   explainIncompleteGoogleAccountList,
   formatGoogleCustomerId,
+  formatGoogleAdsPermissionChecklist,
   googleAdsLoginAttemptOrder,
   humanizeGoogleAdsError,
+  interpretGoogleAdsPermissionChecks,
+  isGoogleAdsDeveloperTokenTestError,
   normalizeCustomerId,
   uniqueCustomerIds,
 } from "../src/lib/google-ads.ts";
@@ -82,6 +85,7 @@ describe("explainGoogleAdsLinkFailure", () => {
       accessibleIds: ["9999999999"],
     });
     assert.match(msg, /gestora/);
+    assert.match(msg, /FALHOU/);
   });
 
   it("quando o Gmail não acede à MCC", () => {
@@ -90,7 +94,8 @@ describe("explainGoogleAdsLinkFailure", () => {
       mccId: "1111111111",
       accessibleIds: ["9999999999"],
     });
-    assert.match(msg, /não tem acesso à MCC/);
+    assert.match(msg, /não abre a MCC/);
+    assert.match(msg, /FALHOU/);
   });
 
   it("quando a MCC não lista o cliente", () => {
@@ -100,17 +105,27 @@ describe("explainGoogleAdsLinkFailure", () => {
       accessibleIds: ["1111111111"],
       clientIdsUnderMcc: ["5555555555"],
     });
-    assert.match(msg, /não lista a conta 2277291786/);
+    assert.match(msg, /não lista 227-729-1786 como cliente/);
   });
 
-  it("quando MCC vê o cliente mas a API recusa — token Test", () => {
+  it("quando MCC vê o cliente mas o Search recusa — não culpa o token Test", () => {
     const msg = explainGoogleAdsLinkFailure({
       customerId: "2277291786",
       mccId: "1111111111",
       accessibleIds: ["1111111111"],
       clientIdsUnderMcc: ["2277291786"],
+      searchAttempts: [
+        {
+          loginHeader: "1111111111",
+          ok: false,
+          error: "USER_PERMISSION_DENIED — User doesn't have permission",
+        },
+      ],
     });
-    assert.match(msg, /Test/);
+    assert.match(msg, /ATENÇÃO/);
+    assert.match(msg, /não está em modo Test/);
+    assert.doesNotMatch(msg, /Quase sempre o developer token está em Test/);
+    assert.match(msg, /Autorizar outro Gmail/);
   });
 
   it("quando o Gmail lista a conta mas o Search falha — não culpa o token Test nem sugere clientes como MCC", () => {
@@ -118,9 +133,9 @@ describe("explainGoogleAdsLinkFailure", () => {
       customerId: "2277291786",
       accessibleIds: ["2277291786", "6647197893", "2841280099"],
     });
-    assert.match(msg, /Search falhou/);
-    assert.match(msg, /ligar/);
-    assert.doesNotMatch(msg, /Test/);
+    assert.match(msg, /Diagnóstico Google Ads/);
+    assert.match(msg, /227-729-1786/);
+    assert.doesNotMatch(msg, /Test só lê/);
     assert.doesNotMatch(msg, /6647197893 ou 2841280099/);
   });
 });
@@ -250,5 +265,97 @@ describe("googleAdsLoginAttemptOrder", () => {
       }),
       ["3071508958", "1021879011", "2277291786"],
     );
+  });
+});
+
+describe("isGoogleAdsDeveloperTokenTestError", () => {
+  it("só dispara no código do token, não em USER_PERMISSION_DENIED", () => {
+    assert.equal(
+      isGoogleAdsDeveloperTokenTestError(
+        "DEVELOPER_TOKEN_NOT_APPROVED — The developer token is only approved for use with test accounts.",
+      ),
+      true,
+    );
+    assert.equal(
+      isGoogleAdsDeveloperTokenTestError(
+        "USER_PERMISSION_DENIED — User doesn't have permission to access customer.",
+      ),
+      false,
+    );
+  });
+});
+
+describe("interpretGoogleAdsPermissionChecks", () => {
+  it("Louise Mael 227 via MCC 307: Gmail na MCC, token OK, MCC lista cliente, Search recusa", () => {
+    const facts = {
+      loginEmail: "joao.bettencourtrosa@gmail.com",
+      customerId: "2277291786",
+      storedMcc: "3071508958",
+      accessibleIds: [
+        "3071508958",
+        "1021879011",
+        "2063815882",
+        "2435174495",
+        "2814596156",
+        "3519673629",
+        "3672642545",
+      ],
+      mccClientIds: ["2277291786", "1636851007"],
+      searchAttempts: [
+        {
+          loginHeader: null,
+          ok: false,
+          error:
+            "USER_PERMISSION_DENIED — User doesn't have permission to access customer.",
+        },
+        {
+          loginHeader: "3071508958",
+          ok: false,
+          error:
+            "USER_PERMISSION_DENIED — User doesn't have permission to access customer.",
+        },
+      ],
+    };
+    const interpreted = interpretGoogleAdsPermissionChecks(facts);
+    assert.equal(interpreted.checks.find((c) => c.id === "gmail")?.status, "warn");
+    assert.equal(
+      interpreted.checks.find((c) => c.id === "developer_token")?.status,
+      "ok",
+    );
+    assert.equal(interpreted.checks.find((c) => c.id === "mcc")?.status, "warn");
+    assert.equal(
+      interpreted.checks.find((c) => c.id === "customer_id")?.status,
+      "ok",
+    );
+    const summary = formatGoogleAdsPermissionChecklist(interpreted, facts);
+    assert.match(summary, /\(1\) Gmail em Definições: ATENÇÃO/);
+    assert.match(summary, /\(2\) Developer token Basic\/Standard: OK/);
+    assert.match(summary, /\(3\) MCC ao ligar: ATENÇÃO/);
+    assert.match(summary, /\(4\) Customer ID: OK/);
+    assert.match(summary, /não está em modo Test/);
+    assert.match(summary, /gasto manual continua/);
+    assert.match(summary, /Admin/);
+    assert.match(summary, /Autorizar outro Gmail/);
+    assert.doesNotMatch(summary, /Pede Basic\/Standard no Google Ads API Center/);
+  });
+
+  it("marca o token Test só com DEVELOPER_TOKEN_NOT_APPROVED", () => {
+    const interpreted = interpretGoogleAdsPermissionChecks({
+      customerId: "2277291786",
+      accessibleIds: [],
+      searchAttempts: [
+        {
+          loginHeader: null,
+          ok: false,
+          error:
+            "DEVELOPER_TOKEN_NOT_APPROVED — The developer token is only approved for use with test accounts.",
+        },
+      ],
+    });
+    assert.equal(
+      interpreted.checks.find((c) => c.id === "developer_token")?.status,
+      "fail",
+    );
+    assert.match(interpreted.nextStep, /Basic/);
   });
 });

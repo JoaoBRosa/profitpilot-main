@@ -43,9 +43,11 @@ export type GoogleAdAccountsDiscovery = {
 };
 
 export class GoogleAdsApiError extends Error {
-  constructor(message: string) {
+  readonly raw?: string;
+  constructor(message: string, raw?: string) {
     super(message);
     this.name = "GoogleAdsApiError";
+    this.raw = raw;
   }
 }
 
@@ -375,6 +377,281 @@ export function extractGoogleAdsApiError(json: unknown): string {
     .join(" — ");
 }
 
+export function isGoogleAdsDeveloperTokenTestError(raw: string): boolean {
+  const m = raw.toLowerCase();
+  return (
+    m.includes("developer_token_not_approved") ||
+    m.includes("developer token is only approved") ||
+    m.includes("not approved for use with") ||
+    (m.includes("test account") && m.includes("developer"))
+  );
+}
+
+export type GoogleAdsCheckStatus = "ok" | "fail" | "warn";
+
+export type GoogleAdsPermissionCheckId =
+  | "gmail"
+  | "developer_token"
+  | "mcc"
+  | "customer_id";
+
+export type GoogleAdsPermissionCheck = {
+  id: GoogleAdsPermissionCheckId;
+  status: GoogleAdsCheckStatus;
+  title: string;
+  detail: string;
+};
+
+export type GoogleAdsSearchAttemptFact = {
+  loginHeader: string | null;
+  ok: boolean;
+  error?: string;
+};
+
+export type GoogleAdsPermissionFacts = {
+  loginEmail?: string;
+  customerId: string;
+  storedMcc?: string;
+  accessibleIds: string[];
+  accessibleError?: string;
+  /** null = a MCC não abriu na API. */
+  mccClientIds?: string[] | null;
+  mccListError?: string;
+  searchAttempts: GoogleAdsSearchAttemptFact[];
+};
+
+function formatAccessibleList(ids: string[]): string {
+  if (!ids.length) return "nenhuma";
+  return ids.map(formatGoogleCustomerId).join(", ");
+}
+
+function searchErrorBlob(facts: GoogleAdsPermissionFacts): string {
+  return [
+    facts.accessibleError,
+    facts.mccListError,
+    ...facts.searchAttempts.map((a) => a.error),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function attemptForLogin(
+  facts: GoogleAdsPermissionFacts,
+  loginId: string | null,
+): GoogleAdsSearchAttemptFact | undefined {
+  if (loginId === null) {
+    return facts.searchAttempts.find((a) => a.loginHeader === null);
+  }
+  const id = loginId.replace(/\D/g, "");
+  return facts.searchAttempts.find(
+    (a) => (a.loginHeader ?? "").replace(/\D/g, "") === id,
+  );
+}
+
+/**
+ * Interpreta os quatro pontos do erro antigo (Gmail, token, MCC, Customer ID)
+ * com o que a API realmente devolveu — sem culpar Test à toa.
+ */
+export function interpretGoogleAdsPermissionChecks(
+  facts: GoogleAdsPermissionFacts,
+): { checks: GoogleAdsPermissionCheck[]; nextStep: string } {
+  const cid = facts.customerId.replace(/\D/g, "");
+  const mcc = facts.storedMcc?.replace(/\D/g, "") || "";
+  const accessible = uniqueCustomerIds(facts.accessibleIds);
+  const email = facts.loginEmail?.trim() || "este Gmail";
+  const cidFmt = formatGoogleCustomerId(cid);
+  const blob = searchErrorBlob(facts);
+  const anySearchOk = facts.searchAttempts.some((a) => a.ok);
+  const cidDirect = accessible.includes(cid);
+  const mccDirect = Boolean(mcc && accessible.includes(mcc));
+  const mccListsClient = Boolean(
+    mcc && facts.mccClientIds && facts.mccClientIds.includes(cid),
+  );
+  const mccSearch = mcc ? attemptForLogin(facts, mcc) : undefined;
+
+  let gmailStatus: GoogleAdsCheckStatus;
+  let gmailDetail: string;
+  if (anySearchOk || cidDirect) {
+    gmailStatus = "ok";
+    gmailDetail = cidDirect
+      ? `${email} aparece na lista da API para ${cidFmt}. Contas visíveis: ${formatAccessibleList(accessible)}.`
+      : `${email} não lista ${cidFmt} em listAccessibleCustomers, mas o Search funcionou via MCC. Contas visíveis: ${formatAccessibleList(accessible)}.`;
+  } else if (mccDirect) {
+    gmailStatus = "warn";
+    gmailDetail =
+      `${email} acede à MCC ${formatGoogleCustomerId(mcc)} na API, mas ${cidFmt} ainda não está em listAccessibleCustomers. ` +
+      `O convite em Users da conta cliente só chega a este token depois de «Autorizar outro Gmail» com o mesmo endereço (acesso Admin, não Standard). ` +
+      `Contas visíveis: ${formatAccessibleList(accessible)}.`;
+  } else if (!accessible.length) {
+    gmailStatus = "fail";
+    gmailDetail =
+      `${email} não lista nenhuma conta na API. Confirma que é o Gmail que aceitou o convite (Definições e o canto superior direito do Google Ads) e volta a autorizar.`;
+  } else {
+    gmailStatus = "fail";
+    gmailDetail =
+      `${email} não lista ${cidFmt} nem a MCC na API. Contas visíveis: ${formatAccessibleList(accessible)}. ` +
+      `Este não é o Gmail que tem o convite — autoriza o que está no canto superior direito do Google Ads.`;
+  }
+
+  let tokenStatus: GoogleAdsCheckStatus;
+  let tokenDetail: string;
+  if (isGoogleAdsDeveloperTokenTestError(blob)) {
+    tokenStatus = "fail";
+    tokenDetail =
+      "A Google devolveu DEVELOPER_TOKEN_NOT_APPROVED — o token está em Test no API Center e só lê contas de teste.";
+  } else if (accessible.length > 0) {
+    tokenStatus = "ok";
+    tokenDetail =
+      `O token listou contas reais (${formatAccessibleList(accessible)}) — não está em modo Test. ` +
+      `USER_PERMISSION_DENIED não se resolve no API Center.`;
+  } else {
+    tokenStatus = "warn";
+    tokenDetail =
+      "Não deu para confirmar o nível do token: a API não listou contas. Só pede Basic/Standard se o API Center mostrar Test e o erro for DEVELOPER_TOKEN_NOT_APPROVED.";
+  }
+
+  let mccStatus: GoogleAdsCheckStatus;
+  let mccDetail: string;
+  if (!mcc) {
+    if (cidDirect || anySearchOk) {
+      mccStatus = "ok";
+      mccDetail =
+        "Sem MCC gravada — não é preciso se este Gmail for utilizador directo da conta.";
+    } else {
+      mccStatus = "fail";
+      mccDetail =
+        `A conta ${cidFmt} não está na lista directa deste Gmail. Ao ligar, indica o Customer ID da MCC (BettencourtRosa LLC 307-150-8958), não o da loja.`;
+    }
+  } else if (mcc === cid) {
+    mccStatus = "fail";
+    mccDetail = `O campo MCC tem de ser a conta gestora, não ${cidFmt}. Cola 307-150-8958.`;
+  } else if (!mccDirect && facts.mccClientIds == null) {
+    mccStatus = "fail";
+    mccDetail =
+      `Este Gmail não abre a MCC ${formatGoogleCustomerId(mcc)} na API` +
+      (facts.mccListError ? ` (${facts.mccListError})` : "") +
+      `. Confirma o ID do gestor e que o Gmail está em Users da MCC.`;
+  } else if (facts.mccClientIds && !mccListsClient) {
+    mccStatus = "fail";
+    mccDetail = `A MCC ${formatGoogleCustomerId(mcc)} não lista ${cidFmt} como cliente. O ID do gestor está errado, ou a conta está noutra MCC.`;
+  } else if (mccListsClient && mccSearch?.ok) {
+    mccStatus = "ok";
+    mccDetail = `MCC ${formatGoogleCustomerId(mcc)} lista ${cidFmt} e o Search com login-customer-id funcionou.`;
+  } else if (mccListsClient || mccDirect) {
+    mccStatus = "warn";
+    mccDetail =
+      `MCC ${formatGoogleCustomerId(mcc)} está correcta` +
+      (mccListsClient ? ` e lista ${cidFmt} como cliente` : "") +
+      `. Search com login-customer-id ${formatGoogleCustomerId(mcc)} recusou` +
+      (mccSearch?.error ? ` (${mccSearch.error})` : "") +
+      `. Isto é permissão do utilizador OAuth na conta cliente, não MCC errada.`;
+  } else {
+    mccStatus = "warn";
+    mccDetail = `MCC gravada: ${formatGoogleCustomerId(mcc)}. Não deu para confirmar a árvore de clientes.`;
+  }
+
+  const customerOk = cid.length >= 10;
+  const customerCheck: GoogleAdsPermissionCheck = {
+    id: "customer_id",
+    status: customerOk ? "ok" : "fail",
+    title: "Customer ID",
+    detail: customerOk
+      ? `${cidFmt} está no formato correcto.`
+      : `Customer ID inválido (${facts.customerId || "vazio"}). São 10 dígitos, como 227-729-1786.`,
+  };
+
+  const checks: GoogleAdsPermissionCheck[] = [
+    {
+      id: "gmail",
+      status: gmailStatus,
+      title: "Gmail em Definições",
+      detail: gmailDetail,
+    },
+    {
+      id: "developer_token",
+      status: tokenStatus,
+      title: "Developer token Basic/Standard",
+      detail: tokenDetail,
+    },
+    {
+      id: "mcc",
+      status: mccStatus,
+      title: "MCC ao ligar",
+      detail: mccDetail,
+    },
+    customerCheck,
+  ];
+
+  let nextStep: string;
+  if (anySearchOk) {
+    nextStep =
+      "A API aceitou Search. Clica Actualizar em Campanhas para puxar o gasto.";
+  } else if (tokenStatus === "fail") {
+    nextStep =
+      "Pede Basic/Standard no Google Ads API Center — Test só lê contas de teste.";
+  } else if (mccStatus === "fail" && !mcc) {
+    nextStep =
+      "Liga outra vez a 227-729-1786 com MCC 307-150-8958 no campo do gestor.";
+  } else if (mccStatus === "fail" && mcc === cid) {
+    nextStep = "Corrige o campo MCC para 307-150-8958 e volta a ligar.";
+  } else if (gmailStatus === "fail" && !mccDirect) {
+    nextStep =
+      "Autoriza o Gmail que está no canto superior direito do Google Ads (o que abre a MCC), depois Liga com MCC 307-150-8958.";
+  } else {
+    nextStep =
+      `Em Users de ${cidFmt} muda este Gmail para Admin, depois em ProfitPilot «Autorizar outro Gmail» com o mesmo endereço (o token antigo não vê o convite). Liga outra vez com MCC 307-150-8958 e Campanhas → Actualizar.`;
+  }
+
+  return { checks, nextStep };
+}
+
+export function formatGoogleAdsPermissionChecklist(
+  interpreted: { checks: GoogleAdsPermissionCheck[]; nextStep: string },
+  facts: GoogleAdsPermissionFacts,
+): string {
+  const cidFmt = formatGoogleCustomerId(facts.customerId);
+  const statusPt: Record<GoogleAdsCheckStatus, string> = {
+    ok: "OK",
+    fail: "FALHOU",
+    warn: "ATENÇÃO",
+  };
+  const numbers: Record<GoogleAdsPermissionCheckId, number> = {
+    gmail: 1,
+    developer_token: 2,
+    mcc: 3,
+    customer_id: 4,
+  };
+  const lines = [`Diagnóstico Google Ads (${cidFmt})`, ""];
+  for (const check of interpreted.checks) {
+    lines.push(
+      `(${numbers[check.id]}) ${check.title}: ${statusPt[check.status]}`,
+    );
+    lines.push(`    ${check.detail}`);
+    lines.push("");
+  }
+  const direct = attemptForLogin(facts, null);
+  const mccAttempt = facts.storedMcc
+    ? attemptForLogin(facts, facts.storedMcc)
+    : undefined;
+  if (direct || mccAttempt) {
+    const bits = [
+      direct
+        ? `Search directo: ${direct.ok ? "OK" : direct.error || "falhou"}`
+        : null,
+      mccAttempt
+        ? `Search MCC: ${mccAttempt.ok ? "OK" : mccAttempt.error || "falhou"}`
+        : null,
+    ].filter(Boolean);
+    if (bits.length) {
+      lines.push(bits.join(". ") + ".");
+      lines.push("");
+    }
+  }
+  lines.push("O gasto manual continua a funcionar.");
+  lines.push(`Próximo passo: ${interpreted.nextStep}`);
+  return lines.join("\n").trim();
+}
+
 /**
  * Diagnóstico local (sem API) quando o link MCC+cliente falha.
  * `clientIdsUnderMcc` = null se nem sequer conseguimos listar a MCC.
@@ -384,66 +661,22 @@ export function explainGoogleAdsLinkFailure(input: {
   mccId?: string;
   accessibleIds: string[];
   clientIdsUnderMcc?: string[] | null;
+  loginEmail?: string;
+  searchAttempts?: GoogleAdsSearchAttemptFact[];
+  mccListError?: string;
 }): string {
-  const cid = input.customerId.replace(/\D/g, "");
-  const mcc = input.mccId?.replace(/\D/g, "") || "";
-  const accessible = input.accessibleIds.map((id) => id.replace(/\D/g, ""));
-  const listed = accessible.length
-    ? `Este Gmail só acede na API a: ${accessible.join(", ")}.`
-    : "Este Gmail não acede a nenhuma conta na API (típico de developer token em Test).";
-
-  if (mcc && mcc === cid) {
-    return (
-      `O campo MCC tem de ser a conta gestora, não ${cid}. ` +
-      `227 é o cliente; cola no MCC o Customer ID da manager.`
-    );
-  }
-
-  if (mcc && accessible.length > 0 && !accessible.includes(mcc)) {
-    return (
-      `Este Gmail não tem acesso à MCC ${mcc}. ` +
-      `Na conta gestora: Admin → Access and security → o Gmail de Definições tem de estar lá (convite aceite). ` +
-      listed
-    );
-  }
-
-  if (mcc && input.clientIdsUnderMcc && !input.clientIdsUnderMcc.includes(cid)) {
-    return (
-      `A MCC ${mcc} não lista a conta ${cid} como cliente ENABLED. ` +
-      `Ou 227 está noutra MCC, está hidden/desactivada, ou o ID do gestor está errado.`
-    );
-  }
-
-  if (
-    mcc &&
-    (accessible.includes(mcc) ||
-      (input.clientIdsUnderMcc && input.clientIdsUnderMcc.includes(cid)))
-  ) {
-    return (
-      `A MCC ${mcc} chega à conta ${cid}, mas a API recusou o pedido. ` +
-      `Quase sempre o developer token está em Test no API Center — Test só lê contas de teste, mesmo com MCC correcto. Pede Basic/Standard.`
-    );
-  }
-
-  if (!accessible.length) {
-    return (
-      `Sem permissão na conta Google Ads (${cid}). ` +
-      `O Gmail autorizado não lista contas na API — developer token em Test, ou este Gmail não aceitou o convite na MCC.`
-    );
-  }
-
-  if (accessible.includes(cid)) {
-    return (
-      `A conta ${formatGoogleCustomerId(cid)} está na lista da API deste Gmail, mas o Search falhou. ` +
-      `Isso não impede ligar a conta — o sync de gasto pode falhar até o Gmail da MCC (BettencourtRosa LLC) estar autorizado. ` +
-      listed
-    );
-  }
-
-  return (
-    `Sem permissão na conta Google Ads (${cid}). ` +
-    listed +
-    ` Confirma MCC e convite do Gmail.`
+  const facts: GoogleAdsPermissionFacts = {
+    loginEmail: input.loginEmail,
+    customerId: input.customerId,
+    storedMcc: input.mccId,
+    accessibleIds: input.accessibleIds,
+    mccClientIds: input.clientIdsUnderMcc,
+    mccListError: input.mccListError,
+    searchAttempts: input.searchAttempts ?? [],
+  };
+  return formatGoogleAdsPermissionChecklist(
+    interpretGoogleAdsPermissionChecks(facts),
+    facts,
   );
 }
 
@@ -591,7 +824,7 @@ async function googleAdsSearchOnce<T>(
         extractGoogleAdsApiError(json) ||
         json.error?.message ||
         `Google Ads API HTTP ${res.status}`;
-      throw new GoogleAdsApiError(humanizeGoogleAdsError(raw, cid));
+      throw new GoogleAdsApiError(humanizeGoogleAdsError(raw, cid), raw);
     }
     all.push(...(json.results ?? []));
     pageToken = json.nextPageToken || undefined;
@@ -732,7 +965,7 @@ async function fetchAccessibleCustomerIds(
       extractGoogleAdsApiError(json) ||
       json.error?.message ||
       "Não foi possível listar contas Google Ads.";
-    throw new GoogleAdsApiError(humanizeGoogleAdsError(raw));
+    throw new GoogleAdsApiError(humanizeGoogleAdsError(raw), raw);
   }
   return (json.resourceNames ?? []).map((r) => r.replace("customers/", ""));
 }
@@ -1048,40 +1281,160 @@ export async function verifyGoogleAdAccountAccess(
   );
 }
 
+async function probeGoogleAdsSearch(
+  accessToken: string,
+  customerId: string,
+  loginCustomerId?: string,
+): Promise<GoogleAdsSearchAttemptFact> {
+  try {
+    await googleAdsSearchOnce(
+      accessToken,
+      customerId,
+      GOOGLE_PROBE_QUERY,
+      loginCustomerId,
+    );
+    return { loginHeader: loginCustomerId ?? null, ok: true };
+  } catch (e) {
+    const raw =
+      e instanceof GoogleAdsApiError ? (e.raw ?? e.message) : String(e);
+    return { loginHeader: loginCustomerId ?? null, ok: false, error: raw };
+  }
+}
+
+export async function collectGoogleAdsPermissionFacts(
+  accessToken: string,
+  customerId: string,
+  opts?: { loginCustomerId?: string; loginEmail?: string },
+): Promise<GoogleAdsPermissionFacts> {
+  const cid = customerId.replace(/\D/g, "") || customerId;
+  let storedMcc: string | undefined;
+  try {
+    storedMcc = opts?.loginCustomerId?.trim()
+      ? normalizeCustomerId(opts.loginCustomerId)
+      : undefined;
+  } catch {
+    storedMcc = opts?.loginCustomerId?.replace(/\D/g, "") || undefined;
+  }
+
+  let accessibleIds: string[] = [];
+  let accessibleError: string | undefined;
+  try {
+    accessibleIds = await fetchAccessibleCustomerIds(accessToken);
+  } catch (e) {
+    accessibleError =
+      e instanceof GoogleAdsApiError ? (e.raw ?? e.message) : String(e);
+  }
+
+  let mccClientIds: string[] | null | undefined;
+  let mccListError: string | undefined;
+  if (storedMcc) {
+    try {
+      const clients = await listGoogleClientAccountsUnderManager(
+        accessToken,
+        storedMcc,
+      );
+      mccClientIds = clients.map((c) => c.id);
+    } catch (e) {
+      mccClientIds = null;
+      mccListError =
+        e instanceof GoogleAdsApiError ? (e.raw ?? e.message) : String(e);
+    }
+  }
+
+  const searchAttempts: GoogleAdsSearchAttemptFact[] = [];
+  searchAttempts.push(await probeGoogleAdsSearch(accessToken, cid));
+  if (storedMcc && storedMcc !== cid) {
+    searchAttempts.push(
+      await probeGoogleAdsSearch(accessToken, cid, storedMcc),
+    );
+  }
+
+  return {
+    loginEmail: opts?.loginEmail,
+    customerId: cid,
+    storedMcc,
+    accessibleIds,
+    accessibleError,
+    mccClientIds,
+    mccListError,
+    searchAttempts,
+  };
+}
+
+const googleAdsDiagnosisCache = new Map<
+  string,
+  { at: number; summary: string }
+>();
+const DIAGNOSIS_CACHE_MS = 10 * 60 * 1000;
+
+export type GoogleAdsAccountDiagnosis = {
+  facts: GoogleAdsPermissionFacts;
+  checks: GoogleAdsPermissionCheck[];
+  nextStep: string;
+  summary: string;
+};
+
+export async function diagnoseGoogleAdsAccountAccess(input: {
+  refreshToken: string;
+  customerId: string;
+  loginCustomerId?: string;
+  loginEmail?: string;
+  force?: boolean;
+}): Promise<GoogleAdsAccountDiagnosis> {
+  const cacheKey = [
+    input.customerId.replace(/\D/g, ""),
+    input.loginCustomerId?.replace(/\D/g, "") ?? "",
+    input.loginEmail ?? "",
+    input.refreshToken.slice(-12),
+  ].join(":");
+  if (!input.force) {
+    const hit = googleAdsDiagnosisCache.get(cacheKey);
+    if (hit && Date.now() - hit.at < DIAGNOSIS_CACHE_MS) {
+      const facts: GoogleAdsPermissionFacts = {
+        loginEmail: input.loginEmail,
+        customerId: input.customerId,
+        storedMcc: input.loginCustomerId,
+        accessibleIds: [],
+        searchAttempts: [],
+      };
+      return {
+        facts,
+        checks: [],
+        nextStep: "",
+        summary: hit.summary,
+      };
+    }
+  }
+
+  const accessToken = await refreshGoogleAccessToken(input.refreshToken);
+  const facts = await collectGoogleAdsPermissionFacts(accessToken, input.customerId, {
+    loginCustomerId: input.loginCustomerId,
+    loginEmail: input.loginEmail,
+  });
+  const interpreted = interpretGoogleAdsPermissionChecks(facts);
+  const summary = formatGoogleAdsPermissionChecklist(interpreted, facts);
+  googleAdsDiagnosisCache.set(cacheKey, { at: Date.now(), summary });
+  return { facts, ...interpreted, summary };
+}
+
 async function diagnoseGoogleAdsLinkFailure(
   accessToken: string,
   customerId: string,
   manualLoginCustomerId: string | undefined,
   accessibleIds: string[],
+  loginEmail?: string,
 ): Promise<string> {
-  let mcc: string | undefined;
-  try {
-    mcc = manualLoginCustomerId?.trim()
-      ? normalizeCustomerId(manualLoginCustomerId)
-      : undefined;
-  } catch {
-    mcc = undefined;
-  }
-
-  let clientIdsUnderMcc: string[] | null | undefined;
-  if (mcc) {
-    try {
-      const clients = await listGoogleClientAccountsUnderManager(
-        accessToken,
-        mcc,
-      );
-      clientIdsUnderMcc = clients.map((c) => c.id);
-    } catch {
-      clientIdsUnderMcc = null;
-    }
-  }
-
-  return explainGoogleAdsLinkFailure({
-    customerId,
-    mccId: mcc,
-    accessibleIds,
-    clientIdsUnderMcc,
+  const facts = await collectGoogleAdsPermissionFacts(accessToken, customerId, {
+    loginCustomerId: manualLoginCustomerId,
+    loginEmail,
   });
+  if (!facts.accessibleIds.length && accessibleIds.length) {
+    facts.accessibleIds = accessibleIds;
+  }
+  return formatGoogleAdsPermissionChecklist(
+    interpretGoogleAdsPermissionChecks(facts),
+    facts,
+  );
 }
 
 /** Gasto num único dia (segments.date). */

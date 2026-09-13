@@ -6,7 +6,16 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import { connectToDatabase } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { createAdAccount, softDeleteAdAccount, updateAdAccountApiFees } from "@/lib/ad-accounts";
+import {
+  createAdAccount,
+  credentialTokenForPlatform,
+  decryptAdCredentials,
+  googleLoginCustomerIdFromCreds,
+  markAdAccountSync,
+  softDeleteAdAccount,
+  updateAdAccountApiFees,
+  type AdAccountCredentials,
+} from "@/lib/ad-accounts";
 import { AD_PLATFORMS, type AdPlatform } from "@/lib/ad-spend-platforms";
 import { assertStoreAccess, findStoreForUser } from "@/lib/store-scope";
 import { syncAdAccountsSpendForStore } from "@/lib/ad-api-sync";
@@ -19,6 +28,7 @@ import {
 import {
   GoogleAdsApiError,
   googleAdsServerConfigStatus,
+  diagnoseGoogleAdsAccountAccess,
   discoverGoogleAdAccounts,
   resolveGoogleCustomerIdLocal,
   resolveGoogleLoginCustomerId,
@@ -481,6 +491,46 @@ export async function deleteAdAccountAction(
   revalidatePath("/anuncios");
   revalidatePath("/definicoes");
   return { ok: true };
+}
+
+/** Corre os 4 pontos (Gmail, token, MCC, Customer ID) contra a API e grava o resultado na conta. */
+export async function diagnoseGoogleAdAccountAction(
+  accountId: string,
+): Promise<{ ok?: boolean; error?: string; summary?: string }> {
+  const user = await getCurrentUser();
+  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!ROLES_EDIT.includes(user.role)) {
+    return { error: "Sem permissão." };
+  }
+  if (!mongoose.isValidObjectId(accountId)) return { error: "Conta inválida." };
+
+  await connectToDatabase();
+  const { AdAccount } = await import("@/models/AdAccount");
+  const acc = await AdAccount.findOne({
+    _id: accountId,
+    workspaceId: user.workspaceId,
+    deletedAt: null,
+    platform: "google",
+  }).lean();
+  if (!acc) return { error: "Conta Google Ads não encontrada." };
+
+  try {
+    const creds = decryptAdCredentials<AdAccountCredentials>(acc.credentials);
+    const diagnosis = await diagnoseGoogleAdsAccountAccess({
+      refreshToken: credentialTokenForPlatform("google", creds),
+      customerId: acc.externalAccountId,
+      loginCustomerId: googleLoginCustomerIdFromCreds(creds),
+      loginEmail: acc.linkedLoginEmail ?? undefined,
+      force: true,
+    });
+    const searchOk = diagnosis.facts.searchAttempts.some((a) => a.ok);
+    await markAdAccountSync(acc._id, searchOk, searchOk ? null : diagnosis.summary);
+    revalidatePath("/anuncios");
+    return { ok: true, summary: diagnosis.summary };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Falha no diagnóstico.";
+    return { error: msg };
+  }
 }
 
 export async function deleteWorkspaceGoogleLoginAction(
