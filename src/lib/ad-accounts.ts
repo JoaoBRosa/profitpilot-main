@@ -5,6 +5,7 @@ import { encrypt, decrypt } from "@/lib/crypto";
 import { AdAccount } from "@/models/AdAccount";
 import type { AdPlatform } from "@/lib/ad-spend-platforms";
 import { AD_PLATFORM_LABELS } from "@/lib/ad-spend-platforms";
+import { preferGoogleAdsDiagnosis } from "@/lib/google-ads-sync-error";
 
 export type AdAccountRow = {
   id: string;
@@ -86,7 +87,7 @@ export async function listAdAccountsForStore(
     linkedLoginEmail: r.linkedLoginEmail?.trim() ?? "",
     status: r.status ?? "active",
     lastSyncAt: r.lastSyncAt ? r.lastSyncAt.toISOString() : null,
-    lastSyncError: r.lastSyncError ?? null,
+    lastSyncError: preferGoogleAdsDiagnosis(null, r.lastSyncError ?? "") || null,
   }));
 }
 
@@ -291,12 +292,24 @@ export async function markAdAccountSync(
   ok: boolean,
   error?: string | null,
 ) {
+  let lastSyncError: string | null = ok ? null : (error ?? "Erro desconhecido");
+  if (!ok && lastSyncError) {
+    const current = await AdAccount.findById(accountId)
+      .select("platform lastSyncError")
+      .lean();
+    if (current?.platform === "google") {
+      lastSyncError = preferGoogleAdsDiagnosis(
+        current.lastSyncError,
+        lastSyncError,
+      );
+    }
+  }
   await AdAccount.updateOne(
     { _id: accountId },
     {
       $set: {
         lastSyncAt: new Date(),
-        lastSyncError: ok ? null : (error ?? "Erro desconhecido"),
+        lastSyncError,
         status: ok ? "active" : "error",
       },
     },

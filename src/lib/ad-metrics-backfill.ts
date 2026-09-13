@@ -39,11 +39,12 @@ export type AdMetricsBackfillResult = {
  */
 export async function syncMissingAdMetricsForStore(
   storeId: string,
-  options?: { maxDays?: number; force?: boolean },
+  options?: { maxDays?: number; force?: boolean; batchSize?: number },
 ): Promise<AdMetricsBackfillResult> {
   await connectToDatabase();
-  const maxDays = options?.maxDays ?? 45;
+  const maxDays = options?.maxDays ?? 90;
   const force = Boolean(options?.force);
+  const batchSize = options?.batchSize ?? 6;
 
   const store = await Store.findById(storeId)
     .select("importStartDate createdAt ianaTimezone")
@@ -166,19 +167,21 @@ export async function syncMissingAdMetricsForStore(
     allKeys,
     today,
     maxDays,
+    batchSize,
     completeSpendDays,
     completeCampaignDays,
   });
+  const pastHoles = toSyncIncremental.filter((k) => k !== today);
   const hasGoogle = accounts.some((a) => a.platform === "google");
-  const googleRefreshOnly = hasGoogle
-    ? googleConversionRefreshDateKeys(allKeys, today).filter(
-        (dateKey) =>
-          dateKey !== today && !toSyncIncremental.includes(dateKey),
-      )
-    : [];
-  const toSync = [...new Set([...toSyncIncremental, ...googleRefreshOnly])]
-    .sort()
-    .slice(-Math.max(1, maxDays));
+  /** Só refresca conversões recentes quando já não há buracos mais velhos. */
+  const googleRefreshOnly =
+    hasGoogle && pastHoles.length === 0
+      ? googleConversionRefreshDateKeys(allKeys, today).filter(
+          (dateKey) =>
+            dateKey !== today && !toSyncIncremental.includes(dateKey),
+        )
+      : [];
+  const toSync = [...new Set([...toSyncIncremental, ...googleRefreshOnly])].sort();
 
   let synced = 0;
   let spendDays = 0;

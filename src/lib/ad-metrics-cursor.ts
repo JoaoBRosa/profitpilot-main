@@ -12,7 +12,13 @@ export type AdMetricsCursor = {
 export type ResolveIncrementalAdDateKeysInput = {
   allKeys: string[];
   today: string;
+  /** Quantos dias para trás (a partir de hoje) ainda tentamos preencher. */
   maxDays: number;
+  /**
+   * Quantos dias passados sincronizar nesta corrida (mais hoje).
+   * Sem isto, usa `maxDays` e a função Vercel acaba a meio.
+   */
+  batchSize?: number;
   /** Dias com gasto API/manual já fechados (não re-pedir spend). */
   completeSpendDays: Set<string>;
   /** Dias com campanhas já fechadas (não re-pedir campanhas completas). */
@@ -20,35 +26,45 @@ export type ResolveIncrementalAdDateKeysInput = {
 };
 
 /**
- * Dias a sincronizar — incremental como Shopify (taxas/encomendas):
- * - **Hoje**: sempre (substitui totais frescos da API; não soma em cima).
- * - **Passado**: lacunas ou dias gravados **antes de 00:00** (sync intraday parcial).
- * - Janela limitada a `maxDays` (os mais recentes).
+ * Dias a sincronizar — incremental como Shopify:
+ * - **Hoje**: sempre.
+ * - **Passado**: lacunas na janela `maxDays`, **das mais antigas primeiro**,
+ *   no máximo `batchSize` por corrida (o cron seguinte continua).
  */
 export function resolveIncrementalAdDateKeys(
   input: ResolveIncrementalAdDateKeysInput,
 ): string[] {
-  const { allKeys, today, maxDays, completeSpendDays, completeCampaignDays } =
-    input;
-  const need = new Set<string>();
+  const {
+    allKeys,
+    today,
+    maxDays,
+    batchSize,
+    completeSpendDays,
+    completeCampaignDays,
+  } = input;
+  const lookback = Math.max(1, maxDays);
+  const cap = Math.max(1, batchSize ?? lookback);
 
-  for (const dateKey of allKeys) {
-    if (dateKey > today) continue;
+  const window = allKeys
+    .filter((k) => k <= today)
+    .sort()
+    .slice(-lookback);
 
+  const needPast: string[] = [];
+  for (const dateKey of window) {
+    if (dateKey === today) continue;
     const spendComplete = completeSpendDays.has(dateKey);
     const campaignComplete = completeCampaignDays.has(dateKey);
-
-    if (dateKey === today) {
-      need.add(dateKey);
-      continue;
-    }
-
     if (!spendComplete || !campaignComplete) {
-      need.add(dateKey);
+      needPast.push(dateKey);
     }
   }
 
-  return [...need].sort().slice(-Math.max(1, maxDays));
+  const out = needPast.slice(0, cap);
+  if (window.includes(today) && !out.includes(today)) {
+    out.push(today);
+  }
+  return out;
 }
 
 export function buildAdMetricsCursor(

@@ -15,6 +15,7 @@ import { PageTabCard, PageTabs } from "@/components/page-tabs";
 import { DeleteAdAccountButton } from "@/components/anuncios/delete-ad-account-button";
 import { DiagnoseGoogleAdAccountButton } from "@/components/anuncios/diagnose-google-ad-account-button";
 import { AdAccountFeesForm } from "@/components/anuncios/ad-account-fees-form";
+import { rewriteStaleGoogleAdsSyncError } from "@/lib/google-ads-sync-error";
 import { cn } from "@/lib/utils";
 
 type TabId = "gasto" | "contas" | "campanhas" | "historico";
@@ -194,7 +195,8 @@ export function AnunciosStoreView({
                       )}
                       {a.lastSyncError && (
                         <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-negative/20 bg-negative/5 px-2 py-2 font-sans text-xs leading-relaxed text-negative">
-                          {a.lastSyncError}
+                          {rewriteStaleGoogleAdsSyncError(a.lastSyncError) ??
+                            a.lastSyncError}
                         </pre>
                       )}
                       {s.canEdit && (

@@ -7,7 +7,7 @@ export const maxDuration = 300;
 
 /**
  * Sync automático de ads (cron Vercel, a cada 30 min, desfasado do Shopify).
- * Hoje + até 14 dias em falta/parciais por loja; throttle = intervalo ads.
+ * Hoje + o lote mais antigo de dias em falta (janela 90 dias).
  *
  * Protegido por CRON_SECRET (header `Authorization: Bearer <CRON_SECRET>`).
  */

@@ -20,6 +20,7 @@ import {
 } from "@/lib/meta-ads";
 import {
   fetchGoogleCampaignInsightsForDay,
+  googleAdsPermissionSyncMessage,
   type CampaignInsightsRow as GoogleCampaignRow,
 } from "@/lib/google-ads";
 import {
@@ -231,8 +232,9 @@ export async function syncAdCampaignMetricsForStoreDay(
   for (const acc of accounts) {
     const platform = acc.platform as AdPlatform;
     if (options?.platforms && !options.platforms.includes(platform)) continue;
+    let creds: AdAccountCredentials | undefined;
     try {
-      const creds = decryptAdCredentials<AdAccountCredentials>(acc.credentials);
+      creds = decryptAdCredentials<AdAccountCredentials>(acc.credentials);
       const rows = await fetchCampaignRows(
         platform,
         creds,
@@ -252,7 +254,16 @@ export async function syncAdCampaignMetricsForStoreDay(
       campaignsSynced += n;
       await markAdAccountSync(acc._id, true);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Falha no sync de campanhas.";
+      let msg = e instanceof Error ? e.message : "Falha no sync de campanhas.";
+      if (platform === "google" && creds) {
+        msg = await googleAdsPermissionSyncMessage({
+          fallback: msg,
+          refreshToken: credentialTokenForPlatform(platform, creds),
+          customerId: acc.externalAccountId,
+          loginCustomerId: googleLoginCustomerIdFromCreds(creds),
+          loginEmail: acc.linkedLoginEmail ?? undefined,
+        });
+      }
       await markAdAccountSync(acc._id, false, msg);
     }
   }

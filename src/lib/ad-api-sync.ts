@@ -29,9 +29,8 @@ import {
 } from "@/lib/ad-accounts";
 import { fetchMetaAdSpendForDay } from "@/lib/meta-ads";
 import {
-  diagnoseGoogleAdsAccountAccess,
   fetchGoogleAdSpendForDay,
-  isGooglePermissionError,
+  googleAdsPermissionSyncMessage,
 } from "@/lib/google-ads";
 import { fetchTiktokAdSpendForDay } from "@/lib/tiktok-ads";
 import { syncAdCampaignMetricsForStoreDay, syncAdCampaignMetricsForStoreDays } from "@/lib/ad-campaign-sync";
@@ -276,18 +275,14 @@ export async function syncAdAccountsSpendForStore(
         await markAdAccountSync(acc._id, true);
       } catch (e) {
         let msg = e instanceof Error ? e.message : "Falha no sync.";
-        if (platform === "google" && creds && isGooglePermissionError(msg)) {
-          try {
-            const diagnosis = await diagnoseGoogleAdsAccountAccess({
-              refreshToken: credentialTokenForPlatform(platform, creds),
-              customerId: acc.externalAccountId,
-              loginCustomerId: googleLoginCustomerIdFromCreds(creds),
-              loginEmail: acc.linkedLoginEmail ?? undefined,
-            });
-            msg = diagnosis.summary;
-          } catch {
-            /* mantém a mensagem original */
-          }
+        if (platform === "google" && creds) {
+          msg = await googleAdsPermissionSyncMessage({
+            fallback: msg,
+            refreshToken: credentialTokenForPlatform(platform, creds),
+            customerId: acc.externalAccountId,
+            loginCustomerId: googleLoginCustomerIdFromCreds(creds),
+            loginEmail: acc.linkedLoginEmail ?? undefined,
+          });
         }
         await markAdAccountSync(acc._id, false, msg);
         anyError = true;

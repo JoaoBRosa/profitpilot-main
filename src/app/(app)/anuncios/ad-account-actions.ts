@@ -295,11 +295,17 @@ export async function addAdAccountAction(
     } catch {
       /* lastSyncError fica na conta */
     }
-    void import("@/lib/ad-metrics-backfill")
-      .then(({ syncMissingAdMetricsForStore }) =>
-        syncMissingAdMetricsForStore(storeId, { force: true, maxDays: 45 }),
-      )
-      .catch(() => {});
+    try {
+      const { syncMissingAdMetricsForStore } = await import(
+        "@/lib/ad-metrics-backfill"
+      );
+      await syncMissingAdMetricsForStore(storeId, {
+        maxDays: 90,
+        batchSize: 5,
+      });
+    } catch {
+      /* o cron continua os dias em falta */
+    }
     revalidatePath("/anuncios");
     revalidatePath("/definicoes");
     return { ok: true };
@@ -561,8 +567,7 @@ export async function deleteWorkspaceGoogleLoginAction(
 }
 
 /**
- * Sync rápido: só hoje + ontem (para o botão "Actualizar" e auto-sync).
- * Muito mais rápido que o backfill completo (2 dias vs 45).
+ * Sync: hoje + ontem se aberto + lote dos buracos mais antigos (6 dias).
  */
 export async function syncAdAccountsNowAction(
   storeId: string,
@@ -574,13 +579,15 @@ export async function syncAdAccountsNowAction(
   if (!store) return { error: "Loja não encontrada ou sem acesso." };
   try {
     if (options?.fullBackfill) {
-      // Backfill completo (45 dias) — só para cron ou pedido explícito
       const { syncMissingAdMetricsForStore } = await import(
         "@/lib/ad-metrics-backfill"
       );
-      await syncMissingAdMetricsForStore(storeId, { force: true, maxDays: 45 });
+      await syncMissingAdMetricsForStore(storeId, {
+        force: true,
+        maxDays: 90,
+        batchSize: 8,
+      });
     } else {
-      // Sync rápido: só hoje (+ ontem se ainda não fechado)
       const { syncAdAccountsSpendForStore } = await import("@/lib/ad-api-sync");
       const { yesterdayDateKey, isApiSpendDayClosed } = await import(
         "@/lib/ad-spend-complete"
@@ -590,13 +597,12 @@ export async function syncAdAccountsNowAction(
       );
       const { Store } = await import("@/models/Store");
       const { ManualAdSpend } = await import("@/models/ManualAdSpend");
-      
+
       const storeDoc = await Store.findById(storeId).select("ianaTimezone").lean();
       const tz = normalizeStoreTimezone(storeDoc?.ianaTimezone);
       const today = dateKeyInTimezone(new Date(), tz);
       const yesterday = yesterdayDateKey(today);
-      
-      // Verificar se ontem já está fechado (sincronizado depois da meia-noite)
+
       const yesterdayDoc = await ManualAdSpend.findOne({
         storeId: store._id,
         dateKey: yesterday,
@@ -637,6 +643,14 @@ export async function syncAdAccountsNowAction(
       }
       
       await Promise.all(promises);
+
+      const { syncMissingAdMetricsForStore } = await import(
+        "@/lib/ad-metrics-backfill"
+      );
+      await syncMissingAdMetricsForStore(storeId, {
+        maxDays: 90,
+        batchSize: 6,
+      });
     }
     revalidatePath("/anuncios");
     revalidatePath("/definicoes");

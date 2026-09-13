@@ -18,7 +18,7 @@ export type AdBackgroundSyncResult = {
 /**
  * Sync contínuo de ads enquanto o processo Node está activo (instrumentation local).
  * Hoje: throttle por conta (= `AD_SYNC_INTERVAL_MINUTES`, predefinição 30).
- * Lacunas/parciais: até 14 dias por loja por ciclo.
+ * Lacunas/parciais: os 6 dias em falta mais antigos (janela 90 dias) + hoje.
  */
 export async function runDueAdSyncs(): Promise<AdBackgroundSyncResult> {
   if (running) {
@@ -63,7 +63,8 @@ export async function runDueAdSyncs(): Promise<AdBackgroundSyncResult> {
         else if (intraday.skippedReason === "throttled") result.intradayThrottled++;
 
         const backfill = await syncMissingAdMetricsForStore(storeId, {
-          maxDays: 14,
+          maxDays: 90,
+          batchSize: 6,
         });
         result.backfillDays += backfill.synced;
       } catch {

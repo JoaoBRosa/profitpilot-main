@@ -13,6 +13,7 @@ import {
   shouldIncludeCampaignForDay,
   type LiveCampaignRow,
 } from "@/lib/ad-campaign-types";
+import { rewriteStaleGoogleAdsSyncError } from "@/lib/google-ads-sync-error";
 
 /** Versão REST da Google Ads API — v17 está obsoleta; usar v23+ (2026). */
 const API_VERSION = process.env.GOOGLE_ADS_API_VERSION?.trim() || "v23";
@@ -343,6 +344,9 @@ export function isGooglePermissionError(message: string): boolean {
     m.includes("caller does not have") ||
     m.includes("user_permission_denied") ||
     m.includes("developer_token_not_approved") ||
+    m.includes("action_not_permitted") ||
+    m.includes("modo test") ||
+    m.includes("contas de teste") ||
     m.includes("recusou ler") ||
     m.includes("não tem acesso à mcc")
   );
@@ -1430,6 +1434,35 @@ export async function diagnoseGoogleAdsAccountAccess(input: {
   const summary = formatGoogleAdsPermissionChecklist(interpreted, facts);
   googleAdsDiagnosisCache.set(cacheKey, { at: Date.now(), summary });
   return { facts, ...interpreted, summary };
+}
+
+/** Mensagem a gravar no sync: diagnóstico completo em erros de permissão/token. */
+export async function googleAdsPermissionSyncMessage(input: {
+  fallback: string;
+  refreshToken: string;
+  customerId: string;
+  loginCustomerId?: string;
+  loginEmail?: string;
+}): Promise<string> {
+  const fallback =
+    rewriteStaleGoogleAdsSyncError(input.fallback) ?? input.fallback;
+  if (
+    !isGooglePermissionError(input.fallback) &&
+    !isGoogleAdsDeveloperTokenTestError(input.fallback)
+  ) {
+    return fallback;
+  }
+  try {
+    const diagnosis = await diagnoseGoogleAdsAccountAccess({
+      refreshToken: input.refreshToken,
+      customerId: input.customerId,
+      loginCustomerId: input.loginCustomerId,
+      loginEmail: input.loginEmail,
+    });
+    return diagnosis.summary;
+  } catch {
+    return fallback;
+  }
 }
 
 async function diagnoseGoogleAdsLinkFailure(
