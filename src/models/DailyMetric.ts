@@ -28,6 +28,7 @@ const DailyMetricSchema = new Schema(
     adSpendGoogle: { type: Number, default: 0 },
     adSpendTiktok: { type: Number, default: 0 },
     operatingExpenses: { type: Number, default: 0 },
+    otherIncome: { type: Number, default: 0 },
     netProfit: { type: Number, default: 0 },
     margin: { type: Number, default: 0 },
     roas: { type: Number, default: null },

@@ -53,6 +53,17 @@ describe("calcNetProfit", () => {
     );
     assert.equal(profit, 510);
   });
+
+  it("soma outras receitas ao lucro líquido", () => {
+    const profit = calcNetProfit(
+      { revenue: 500, cogs: 200, shipping: 0, fees: 0 },
+      100,
+      50,
+      0,
+      80,
+    );
+    assert.equal(profit, 230);
+  });
 });
 
 describe("contributionMarginPct", () => {
@@ -139,6 +150,17 @@ describe("formatProfitBreakdown", () => {
     assert.match(text, /COGS −300\.00€/);
     assert.match(text, /taxa UE −60\.00€/);
     assert.match(text, /640\.00€/);
+  });
+
+  it("mostra outras receitas como lucro", () => {
+    const text = formatProfitBreakdown(
+      { revenue: 100, cogs: 40, fees: 0 },
+      0,
+      (v) => `${v.toFixed(2)}€`,
+      { otherIncome: 25 },
+    );
+    assert.match(text, /outras receitas \+25\.00€/);
+    assert.match(text, /85\.00€/);
   });
 });
 

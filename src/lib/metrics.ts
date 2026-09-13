@@ -150,6 +150,16 @@ import {
   type ExpenseLeanRow,
 } from "@/lib/expenses";
 import {
+  sumOtherIncomeByStore,
+  sumOtherIncomeForPeriod,
+  loadWorkspaceOtherIncomeLean,
+  sumLoadedOtherIncome,
+  sumLoadedOtherIncomeForDay,
+  sumLoadedOtherIncomeByStore,
+  sumWorkspaceOtherIncomeForDay,
+  type OtherIncomeLeanRow,
+} from "@/lib/other-income";
+import {
   classifyProfitWindow,
   isDateKeyConsolidated,
   profitWindowNote,
@@ -231,7 +241,7 @@ export type WaterfallStep = {
   label: string;
   value: number;
   display: string;
-  type: "start" | "negative" | "total";
+  type: "start" | "negative" | "positive" | "total";
 };
 
 export type StorePayoutPreview = {
@@ -603,8 +613,9 @@ function calcProfit(
   adSpend = 0,
   operatingExpenses = 0,
   chargebacks = 0,
+  otherIncome = 0,
 ) {
-  return calcNetProfit(a, adSpend, operatingExpenses, chargebacks);
+  return calcNetProfit(a, adSpend, operatingExpenses, chargebacks, otherIncome);
 }
 
 /** Lucro do dia/período: REV bruta − custos − reembolsos emitidos nesse intervalo. */
@@ -613,8 +624,9 @@ function calcDailyProfit(
   adSpend = 0,
   operatingExpenses = 0,
   chargebacks = 0,
+  otherIncome = 0,
 ) {
-  return calcProfit(a, adSpend, operatingExpenses, chargebacks);
+  return calcProfit(a, adSpend, operatingExpenses, chargebacks, otherIncome);
 }
 
 function resolveDailyAdSpend(
@@ -716,6 +728,8 @@ function buildExtendedStoreKpis(
   fmtMoney: (v: number) => string,
   curChargebacks = 0,
   prevChargebacks = 0,
+  curOtherIncome = 0,
+  prevOtherIncome = 0,
 ): SummaryKpi[] {
   const curCm = contributionMarginPct(cur);
   const prevCm = contributionMarginPct(prev);
@@ -730,12 +744,14 @@ function buildExtendedStoreKpis(
     curAdSpendKnown ? curAdSpend : 0,
     curOperatingExpenses,
     curChargebacks,
+    curOtherIncome,
   );
   const prevProfit = calcProfit(
     prev,
     prevAdSpendKnown ? prevAdSpend : 0,
     prevOperatingExpenses,
     prevChargebacks,
+    prevOtherIncome,
   );
   const curPoas =
     curAdSpendKnown && curAdSpend > 0
@@ -881,6 +897,18 @@ function buildExtendedStoreKpis(
       deltaLabel: deltaSuffix,
       icon: "euro",
     },
+    ...(curOtherIncome > 0 || prevOtherIncome > 0
+      ? [
+          {
+            label: "Outras receitas",
+            value: money(curOtherIncome),
+            title: fmtMoney(curOtherIncome),
+            delta: deltaPct(curOtherIncome, prevOtherIncome),
+            deltaLabel: deltaSuffix,
+            icon: "euro" as const,
+          },
+        ]
+      : []),
     ...buildAdInsightKpis(adInsightsCur, adInsightsPrev, deltaSuffix, money),
   ];
 }
@@ -899,6 +927,8 @@ function buildExtendedWorkspaceKpis(
   fmtMoney: (v: number) => string,
   curChargebacks = 0,
   prevChargebacks = 0,
+  curOtherIncome = 0,
+  prevOtherIncome = 0,
 ): SummaryKpi[] {
   const curCm = contributionMarginPct(cur);
   const prevCm = contributionMarginPct(prev);
@@ -909,12 +939,14 @@ function buildExtendedWorkspaceKpis(
     curAdSpendKnown ? curAdSpend : 0,
     curOperatingExpenses,
     curChargebacks,
+    curOtherIncome,
   );
   const prevProfit = calcProfit(
     prev,
     prevAdSpendKnown ? prevAdSpend : 0,
     prevOperatingExpenses,
     prevChargebacks,
+    prevOtherIncome,
   );
   const curMer =
     curAdSpendKnown && curAdSpend > 0 ? cur.revenue / curAdSpend : null;
@@ -1470,6 +1502,7 @@ async function buildConsolidatedDailyProfitSeries(
   fmtMoney: (v: number) => string,
   storeTimeZone?: string | null,
   expenseRows: ExpenseLeanRow[] = [],
+  otherIncomeRows: OtherIncomeLeanRow[] = [],
 ): Promise<{ points: ProfitChartPoint[]; series: ProfitChartSeries[] }> {
   const series: ProfitChartSeries[] = stores.map((s) => {
     const sid = String(s._id);
@@ -1544,7 +1577,12 @@ async function buildConsolidatedDailyProfitSeries(
         dateKey,
         meta.storeId,
       );
-      const profit = calcDailyProfit(o, hasEntry ? ad : 0, storeOpEx);
+      const storeIncome = sumLoadedOtherIncomeForDay(
+        otherIncomeRows,
+        dateKey,
+        meta.storeId,
+      );
+      const profit = calcDailyProfit(o, hasEntry ? ad : 0, storeOpEx, 0, storeIncome);
       const revenue = o.revenue;
       byStore.push({
         storeId: meta.storeId,
@@ -1562,6 +1600,10 @@ async function buildConsolidatedDailyProfitSeries(
     }
 
     const workspaceOpEx = sumWorkspaceExpensesForDay(expenseRows, dateKey);
+    const workspaceIncome = sumWorkspaceOtherIncomeForDay(
+      otherIncomeRows,
+      dateKey,
+    );
     const hasActiveStore = byStore.length > 0;
 
     point.label = formatDateKeyLabel(dateKey);
@@ -1569,6 +1611,7 @@ async function buildConsolidatedDailyProfitSeries(
 
     if (hasActiveStore) {
       totalProfit -= workspaceOpEx;
+      totalProfit += workspaceIncome;
       point.profit = totalProfit;
       point.profitFmt = fmtMoney(totalProfit);
       point.revenue = totalRevenue;
@@ -1660,6 +1703,7 @@ async function buildDailyProfitSeries(
   cogsMode?: CogsMode | null,
   expenseRows: ExpenseLeanRow[] = [],
   expenseStoreId?: string | null,
+  otherIncomeRows: OtherIncomeLeanRow[] = [],
 ): Promise<ProfitChartPoint[]> {
   const dateKeys = dayKeysInSlice(slice, storeTimeZone);
 
@@ -1693,8 +1737,13 @@ async function buildDailyProfitSeries(
       dateKey,
       expenseStoreId ?? undefined,
     );
+    const dayIncome = sumLoadedOtherIncomeForDay(
+      otherIncomeRows,
+      dateKey,
+      expenseStoreId ?? undefined,
+    );
     const dayCb = chargebacksByDay.get(dateKey) ?? 0;
-    const profit = calcDailyProfit(o, hasEntry ? ad : 0, dayOpEx, dayCb);
+    const profit = calcDailyProfit(o, hasEntry ? ad : 0, dayOpEx, dayCb, dayIncome);
     const revenue = o.revenue;
     const label = formatDateKeyLabel(dateKey);
     const dateLabel = formatDateKeyLabel(dateKey, { withYear: true });
@@ -1763,6 +1812,7 @@ async function buildStoreDailyMetrics(
     cogsDayFromKey?: string | null;
     cogsModePriorToDayForce?: CogsMode | null;
   },
+  otherIncomeRows: OtherIncomeLeanRow[] = [],
 ): Promise<StoreDailyMetricRow[]> {
   const [orderByDay, adByDay, sessionsByDay, missingCogsByDay] =
     await Promise.all([
@@ -1802,7 +1852,12 @@ async function buildStoreDailyMetrics(
       dateKey,
       String(storeOid),
     );
-    const profit = calcDailyProfit(o, hasEntry ? ad : 0, dayOpEx);
+    const dayIncome = sumLoadedOtherIncomeForDay(
+      otherIncomeRows,
+      dateKey,
+      String(storeOid),
+    );
+    const profit = calcDailyProfit(o, hasEntry ? ad : 0, dayOpEx, 0, dayIncome);
     const fromKey = cogsDayOpts?.cogsDayFromKey ?? null;
     const dayNeedsManual =
       cogsMode === "day" && (!fromKey || dateKey >= fromKey);
@@ -1816,6 +1871,7 @@ async function buildStoreDailyMetrics(
     let profitTitle = formatProfitBreakdown(o, ad, fmtMoney, {
       adSpendKnown: hasEntry,
       operatingExpenses: dayOpEx,
+      otherIncome: dayIncome,
     });
     if (missingCogs > 0) {
       profitTitle += ` · ${missingCogsNote(missingCogs, cogsMode ?? undefined)}`;
@@ -2175,6 +2231,7 @@ export type PnlLine = {
   refunds: number;
   adSpend: number;
   operatingExpenses: number;
+  otherIncome: number;
   netProfit: number;
   margin: number;
   orders: number;
@@ -2241,6 +2298,7 @@ export async function buildWorkspacePnl(
       refunds: 0,
       adSpend: 0,
       operatingExpenses: 0,
+      otherIncome: 0,
       netProfit: 0,
       margin: 0,
       orders: 0,
@@ -2318,16 +2376,33 @@ export async function buildWorkspacePnl(
   const scopedOperatingExpenses = scoped
     ? await sumOperatingExpensesForPeriod(wsId, pnlSlice, String(scoped._id))
     : 0;
+  const incomeByStore = scoped
+    ? null
+    : await sumOtherIncomeByStore(
+        wsId,
+        pnlSlice,
+        storeList.map((s) => s._id),
+      );
+  const scopedOtherIncome = scoped
+    ? await sumOtherIncomeForPeriod(wsId, pnlSlice, String(scoped._id))
+    : 0;
 
   const toLine = (
     name: string,
     a: StoreAgg,
     storeOid: mongoose.Types.ObjectId,
     operatingExpenses: number,
+    otherIncome: number,
   ): PnlLine => {
     const storeAd = adSpendByStore.get(String(storeOid)) ?? 0;
     const storeCb = cbByStore.get(String(storeOid)) ?? 0;
-    const netProfit = calcProfit(a, storeAd, operatingExpenses, storeCb);
+    const netProfit = calcProfit(
+      a,
+      storeAd,
+      operatingExpenses,
+      storeCb,
+      otherIncome,
+    );
     return {
       name,
       revenue: a.revenue,
@@ -2337,6 +2412,7 @@ export async function buildWorkspacePnl(
       refunds: a.refunds,
       adSpend: storeAd,
       operatingExpenses,
+      otherIncome,
       netProfit,
       margin: a.revenue > 0 ? (netProfit / a.revenue) * 100 : 0,
       orders: a.orders,
@@ -2360,6 +2436,9 @@ export async function buildWorkspacePnl(
         scoped
           ? scopedOperatingExpenses
           : (expensesByStore?.get(String(s._id)) ?? 0),
+        scoped
+          ? scopedOtherIncome
+          : (incomeByStore?.get(String(s._id)) ?? 0),
       ),
     )
     .sort((a, b) => b.revenue - a.revenue);
@@ -2382,11 +2461,15 @@ export async function buildWorkspacePnl(
   const totalOperatingExpenses = scoped
     ? scopedOperatingExpenses
     : await sumOperatingExpensesForPeriod(wsId, pnlSlice);
+  const totalOtherIncome = scoped
+    ? scopedOtherIncome
+    : await sumOtherIncomeForPeriod(wsId, pnlSlice);
   const netProfit = calcProfit(
     t,
     totalAdSpend,
     totalOperatingExpenses,
     totalChargebacks,
+    totalOtherIncome,
   );
   const [missingCogsCount, missingAdSpendDays] = await Promise.all([
     countMissingCogsForStores(storeList, pnlSlice),
@@ -2407,6 +2490,7 @@ export async function buildWorkspacePnl(
       ...t,
       adSpend: totalAdSpend,
       operatingExpenses: totalOperatingExpenses,
+      otherIncome: totalOtherIncome,
       netProfit,
       margin: t.revenue > 0 ? (netProfit / t.revenue) * 100 : 0,
     },
@@ -2793,6 +2877,7 @@ export async function buildWorkspaceSummary(
 
   const storeOids = stores.map((s) => s._id);
   const expenseRows = await loadWorkspaceExpensesLean(wsId);
+  const otherIncomeRows = await loadWorkspaceOtherIncomeLean(wsId);
   const scopedStoreId = scoped ? String(scoped._id) : null;
   const curOperatingExpenses = sumLoadedExpenses(
     expenseRows,
@@ -2808,6 +2893,24 @@ export async function buildWorkspaceSummary(
     !scoped && expenseRows.length > 0
       ? sumLoadedExpensesByStore(
           expenseRows,
+          currentSlice,
+          stores.map((s) => String(s._id)),
+        )
+      : new Map<string, number>();
+  const curOtherIncome = sumLoadedOtherIncome(
+    otherIncomeRows,
+    effectiveCurrentSlice,
+    scopedStoreId,
+  );
+  const prevOtherIncome = sumLoadedOtherIncome(
+    otherIncomeRows,
+    effectivePrevSlice,
+    scopedStoreId,
+  );
+  const incomeByStore =
+    !scoped && otherIncomeRows.length > 0
+      ? sumLoadedOtherIncomeByStore(
+          otherIncomeRows,
           currentSlice,
           stores.map((s) => String(s._id)),
         )
@@ -2876,12 +2979,16 @@ export async function buildWorkspaceSummary(
       const storeOpEx = scoped
         ? curOperatingExpenses
         : (opExByStore.get(String(s._id)) ?? 0);
+      const storeIncome = scoped
+        ? curOtherIncome
+        : (incomeByStore.get(String(s._id)) ?? 0);
       const storeCb = curCbByStore.get(String(s._id)) ?? 0;
       const profit = calcProfit(
         a,
         storeAdKnown ? storeAd : 0,
         storeOpEx,
         storeCb,
+        storeIncome,
       );
       const marginPct = a.revenue > 0 ? (profit / a.revenue) * 100 : 0;
       const roasNum =
@@ -2932,6 +3039,7 @@ export async function buildWorkspaceSummary(
     curAdSpendKnownWorkspace ? adSpend : 0,
     curOperatingExpenses,
     curChargebacks,
+    curOtherIncome,
   );
   const margin = totals.revenue > 0 ? (netProfit / totals.revenue) * 100 : 0;
   const curBer = berRoas(totals);
@@ -2953,6 +3061,7 @@ export async function buildWorkspaceSummary(
         fmtMoney,
         storeTz,
         expenseRows,
+        otherIncomeRows,
       );
       return { points: consolidated.points, series: consolidated.series };
     }
@@ -2965,6 +3074,7 @@ export async function buildWorkspaceSummary(
       scoped ? scopedCogsMode : null,
       expenseRows,
       scopedStoreId,
+      otherIncomeRows,
     );
     return { points };
   })();
@@ -2995,12 +3105,14 @@ export async function buildWorkspaceSummary(
       curAdSpendForProfit,
       curOperatingExpenses,
       scopedCurCb,
+      curOtherIncome,
     );
     const prevProfit = calcProfit(
       prev,
       prevAdSpendForProfit,
       prevOperatingExpenses,
       scopedPrevCb,
+      prevOtherIncome,
     );
     const curMargin =
       cur.revenue > 0 ? (curProfit / cur.revenue) * 100 : 0;
@@ -3043,11 +3155,12 @@ export async function buildWorkspaceSummary(
         label: "Net Profit",
         value: money(curProfit),
         title: cogsIncomplete
-          ? `${formatProfitBreakdown(cur, curAdSpend, fmtMoney, { adSpendKnown: scopedAdSpendKnown, operatingExpenses: curOperatingExpenses, chargebacks: scopedCurCb })} · ${missingCogsNote(missingCogsCount, scopedCogsMode)}`
+          ? `${formatProfitBreakdown(cur, curAdSpend, fmtMoney, { adSpendKnown: scopedAdSpendKnown, operatingExpenses: curOperatingExpenses, chargebacks: scopedCurCb, otherIncome: curOtherIncome })} · ${missingCogsNote(missingCogsCount, scopedCogsMode)}`
           : formatProfitBreakdown(cur, curAdSpend, fmtMoney, {
               adSpendKnown: scopedAdSpendKnown,
               operatingExpenses: curOperatingExpenses,
               chargebacks: scopedCurCb,
+              otherIncome: curOtherIncome,
             }),
         delta: deltaPct(curProfit, prevProfit),
         deltaLabel: deltaSuffix,
@@ -3111,11 +3224,12 @@ export async function buildWorkspaceSummary(
         label: "Net Profit",
         value: money(netProfit),
         title: cogsIncomplete
-          ? `${formatProfitBreakdown(totals, adSpend, fmtMoney, { adSpendKnown: curAdSpendKnownWorkspace, operatingExpenses: curOperatingExpenses, chargebacks: curChargebacks })} · ${missingCogsNote(missingCogsCount, null)}`
+          ? `${formatProfitBreakdown(totals, adSpend, fmtMoney, { adSpendKnown: curAdSpendKnownWorkspace, operatingExpenses: curOperatingExpenses, chargebacks: curChargebacks, otherIncome: curOtherIncome })} · ${missingCogsNote(missingCogsCount, null)}`
           : formatProfitBreakdown(totals, adSpend, fmtMoney, {
               adSpendKnown: curAdSpendKnownWorkspace,
               operatingExpenses: curOperatingExpenses,
               chargebacks: curChargebacks,
+              otherIncome: curOtherIncome,
             }),
       },
       {
@@ -3197,6 +3311,8 @@ export async function buildWorkspaceSummary(
         fmtMoney,
         curChargebacks,
         prevChargebacks,
+        curOtherIncome,
+        prevOtherIncome,
       ),
     ];
   }
@@ -3307,6 +3423,7 @@ export async function buildWorkspaceSummary(
             ? (scoped.cogsModePriorToDayForce as CogsMode)
             : null,
         },
+        otherIncomeRows,
       ),
     ]);
 
@@ -3320,6 +3437,7 @@ export async function buildWorkspaceSummary(
       adSpendForWaterfall,
       curOperatingExpenses,
       scopedCurCb,
+      curOtherIncome,
     );
     /** Waterfall: COGS de produto vs taxa UE (3 €/encomenda) em linha própria. */
     const euCustomsFee = cur.euCustomsFee ?? 0;
@@ -3390,6 +3508,17 @@ export async function buildWorkspaceSummary(
               value: -curOperatingExpenses,
               display: fmtMoney(-curOperatingExpenses),
               type: "negative" as const,
+            },
+          ]
+        : []),
+      ...(curOtherIncome > 0
+        ? [
+            {
+              key: "other_income",
+              label: "Outras receitas",
+              value: curOtherIncome,
+              display: fmtMoney(curOtherIncome),
+              type: "positive" as const,
             },
           ]
         : []),
@@ -3522,6 +3651,8 @@ export async function buildWorkspaceSummary(
         fmtMoney,
         scopedCurCb,
         scopedPrevCb,
+        curOtherIncome,
+        prevOtherIncome,
       ),
     ];
 
@@ -3710,6 +3841,7 @@ export type StoreDayFinancials = {
   /** null = dia sem registo manual em Anúncios. */
   adSpend: number | null;
   operatingExpenses: number;
+  otherIncome: number;
   chargebacks: number;
   profit: number;
   missingCogs: number;
@@ -3759,9 +3891,17 @@ export async function fetchStoreDayFinancials(
   };
 
   const storeOid = store._id;
-  const expenseRows = await loadWorkspaceExpensesLean(wsId);
+  const [expenseRows, otherIncomeRows] = await Promise.all([
+    loadWorkspaceExpensesLean(wsId),
+    loadWorkspaceOtherIncomeLean(wsId),
+  ]);
   const operatingExpenses = sumLoadedExpensesForDay(
     expenseRows,
+    dateKey,
+    storeId,
+  );
+  const otherIncome = sumLoadedOtherIncomeForDay(
+    otherIncomeRows,
     dateKey,
     storeId,
   );
@@ -3817,7 +3957,13 @@ export async function fetchStoreDayFinancials(
     orders: 0,
   };
   const { amount: ad, hasEntry } = resolveDailyAdSpend(adByDay, dateKey);
-  const profit = calcDailyProfit(o, hasEntry ? ad : 0, operatingExpenses, dayChargebacks);
+  const profit = calcDailyProfit(
+    o,
+    hasEntry ? ad : 0,
+    operatingExpenses,
+    dayChargebacks,
+    otherIncome,
+  );
   const fromKey = store.cogsDayFromKey ?? null;
   const dayNeedsManual =
     cogsMode === "day" && (!fromKey || dateKey >= fromKey);
@@ -3858,6 +4004,7 @@ export async function fetchStoreDayFinancials(
     fees: o.fees,
     adSpend: hasEntry ? ad : null,
     operatingExpenses,
+    otherIncome,
     chargebacks: dayChargebacks,
     profit,
     missingCogs,
@@ -3912,9 +4059,16 @@ export async function fetchStoreRangeFinancials(
   };
 
   const storeOid = store._id;
-  const expenseRows = await loadWorkspaceExpensesLean(wsId);
+  const [expenseRows, otherIncomeRows] = await Promise.all([
+    loadWorkspaceExpensesLean(wsId),
+    loadWorkspaceOtherIncomeLean(wsId),
+  ]);
   const operatingExpenses = sortedKeys.reduce(
     (sum, key) => sum + sumLoadedExpensesForDay(expenseRows, key, storeId),
+    0,
+  );
+  const otherIncome = sortedKeys.reduce(
+    (sum, key) => sum + sumLoadedOtherIncomeForDay(otherIncomeRows, key, storeId),
     0,
   );
 
@@ -4019,6 +4173,7 @@ export async function fetchStoreRangeFinancials(
     adSpendHasEntry ? adSpend : 0,
     operatingExpenses,
     rangeChargebacks,
+    otherIncome,
   );
 
   const funnelByCountry: StoreDayFunnelByCountry[] | undefined =
@@ -4060,6 +4215,7 @@ export async function fetchStoreRangeFinancials(
     fees: totals.fees,
     adSpend: adSpendHasEntry ? adSpend : null,
     operatingExpenses,
+    otherIncome,
     chargebacks: rangeChargebacks,
     profit,
     missingCogs,

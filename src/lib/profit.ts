@@ -10,12 +10,13 @@ export type ProfitInputs = {
   refunds?: number;
 };
 
-/** Net Profit = REV − COGS − envio − taxas − ad spend − opex − chargebacks − reembolsos emitidos. */
+/** Net Profit = REV − COGS − envio − taxas − ad spend − opex − chargebacks − reembolsos + outras receitas. */
 export function calcNetProfit(
   input: ProfitInputs,
   adSpend = 0,
   operatingExpenses = 0,
   chargebacks = 0,
+  otherIncome = 0,
 ): number {
   return (
     input.revenue -
@@ -25,7 +26,8 @@ export function calcNetProfit(
     (input.refunds ?? 0) -
     adSpend -
     operatingExpenses -
-    chargebacks
+    chargebacks +
+    otherIncome
   );
 }
 
@@ -79,12 +81,14 @@ export function formatProfitBreakdown(
     adSpendKnown?: boolean;
     operatingExpenses?: number;
     chargebacks?: number;
+    otherIncome?: number;
   },
 ): string {
   const adSpendKnown = opts?.adSpendKnown !== false;
   const adForProfit = adSpendKnown ? adSpend : 0;
   const operatingExpenses = opts?.operatingExpenses ?? 0;
   const chargebacks = opts?.chargebacks ?? 0;
+  const otherIncome = opts?.otherIncome ?? 0;
   const refunds = input.refunds ?? 0;
   const euFee = input.euCustomsFee ?? 0;
   const productCogs = productCogsExcludingEuFee(input.cogs, euFee);
@@ -99,6 +103,7 @@ export function formatProfitBreakdown(
     adForProfit,
     operatingExpenses,
     chargebacks,
+    otherIncome,
   );
   const parts = [`REV ${fmtMoney(input.revenue)}`, `COGS −${fmtMoney(productCogs)}`];
   if (euFee > 0) parts.push(`taxa UE −${fmtMoney(euFee)}`);
@@ -114,6 +119,9 @@ export function formatProfitBreakdown(
   if (chargebacks > 0) {
     parts.push(`chargebacks −${fmtMoney(chargebacks)}`);
   }
+  if (otherIncome > 0) {
+    parts.push(`outras receitas +${fmtMoney(otherIncome)}`);
+  }
   let note = opts?.note;
   if (!note && !adSpendKnown) {
     note = "ad spend por preencher — lucro sem ads";
@@ -127,7 +135,8 @@ export function formatProfitBreakdown(
     refunds > 0 &&
     adSpend === 0 &&
     operatingExpenses === 0 &&
-    chargebacks === 0
+    chargebacks === 0 &&
+    otherIncome === 0
   ) {
     note = "reembolsos emitidos neste dia";
   }
@@ -148,7 +157,8 @@ export function formatProfitBreakdown(
     input.cogs === 0 &&
     (input.fees ?? 0) === 0 &&
     adSpend === 0 &&
-    operatingExpenses > 0
+    operatingExpenses > 0 &&
+    otherIncome === 0
   ) {
     note = "sem vendas — despesas operacionais";
   }
@@ -160,7 +170,20 @@ export function formatProfitBreakdown(
     (input.fees ?? 0) === 0 &&
     adSpend === 0 &&
     operatingExpenses === 0 &&
-    refunds === 0
+    otherIncome > 0
+  ) {
+    note = "sem vendas — outras receitas";
+  }
+  if (
+    !note &&
+    adSpendKnown &&
+    input.revenue === 0 &&
+    input.cogs === 0 &&
+    (input.fees ?? 0) === 0 &&
+    adSpend === 0 &&
+    operatingExpenses === 0 &&
+    refunds === 0 &&
+    otherIncome === 0
   ) {
     note = "sem vendas nem ads";
   }

@@ -335,6 +335,11 @@ export async function buildDailyReportText(opts: {
   );
   pushIf(
     lines,
+    financials.otherIncome > 0,
+    `OUTRAS RECEITAS: ${fmtReportNumber(financials.otherIncome)}`,
+  );
+  pushIf(
+    lines,
     financials.revenue > 0 ||
       financials.adSpend != null ||
       financials.profit !== 0 ||
@@ -569,6 +574,11 @@ export async function buildWeeklyReportText(opts: {
     lines,
     financials.operatingExpenses > 0,
     `DESPESAS: ${fmtReportNumber(financials.operatingExpenses)}`,
+  );
+  pushIf(
+    lines,
+    financials.otherIncome > 0,
+    `OUTRAS RECEITAS: ${fmtReportNumber(financials.otherIncome)}`,
   );
   pushIf(
     lines,

@@ -8,6 +8,7 @@ import { EuCategoryFeeDay } from "@/models/EuCategoryFeeDay";
 import { DailyNote } from "@/models/DailyNote";
 import { CashEntry } from "@/models/CashEntry";
 import { Expense } from "@/models/Expense";
+import { OtherIncome } from "@/models/OtherIncome";
 import { Dispute } from "@/models/Dispute";
 import { AdAccount } from "@/models/AdAccount";
 import { AdCampaignDay } from "@/models/AdCampaignDay";
@@ -35,6 +36,7 @@ export type StorePurgeCounts = {
   cogsHistory: number;
   priceHistory: number;
   expenses: number;
+  otherIncome: number;
   disputes: number;
   adAccounts: number;
   adCampaignDays: number;
@@ -64,6 +66,7 @@ export async function purgeStoreCompletely(
     cogsHistory,
     priceHistory,
     expenses,
+    otherIncome,
     disputes,
     adAccounts,
     adCampaignDays,
@@ -82,6 +85,7 @@ export async function purgeStoreCompletely(
     CogsHistory.deleteMany({ storeId: storeOid }),
     PriceHistory.deleteMany({ storeId: storeOid }),
     Expense.deleteMany({ storeId: storeOid }),
+    OtherIncome.deleteMany({ storeId: storeOid }),
     Dispute.deleteMany({ storeId: storeOid }),
     AdAccount.deleteMany({ storeId: storeOid }),
     AdCampaignDay.deleteMany({ storeId: storeOid }),
@@ -112,6 +116,7 @@ export async function purgeStoreCompletely(
     cogsHistory: cogsHistory.deletedCount,
     priceHistory: priceHistory.deletedCount,
     expenses: expenses.deletedCount,
+    otherIncome: otherIncome.deletedCount,
     disputes: disputes.deletedCount,
     adAccounts: adAccounts.deletedCount,
     adCampaignDays: adCampaignDays.deletedCount,

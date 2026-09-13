@@ -35,6 +35,7 @@ type DayMetricPayload = {
   adSpendGoogle: number;
   adSpendTiktok: number;
   operatingExpenses: number;
+  otherIncome: number;
   netProfit: number;
   margin: number;
   roas: number | null;
@@ -104,6 +105,7 @@ async function buildDayMetricPayload(
     adSpendGoogle: lineSpend("google"),
     adSpendTiktok: lineSpend("tiktok"),
     operatingExpenses: opEx,
+    otherIncome: financials.otherIncome,
     netProfit: financials.profit,
     margin,
     roas,

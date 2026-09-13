@@ -18,11 +18,13 @@ import { FinancasView } from "@/components/financas/financas-view";
 import { StoreCashFlowSection } from "@/components/financas/store-cash-flow";
 import { ConsolidatedCashSection } from "@/components/financas/consolidated-cash-section";
 import { ExpensesPanel } from "@/components/financas/expenses-panel";
+import { OtherIncomePanel } from "@/components/financas/other-income-panel";
 import { BusinessPnlPanel } from "@/components/financas/business-pnl-panel";
 import { FinancasModeToggle } from "@/components/financas/financas-mode-toggle";
 import { connectToDatabase } from "@/lib/db";
 import { Store } from "@/models/Store";
 import { listWorkspaceExpenses, sumWorkspaceMonthlyFixedBase } from "@/lib/expenses";
+import { listWorkspaceOtherIncome } from "@/lib/other-income";
 import { expenseAppliesInPeriod } from "@/lib/expense-proration";
 import { periodToDateKeys } from "@/lib/period-date-keys";
 import {
@@ -79,9 +81,13 @@ export default async function FinancasPage({
     totals,
     totals.adSpend,
     money,
-    pnl.cogsIncomplete
-      ? { note: pnl.missingCogsMessage.replace(/\.$/, "") }
-      : undefined,
+    {
+      operatingExpenses: totals.operatingExpenses,
+      otherIncome: totals.otherIncome,
+      ...(pnl.cogsIncomplete
+        ? { note: pnl.missingCogsMessage.replace(/\.$/, "") }
+        : {}),
+    },
   );
 
   const lines: Array<{
@@ -117,6 +123,14 @@ export default async function FinancasPage({
       value: -totals.operatingExpenses,
       tone: "text-negative",
       share: totals.operatingExpenses,
+    });
+  }
+  if ((totals.otherIncome ?? 0) > 0) {
+    lines.push({
+      label: "Outras receitas",
+      value: totals.otherIncome,
+      tone: "text-positive",
+      share: totals.otherIncome,
     });
   }
   if (totals.refunds > 0) {
@@ -157,7 +171,23 @@ export default async function FinancasPage({
     storeNames,
     currency,
   );
+  const otherIncomeRows = await listWorkspaceOtherIncome(
+    user.workspaceId,
+    storeNames,
+    currency,
+  );
   const expensesInPeriodCount = expenses.filter((e) =>
+    expenseAppliesInPeriod(
+      {
+        amountBase: e.amountBase,
+        frequency: e.frequency,
+        startDateKey: e.startDateKey,
+        endDateKey: e.endDateKey,
+      },
+      periodFilter,
+    ),
+  ).length;
+  const otherIncomeInPeriodCount = otherIncomeRows.filter((e) =>
     expenseAppliesInPeriod(
       {
         amountBase: e.amountBase,
@@ -407,6 +437,15 @@ export default async function FinancasPage({
       embedded
     />
   );
+  const otherIncomePanel = (
+    <OtherIncomePanel
+      rows={otherIncomeRows}
+      stores={storeOptions}
+      canEdit={canEditExpenses}
+      baseCurrency={currency}
+      periodFilter={periodFilter}
+    />
+  );
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -473,6 +512,7 @@ export default async function FinancasPage({
         hasStoreCash={Boolean(storeCash || consolidatedCash)}
         hasStoreTable={!scopeName && stores.length > 0}
         expenseCount={expensesInPeriodCount}
+        otherIncomeCount={otherIncomeInPeriodCount}
         resumo={resumoPanel}
         storeCash={
           storeCash ? (
@@ -487,6 +527,7 @@ export default async function FinancasPage({
         }
         storeTable={storeTablePanel}
         expenses={expensesPanel}
+        otherIncome={otherIncomePanel}
       />
     </div>
   );

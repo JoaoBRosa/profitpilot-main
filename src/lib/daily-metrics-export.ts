@@ -16,6 +16,7 @@ export type DailyMetricExportRow = {
   chargebacks: number;
   adSpend: number;
   operatingExpenses: number;
+  otherIncome: number;
   netProfit: number;
   margin: number;
   roas: number | null;
@@ -50,6 +51,7 @@ export async function listDailyMetricsForExport(
       chargebacks: r.chargebacks,
       adSpend: r.adSpend,
       operatingExpenses: r.operatingExpenses,
+      otherIncome: r.otherIncome ?? 0,
       netProfit: r.netProfit,
       margin: r.margin,
       roas: r.roas ?? null,

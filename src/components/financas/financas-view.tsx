@@ -9,19 +9,23 @@ export function FinancasView({
   hasStoreCash,
   hasStoreTable,
   expenseCount,
+  otherIncomeCount,
   resumo,
   storeCash,
   storeTable,
   expenses,
+  otherIncome,
 }: {
   scopeName: string | null;
   hasStoreCash: boolean;
   hasStoreTable: boolean;
   expenseCount: number;
+  otherIncomeCount: number;
   resumo: ReactNode;
   storeCash?: ReactNode;
   storeTable?: ReactNode;
   expenses: ReactNode;
+  otherIncome: ReactNode;
 }) {
   const tabs: PageTab[] = [
     { id: "resumo", label: "Resumo" },
@@ -34,6 +38,16 @@ export function FinancasView({
         expenseCount > 0 ? (
           <span className="rounded-md border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
             {expenseCount}
+          </span>
+        ) : undefined,
+    },
+    {
+      id: "outras-receitas",
+      label: "Outras receitas",
+      badge:
+        otherIncomeCount > 0 ? (
+          <span className="rounded-md border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+            {otherIncomeCount}
           </span>
         ) : undefined,
     },
@@ -63,6 +77,8 @@ export function FinancasView({
       )}
 
       {tab === "despesas" && <PageTabCard>{expenses}</PageTabCard>}
+
+      {tab === "outras-receitas" && <PageTabCard>{otherIncome}</PageTabCard>}
     </div>
   );
 }

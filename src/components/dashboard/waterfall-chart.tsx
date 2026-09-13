@@ -27,6 +27,7 @@ export function WaterfallChart({ steps }: { steps: WaterfallStep[] }) {
                   step.type === "total" && "bg-chart-positive",
                   step.type === "start" && "bg-chart-neutral/45",
                   step.type === "negative" && "bg-chart-neutral/25",
+                  step.type === "positive" && "bg-chart-positive/50",
                 )}
                 style={{ height: h }}
               />
@@ -40,7 +41,11 @@ export function WaterfallChart({ steps }: { steps: WaterfallStep[] }) {
             key={`${step.key}-lbl`}
             className="min-w-0 flex-1 text-center text-[10px] leading-tight text-muted-foreground sm:text-xs"
           >
-            {step.type === "negative" ? `− ${step.label}` : step.label}
+            {step.type === "negative"
+              ? `− ${step.label}`
+              : step.type === "positive"
+                ? `+ ${step.label}`
+                : step.label}
           </p>
         ))}
       </div>
