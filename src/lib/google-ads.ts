@@ -383,7 +383,13 @@ export function isGoogleAdsDeveloperTokenTestError(raw: string): boolean {
     m.includes("developer_token_not_approved") ||
     m.includes("developer token is only approved") ||
     m.includes("not approved for use with") ||
-    (m.includes("test account") && m.includes("developer"))
+    m.includes("only approved for use with test") ||
+    m.includes("apply for explorer") ||
+    (m.includes("action_not_permitted") && m.includes("test account")) ||
+    (m.includes("test account") &&
+      (m.includes("developer") ||
+        m.includes("google cloud project") ||
+        m.includes("cloud project")))
   );
 }
 
@@ -474,13 +480,13 @@ export function interpretGoogleAdsPermissionChecks(
   if (anySearchOk || cidDirect) {
     gmailStatus = "ok";
     gmailDetail = cidDirect
-      ? `${email} aparece na lista da API para ${cidFmt}. Contas visíveis: ${formatAccessibleList(accessible)}.`
+      ? `${email} aparece na lista da API para ${cidFmt} (Standard em Users chega para isto). Contas visíveis: ${formatAccessibleList(accessible)}.`
       : `${email} não lista ${cidFmt} em listAccessibleCustomers, mas o Search funcionou via MCC. Contas visíveis: ${formatAccessibleList(accessible)}.`;
   } else if (mccDirect) {
     gmailStatus = "warn";
     gmailDetail =
       `${email} acede à MCC ${formatGoogleCustomerId(mcc)} na API, mas ${cidFmt} ainda não está em listAccessibleCustomers. ` +
-      `O convite em Users da conta cliente só chega a este token depois de «Autorizar outro Gmail» com o mesmo endereço (acesso Admin, não Standard). ` +
+      `Standard em Users chega — depois de aceitar o convite clica «Autorizar outro Gmail» com o mesmo endereço para o token ver a conta. ` +
       `Contas visíveis: ${formatAccessibleList(accessible)}.`;
   } else if (!accessible.length) {
     gmailStatus = "fail";
@@ -498,16 +504,18 @@ export function interpretGoogleAdsPermissionChecks(
   if (isGoogleAdsDeveloperTokenTestError(blob)) {
     tokenStatus = "fail";
     tokenDetail =
-      "A Google devolveu DEVELOPER_TOKEN_NOT_APPROVED — o token está em Test no API Center e só lê contas de teste.";
+      "O Search recusou com ACTION_NOT_PERMITTED: o projecto Cloud / developer token só está aprovado para contas de teste. " +
+      "listAccessibleCustomers lista contas reais mesmo em Test — isso não prova Explorer/Basic. " +
+      "Pede Explorer, Basic ou Standard no Google Ads API Center. O Gmail pode ficar Standard na conta Ads; Admin não desbloqueia este erro.";
   } else if (accessible.length > 0) {
     tokenStatus = "ok";
     tokenDetail =
-      `O token listou contas reais (${formatAccessibleList(accessible)}) — não está em modo Test. ` +
+      `O token listou contas reais (${formatAccessibleList(accessible)}) e o Search não devolveu ACTION_NOT_PERMITTED. ` +
       `USER_PERMISSION_DENIED não se resolve no API Center.`;
   } else {
     tokenStatus = "warn";
     tokenDetail =
-      "Não deu para confirmar o nível do token: a API não listou contas. Só pede Basic/Standard se o API Center mostrar Test e o erro for DEVELOPER_TOKEN_NOT_APPROVED.";
+      "Não deu para confirmar o nível do token: a API não listou contas. Só pede Explorer/Basic se o Search disser ACTION_NOT_PERMITTED ou Test.";
   }
 
   let mccStatus: GoogleAdsCheckStatus;
@@ -538,13 +546,24 @@ export function interpretGoogleAdsPermissionChecks(
     mccStatus = "ok";
     mccDetail = `MCC ${formatGoogleCustomerId(mcc)} lista ${cidFmt} e o Search com login-customer-id funcionou.`;
   } else if (mccListsClient || mccDirect) {
-    mccStatus = "warn";
-    mccDetail =
-      `MCC ${formatGoogleCustomerId(mcc)} está correcta` +
-      (mccListsClient ? ` e lista ${cidFmt} como cliente` : "") +
-      `. Search com login-customer-id ${formatGoogleCustomerId(mcc)} recusou` +
-      (mccSearch?.error ? ` (${mccSearch.error})` : "") +
-      `. Isto é permissão do utilizador OAuth na conta cliente, não MCC errada.`;
+    const mccSearchTest = isGoogleAdsDeveloperTokenTestError(
+      mccSearch?.error ?? blob,
+    );
+    if (mccSearchTest) {
+      mccStatus = "ok";
+      mccDetail =
+        `MCC ${formatGoogleCustomerId(mcc)} está correcta` +
+        (mccListsClient ? ` e lista ${cidFmt} como cliente` : "") +
+        `. O Search recusou por token/projecto em Test, não porque o Gmail seja Standard nem por MCC errada.`;
+    } else {
+      mccStatus = "warn";
+      mccDetail =
+        `MCC ${formatGoogleCustomerId(mcc)} está correcta` +
+        (mccListsClient ? ` e lista ${cidFmt} como cliente` : "") +
+        `. Search com login-customer-id ${formatGoogleCustomerId(mcc)} recusou` +
+        (mccSearch?.error ? ` (${mccSearch.error})` : "") +
+        `. Isto é permissão do utilizador OAuth na conta cliente, não MCC errada. Standard chega para ler gasto — não precisas de Admin.`;
+    }
   } else {
     mccStatus = "warn";
     mccDetail = `MCC gravada: ${formatGoogleCustomerId(mcc)}. Não deu para confirmar a árvore de clientes.`;
@@ -588,7 +607,7 @@ export function interpretGoogleAdsPermissionChecks(
       "A API aceitou Search. Clica Actualizar em Campanhas para puxar o gasto.";
   } else if (tokenStatus === "fail") {
     nextStep =
-      "Pede Basic/Standard no Google Ads API Center — Test só lê contas de teste.";
+      "No Google Ads API Center (o mesmo projecto Cloud do OAuth) pede Explorer, Basic ou Standard. Test lista contas mas não lê gasto de contas reais. O Gmail pode ficar Standard — Admin não resolve ACTION_NOT_PERMITTED.";
   } else if (mccStatus === "fail" && !mcc) {
     nextStep =
       "Liga outra vez a 227-729-1786 com MCC 307-150-8958 no campo do gestor.";
@@ -599,7 +618,7 @@ export function interpretGoogleAdsPermissionChecks(
       "Autoriza o Gmail que está no canto superior direito do Google Ads (o que abre a MCC), depois Liga com MCC 307-150-8958.";
   } else {
     nextStep =
-      `Em Users de ${cidFmt} muda este Gmail para Admin, depois em ProfitPilot «Autorizar outro Gmail» com o mesmo endereço (o token antigo não vê o convite). Liga outra vez com MCC 307-150-8958 e Campanhas → Actualizar.`;
+      `Standard na conta Ads chega para ler gasto. Se 227 já está na lista da API, o bloqueio não é o papel. Clica «Autorizar outro Gmail» só se a lista ainda não mostrar ${cidFmt}. Depois Campanhas → Actualizar.`;
   }
 
   return { checks, nextStep };
@@ -755,6 +774,12 @@ export function humanizeGoogleAdsError(
   const m = raw.toLowerCase();
   const idHint = customerId ? ` (${customerId})` : "";
 
+  if (isGoogleAdsDeveloperTokenTestError(raw)) {
+    return (
+      "Developer token / projecto Cloud em modo Test — listAccessibleCustomers funciona, o Search a contas reais não. " +
+      "Pede Explorer, Basic ou Standard no Google Ads API Center. Standard na conta Ads chega; Admin não desbloqueia este erro."
+    );
+  }
   if (
     m.includes("caller does not have permission") ||
     m.includes("permission_denied") ||
@@ -762,18 +787,8 @@ export function humanizeGoogleAdsError(
   ) {
     return (
       `A API recusou ler a conta${idHint} com este Gmail (USER_PERMISSION_DENIED). ` +
-      `O Gmail já pode estar em Users: muda o acesso de Standard para Admin, depois em ProfitPilot clica «Autorizar outro Gmail» e escolhe O MESMO Gmail (o token antigo não vê o convite novo). ` +
-      `Em seguida Liga 227 outra vez com MCC 307-150-8958.`
-    );
-  }
-  if (
-    m.includes("test account") ||
-    m.includes("developer_token_not_approved") ||
-    m.includes("developer token is only approved") ||
-    m.includes("not approved for use with")
-  ) {
-    return (
-      "Developer token em modo Test — só acede a contas de teste. Pede acesso Basic/Standard no Google Ads API Center."
+      `Standard em Users chega para ler gasto — não precisas de Admin. ` +
+      `Confirma que é o mesmo Gmail e, se a conta ainda não estiver na lista da API, clica «Autorizar outro Gmail».`
     );
   }
   if (m.includes("unauthenticated") || m.includes("developer-token")) {

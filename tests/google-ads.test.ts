@@ -65,15 +65,25 @@ describe("humanizeGoogleAdsError", () => {
     assert.match(msg, /Basic/);
   });
 
-  it("pede convite directo na conta cliente, não culpa o token Test", () => {
+  it("pede reautorizar, não Admin, em USER_PERMISSION_DENIED", () => {
     const msg = humanizeGoogleAdsError(
       "USER_PERMISSION_DENIED — User doesn't have permission to access customer.",
       "2277291786",
     );
     assert.match(msg, /2277291786/);
-    assert.match(msg, /Admin/);
-    assert.match(msg, /Autorizar/);
+    assert.match(msg, /Standard/);
+    assert.doesNotMatch(msg, /muda o acesso de Standard para Admin/);
     assert.doesNotMatch(msg, /Test só acede/);
+  });
+
+  it("ACTION_NOT_PERMITTED do projecto Cloud conta como Test, mesmo com PERMISSION_DENIED no mesmo texto", () => {
+    const msg = humanizeGoogleAdsError(
+      "ACTION_NOT_PERMITTED — The Google Cloud project is only approved for use with test accounts. To access non-test accounts, apply for Explorer, Basic or Standard access. — PERMISSION_DENIED — The caller does not have permission",
+      "2277291786",
+    );
+    assert.match(msg, /Test/);
+    assert.match(msg, /Explorer/);
+    assert.doesNotMatch(msg, /muda o acesso de Standard para Admin/);
   });
 });
 
@@ -123,9 +133,8 @@ describe("explainGoogleAdsLinkFailure", () => {
       ],
     });
     assert.match(msg, /ATENÇÃO/);
-    assert.match(msg, /não está em modo Test/);
     assert.doesNotMatch(msg, /Quase sempre o developer token está em Test/);
-    assert.match(msg, /Autorizar outro Gmail/);
+    assert.doesNotMatch(msg, /muda este Gmail para Admin/);
   });
 
   it("quando o Gmail lista a conta mas o Search falha — não culpa o token Test nem sugere clientes como MCC", () => {
@@ -282,6 +291,12 @@ describe("isGoogleAdsDeveloperTokenTestError", () => {
       ),
       false,
     );
+    assert.equal(
+      isGoogleAdsDeveloperTokenTestError(
+        "ACTION_NOT_PERMITTED — The Google Cloud project is only approved for use with test accounts. To access non-test accounts, apply for Explorer, Basic or Standard access. — PERMISSION_DENIED — The caller does not have permission",
+      ),
+      true,
+    );
   });
 });
 
@@ -332,10 +347,11 @@ describe("interpretGoogleAdsPermissionChecks", () => {
     assert.match(summary, /\(2\) Developer token Basic\/Standard: OK/);
     assert.match(summary, /\(3\) MCC ao ligar: ATENÇÃO/);
     assert.match(summary, /\(4\) Customer ID: OK/);
-    assert.match(summary, /não está em modo Test/);
+    assert.match(summary, /não devolveu ACTION_NOT_PERMITTED/);
     assert.match(summary, /gasto manual continua/);
-    assert.match(summary, /Admin/);
-    assert.match(summary, /Autorizar outro Gmail/);
+    assert.match(summary, /não precisas de Admin/);
+    assert.match(summary, /Standard chega/);
+    assert.doesNotMatch(summary, /muda este Gmail para Admin/);
     assert.doesNotMatch(summary, /Pede Basic\/Standard no Google Ads API Center/);
   });
 
@@ -356,6 +372,42 @@ describe("interpretGoogleAdsPermissionChecks", () => {
       interpreted.checks.find((c) => c.id === "developer_token")?.status,
       "fail",
     );
-    assert.match(interpreted.nextStep, /Basic/);
+    assert.match(interpreted.nextStep, /Basic|Explorer/);
+  });
+
+  it("Louise Mael: Gmail Standard na lista, Search ACTION_NOT_PERMITTED — token Test, não Admin", () => {
+    const testErr =
+      "ACTION_NOT_PERMITTED — The Google Cloud project is only approved for use with test accounts. To access non-test accounts, apply for Explorer, Basic or Standard access. — PERMISSION_DENIED — The caller does not have permission";
+    const facts = {
+      loginEmail: "joao.bettencourtrosa@gmail.com",
+      customerId: "2277291786",
+      storedMcc: "3071508958",
+      accessibleIds: [
+        "2277291786",
+        "3519673629",
+        "3672642545",
+        "3071508958",
+        "1021879011",
+      ],
+      mccClientIds: ["2277291786"],
+      searchAttempts: [
+        { loginHeader: null, ok: false, error: testErr },
+        { loginHeader: "3071508958", ok: false, error: testErr },
+      ],
+    };
+    const interpreted = interpretGoogleAdsPermissionChecks(facts);
+    assert.equal(interpreted.checks.find((c) => c.id === "gmail")?.status, "ok");
+    assert.equal(
+      interpreted.checks.find((c) => c.id === "developer_token")?.status,
+      "fail",
+    );
+    assert.equal(interpreted.checks.find((c) => c.id === "mcc")?.status, "ok");
+    const summary = formatGoogleAdsPermissionChecklist(interpreted, facts);
+    assert.match(summary, /Standard em Users chega/);
+    assert.match(summary, /ACTION_NOT_PERMITTED/);
+    assert.match(summary, /Explorer/);
+    assert.doesNotMatch(summary, /muda este Gmail para Admin/);
+    assert.match(interpreted.nextStep, /Explorer/);
+    assert.match(interpreted.nextStep, /Standard/);
   });
 });
