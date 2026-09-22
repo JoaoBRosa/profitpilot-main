@@ -176,6 +176,7 @@ export type TestCollectionView = {
   storeId: string;
   storeName: string;
   name: string;
+  url: string;
   status: CollectionPipelineStatus;
   notes: string;
   scheduledStartDate: string | null;
@@ -279,6 +280,7 @@ export async function listTestCollections(
       storeId: String(c.storeId),
       storeName: storeNameById.get(String(c.storeId)) ?? "—",
       name: c.name,
+      url: (c.url ?? "").trim(),
       status,
       notes: (c.notes ?? "").trim(),
       scheduledStartDate: scheduledKey,

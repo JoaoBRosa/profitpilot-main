@@ -41,10 +41,19 @@ export function formatCurrencyCompact(
 }
 
 /** Formata uma percentagem (recebe 0–100). */
-export function formatPercent(value: number, locale = "pt-PT") {
+export function formatPercent(
+  value: number,
+  locale = "pt-PT",
+  fractionDigits = 1,
+) {
   return new Intl.NumberFormat(locale, {
     style: "percent",
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(value / 100);
+}
+
+/** Funil Shopify (ATC, checkout, CVR) — duas casas, ex. 0,16 %. */
+export function formatFunnelPercent(value: number, locale = "pt-PT") {
+  return formatPercent(value, locale, 2);
 }

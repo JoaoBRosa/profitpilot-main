@@ -54,6 +54,8 @@ const ManualAdSpendSchema = new Schema(
     /** Detalhe por plataforma (Meta, Google, TikTok). */
     lines: { type: [AdSpendLineSchema], default: [] },
     source: { type: String, enum: ["manual", "api"], default: "manual" },
+    /** CTR do dia, em % (ex. 0.16). Manual — a API de ads não preenche. */
+    ctr: { type: Number, min: 0, max: 100, default: null },
     note: { type: String, trim: true, default: "" },
     /** Último utilizador que gravou (concorrência multi-user). */
     updatedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },

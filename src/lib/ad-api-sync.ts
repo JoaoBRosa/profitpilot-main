@@ -28,13 +28,11 @@ import {
   type AdAccountCredentials,
 } from "@/lib/ad-accounts";
 import { fetchMetaAdSpendForDay } from "@/lib/meta-ads";
-import {
-  fetchGoogleAdSpendForDay,
-  googleAdsPermissionSyncMessage,
-} from "@/lib/google-ads";
+import { googleAdsPermissionSyncMessage } from "@/lib/google-ads";
 import { fetchTiktokAdSpendForDay } from "@/lib/tiktok-ads";
 import { syncAdCampaignMetricsForStoreDay, syncAdCampaignMetricsForStoreDays } from "@/lib/ad-campaign-sync";
 import { syncApiMetricsToDailyNote } from "@/lib/ad-note-sync";
+import { AD_SPEND_IS_MANUAL } from "@/lib/ad-api-policy";
 
 export type ApiAdSpendSyncResult = {
   storeId: string;
@@ -153,11 +151,8 @@ async function fetchSpendForAccount(
     case "meta":
       return fetchMetaAdSpendForDay(token, externalAccountId, dateKey);
     case "google":
-      return fetchGoogleAdSpendForDay(
-        token,
-        externalAccountId,
-        dateKey,
-        googleLoginCustomerIdFromCreds(creds),
+      throw new Error(
+        "A ligação Google Ads está desligada — o gasto em ads é manual.",
       );
     case "tiktok":
       return fetchTiktokAdSpendForDay(token, externalAccountId, dateKey);
@@ -212,6 +207,7 @@ export async function syncAdAccountsSpendForStore(
     .lean();
   const existingSource = (existingSpend?.source as string | undefined) ?? null;
   const canWriteSpend =
+    !AD_SPEND_IS_MANUAL &&
     !options?.skipSpendSync &&
     existingSource !== "manual" &&
     canApiWriteAdSpendForStore(dateKey, storeTz, Boolean(existingSpend), new Date(), {

@@ -12,6 +12,7 @@ const HASH_TO_TAB: Record<string, string> = {
   "workspace-activo": "workspace",
   "lojas-workspaces": "workspace",
   lojas: "lojas",
+  anuncios: "integracoes",
   "google-ads": "integracoes",
   "capital-negocio": "integracoes",
   acessos: "acessos",

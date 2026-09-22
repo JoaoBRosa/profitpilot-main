@@ -1080,7 +1080,7 @@ function buildFunnelKpis(
   const sessFmt = (n: number) =>
     n.toLocaleString("pt-PT", { maximumFractionDigits: 0 });
   const pctFmt = (p: number | null) =>
-    p != null ? formatPercent(p) : "—";
+    p != null ? formatPercent(p, "pt-PT", 2) : "—";
   const pctDelta = (a: number | null, b: number | null) =>
     a != null && b != null ? a - b : undefined;
 
@@ -1761,7 +1761,7 @@ async function buildDailyProfitSeries(
 
 function pctFmtFromCounts(num: number, den: number): string {
   if (den <= 0) return "—";
-  return formatPercent((num / den) * 100);
+  return formatPercent((num / den) * 100, "pt-PT", 2);
 }
 
 function annotateProfitChartConsolidation(
@@ -4294,4 +4294,163 @@ export async function loadStoreDailyOrderTotalsByDay(
     });
   }
   return result;
+}
+
+export type StoreDailySheetRow = {
+  dateKey: string;
+  dateLabel: string;
+  revenue: number;
+  cogs: number;
+  shipping: number;
+  fees: number;
+  refunds: number;
+  operatingExpenses: number;
+  otherIncome: number;
+  adSpend: number | null;
+  adSpendRevisionAt: string | null;
+  ctr: number | null;
+  sessions: number | null;
+  atcPct: number | null;
+  checkoutPct: number | null;
+  cvrPct: number | null;
+  profit: number;
+};
+
+export type StoreDailySheet = {
+  storeId: string;
+  storeName: string;
+  currency: string;
+  fromKey: string;
+  toKey: string;
+  rows: StoreDailySheetRow[];
+};
+
+/** Folha diária da loja: funil Shopify + spend/CTR manuais + P&L. */
+export async function buildStoreDailySheet(
+  workspaceId: string,
+  storeId: string,
+  fromKey: string,
+  toKey: string,
+): Promise<StoreDailySheet | null> {
+  await connectToDatabase();
+  const wsId = new mongoose.Types.ObjectId(workspaceId);
+  const store = await Store.findOne({
+    _id: storeId,
+    workspaceId: wsId,
+    deletedAt: null,
+    ...NON_ARCHIVED_STORE_FILTER,
+  })
+    .select(
+      "name ianaTimezone analyticsSessionCountry analyticsSessionCountries cogsMode cogsDayFromKey cogsModePriorToDayForce",
+    )
+    .lean();
+  if (!store) return null;
+
+  const workspace = await Workspace.findById(wsId).select("baseCurrency").lean();
+  const currency = workspace?.baseCurrency ?? "EUR";
+  const storeTz = normalizeStoreTimezone(store.ianaTimezone);
+  const cogsMode = (store.cogsMode ?? "shopify") as CogsMode;
+  const slice: PeriodSlice = {
+    start: zonedStartOfDay(fromKey, storeTz),
+    end: zonedEndOfDay(toKey, storeTz),
+  };
+  const dateKeys = dayKeysInSlice(slice, storeTz).filter(
+    (k) => k >= fromKey && k <= toKey,
+  );
+
+  const sessionCountries = sessionCountryKeysFromStore(store);
+  const sessionCountryInput =
+    sessionCountries.length > 0 ? sessionCountries : null;
+  const cogsDayOpts = {
+    cogsDayFromKey: store.cogsDayFromKey ?? null,
+    cogsModePriorToDayForce: isCogsMode(store.cogsModePriorToDayForce ?? "")
+      ? (store.cogsModePriorToDayForce as CogsMode)
+      : null,
+  };
+
+  const [orderByDay, sessionsByDay, expenseRows, otherIncomeRows, spendDocs] =
+    await Promise.all([
+      aggregateDailyOrders(
+        wsId,
+        [store._id],
+        slice,
+        storeTz,
+        cogsMode,
+        cogsDayOpts,
+      ),
+      loadDailySessionCountsForSlice(
+        store._id,
+        sessionCountryInput,
+        slice,
+        storeTz,
+      ),
+      loadWorkspaceExpensesLean(wsId),
+      loadWorkspaceOtherIncomeLean(wsId),
+      ManualAdSpend.find({
+        storeId: store._id,
+        dateKey: { $in: dateKeys },
+      })
+        .select("dateKey amount extraFee ctr updatedAt")
+        .lean(),
+    ]);
+
+  const spendByDay = new Map(
+    spendDocs.map((d) => [
+      d.dateKey,
+      {
+        amount: Number(d.amount ?? 0) + Number(d.extraFee ?? 0),
+        ctr: d.ctr != null ? Number(d.ctr) : null,
+        revisionAt: d.updatedAt ? new Date(d.updatedAt).toISOString() : null,
+      },
+    ]),
+  );
+
+  const rows: StoreDailySheetRow[] = dateKeys.map((dateKey) => {
+    const o = orderByDay.get(dateKey) ?? {
+      revenue: 0,
+      cogs: 0,
+      shipping: 0,
+      fees: 0,
+      refunds: 0,
+      orders: 0,
+    };
+    const spend = spendByDay.get(dateKey);
+    const adSpend = spend ? spend.amount : null;
+    const dayOpEx = sumLoadedExpensesForDay(expenseRows, dateKey, storeId);
+    const dayIncome = sumLoadedOtherIncomeForDay(
+      otherIncomeRows,
+      dateKey,
+      storeId,
+    );
+    const sess = sessionsByDay.get(dateKey);
+    const profit = calcDailyProfit(o, adSpend ?? 0, dayOpEx, 0, dayIncome);
+    return {
+      dateKey,
+      dateLabel: formatDateKeyLabel(dateKey, { withYear: true }),
+      revenue: o.revenue,
+      cogs: o.cogs,
+      shipping: o.shipping,
+      fees: o.fees,
+      refunds: o.refunds,
+      operatingExpenses: dayOpEx,
+      otherIncome: dayIncome,
+      adSpend,
+      adSpendRevisionAt: spend?.revisionAt ?? null,
+      ctr: spend?.ctr ?? null,
+      sessions: sess?.sessions ?? null,
+      atcPct: sess ? pctFromCounts(sess.cart, sess.sessions) : null,
+      checkoutPct: sess ? pctFromCounts(sess.checkout, sess.sessions) : null,
+      cvrPct: sess ? pctFromCounts(sess.completed, sess.sessions) : null,
+      profit,
+    };
+  });
+
+  return {
+    storeId,
+    storeName: store.name,
+    currency,
+    fromKey,
+    toKey,
+    rows: rows.slice().reverse(),
+  };
 }

@@ -7,7 +7,6 @@ import {
   AdSpendPlatformFields,
   type PlatformDefaults,
 } from "./ad-spend-platform-fields";
-import type { AdPlatform } from "@/lib/ad-spend-platforms";
 
 const inputCls =
   "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-accent";
@@ -19,7 +18,6 @@ export function AdSpendForm({
   baseCurrency,
   defaultDate,
   todayKey,
-  apiLinkedPlatforms = [],
   platformDefaults,
   defaultCurrency = "USD",
   minDate,
@@ -32,7 +30,6 @@ export function AdSpendForm({
   baseCurrency: string;
   defaultDate: string;
   todayKey: string;
-  apiLinkedPlatforms?: AdPlatform[];
   platformDefaults?: PlatformDefaults;
   defaultCurrency?: string;
   minDate?: string;
@@ -108,10 +105,10 @@ export function AdSpendForm({
         />
       </div>
 
-      {isToday && apiLinkedPlatforms.length > 0 && (
+      {isToday && (
         <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-          Hoje ({todayKey}): plataformas com conta API sincronizam sozinhas —
-          inclui fees no custo dos ads. Preenche só o que for manual.
+          Hoje ({todayKey}): o gasto é sempre manual — não há sync automático da
+          API.
         </p>
       )}
 
@@ -120,8 +117,6 @@ export function AdSpendForm({
         inputCurrency={defaultCurrency}
         disabled={!canEdit}
         showZeroOption={canEdit}
-        apiLinkedPlatforms={apiLinkedPlatforms}
-        lockedDate={isToday}
       />
 
       <div>

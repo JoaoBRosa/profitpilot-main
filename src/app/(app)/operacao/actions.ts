@@ -116,6 +116,7 @@ export async function updateStoreOperationStatusAction(
 const collectionSchema = z.object({
   storeId: z.string().min(1),
   name: z.string().trim().min(1).max(200),
+  url: z.string().trim().max(500).optional(),
   status: z.enum(["queue", "testing", "skipped", "winner", "failed"]),
   notes: z.string().trim().max(2000).optional(),
   scheduledStartDate: z.string().trim().optional(),
@@ -215,6 +216,7 @@ export async function createTestCollectionAction(
       workspaceId: new mongoose.Types.ObjectId(user.workspaceId),
       storeId: new mongoose.Types.ObjectId(parsed.data.storeId),
       name: parsed.data.name,
+      url: parsed.data.url ?? "",
       status,
       notes: parsed.data.notes ?? "",
       scheduledStartDate: scheduled,
@@ -227,6 +229,7 @@ export async function createTestCollectionAction(
 
   revalidatePath("/operacao");
   revalidatePath("/operacao/colecoes");
+  revalidatePath("/anuncios");
   revalidatePath("/dashboard");
   revalidatePath("/metricas");
   return { ok: true };
@@ -236,6 +239,8 @@ export async function updateTestCollectionAction(input: {
   id: string;
   status?: string;
   notes?: string;
+  url?: string;
+  name?: string;
   scheduledStartDate?: string | null;
   cycleDays?: number;
 }): Promise<{ ok?: boolean; error?: string }> {
@@ -301,12 +306,15 @@ export async function updateTestCollectionAction(input: {
   const $set: Record<string, unknown> = { ...schedulePatch };
   if (input.status) $set.status = nextStatus;
   if (input.notes !== undefined) $set.notes = input.notes.trim();
+  if (input.url !== undefined) $set.url = input.url.trim();
+  if (input.name !== undefined) $set.name = input.name.trim();
   if (input.cycleDays !== undefined) $set.cycleDays = input.cycleDays;
   if (scheduled !== undefined) $set.scheduledStartDate = scheduled;
 
   await TestCollection.updateOne({ _id: row._id }, { $set });
   revalidatePath("/operacao");
   revalidatePath("/operacao/colecoes");
+  revalidatePath("/anuncios");
   revalidatePath("/dashboard");
   revalidatePath("/metricas");
   return { ok: true };
@@ -334,6 +342,7 @@ export async function deleteTestCollectionAction(
   await TestCollection.updateOne({ _id: row._id }, { $set: { deletedAt: new Date() } });
   revalidatePath("/operacao");
   revalidatePath("/operacao/colecoes");
+  revalidatePath("/anuncios");
   return { ok: true };
 }
 

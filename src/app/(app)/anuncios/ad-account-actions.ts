@@ -17,6 +17,7 @@ import {
   type AdAccountCredentials,
 } from "@/lib/ad-accounts";
 import { AD_PLATFORMS, type AdPlatform } from "@/lib/ad-spend-platforms";
+import { GOOGLE_ADS_API_ENABLED } from "@/lib/ad-api-policy";
 import { assertStoreAccess, findStoreForUser } from "@/lib/store-scope";
 import { syncAdAccountsSpendForStore } from "@/lib/ad-api-sync";
 import {
@@ -205,6 +206,11 @@ export async function addAdAccountAction(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
+  if (parsed.data.platform === "google" && !GOOGLE_ADS_API_ENABLED) {
+    return {
+      error: "A ligação Google Ads está desligada — o gasto em ads é manual.",
+    };
+  }
 
   await connectToDatabase();
   const store = await findStoreForUser(user, storeId, "_id");
@@ -330,6 +336,11 @@ export async function discoverGoogleCredentialAction(
   credentialId: string,
   managerCustomerId?: string,
 ): Promise<AdAccountsDiscoverState> {
+  if (!GOOGLE_ADS_API_ENABLED) {
+    return {
+      error: "A ligação Google Ads está desligada — o gasto em ads é manual.",
+    };
+  }
   const user = await getCurrentUser();
   if (!user?.workspaceId) return { error: "Sessão inválida." };
   if (!ROLES_EDIT.includes(user.role)) {
@@ -503,6 +514,11 @@ export async function deleteAdAccountAction(
 export async function diagnoseGoogleAdAccountAction(
   accountId: string,
 ): Promise<{ ok?: boolean; error?: string; summary?: string }> {
+  if (!GOOGLE_ADS_API_ENABLED) {
+    return {
+      error: "A ligação Google Ads está desligada — o gasto em ads é manual.",
+    };
+  }
   const user = await getCurrentUser();
   if (!user?.workspaceId) return { error: "Sessão inválida." };
   if (!ROLES_EDIT.includes(user.role)) {

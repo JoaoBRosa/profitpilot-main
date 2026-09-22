@@ -13,10 +13,9 @@ import { parseDateInput } from "@/lib/period";
 import { resolveAdSpendRange } from "@/lib/ad-spend";
 import { AD_INPUT_CURRENCIES, isAdInputCurrency } from "@/lib/ad-currencies";
 import { findStoreForUser } from "@/lib/store-scope";
-import { parsePlatformInputs, type AdPlatform } from "@/lib/ad-spend-platforms";
-import { buildAdSpendDayFromLines, buildZeroAdSpendDay, summarizeAdSpendLines } from "@/lib/ad-spend-save";
-import { loadSyncAdAccountsForStore } from "@/lib/ad-accounts";
-import { dateKeyInTimezone, normalizeStoreTimezone } from "@/lib/store-timezone";
+import { parsePlatformInputs } from "@/lib/ad-spend-platforms";
+import { buildAdSpendDayFromLines, buildZeroAdSpendDay } from "@/lib/ad-spend-save";
+import { parseLocaleNumber } from "@/lib/parse-number";
 
 export type AdSpendState = {
   ok?: boolean;
@@ -101,20 +100,6 @@ export async function saveManualAdSpendAction(
   );
   if (!store) return { error: "Loja não encontrada ou sem acesso." };
 
-  const tz = normalizeStoreTimezone(store.ianaTimezone);
-  const todayKey = dateKeyInTimezone(new Date(), tz);
-  const apiAccounts = await loadSyncAdAccountsForStore(store._id);
-  const apiPlatforms = new Set(
-    apiAccounts.map((a) => a.platform as AdPlatform),
-  );
-
-  if (explicitZero && date === todayKey && apiPlatforms.size > 0) {
-    return {
-      error:
-        "Hoje o gasto das contas API sincroniza automaticamente. Só podes marcar zero em dias anteriores ou editar plataformas manuais.",
-    };
-  }
-
   const { fromKey } = resolveAdSpendRange(
     store.importStartDate,
     store.createdAt,
@@ -127,55 +112,17 @@ export async function saveManualAdSpendAction(
 
   const baseCurrency = await getBaseCurrency(user.workspaceId);
 
-  const manualPlatformLines =
-    date === todayKey && apiPlatforms.size > 0
-      ? platformLines.filter((l) => !apiPlatforms.has(l.platform))
-      : platformLines;
-
   let built;
   try {
     if (explicitZero) {
       built = buildZeroAdSpendDay(parsed.data.inputCurrency, baseCurrency);
     } else {
-      const manualBuilt = await buildAdSpendDayFromLines(
-        manualPlatformLines,
+      built = await buildAdSpendDayFromLines(
+        platformLines,
         parsed.data.inputCurrency,
         baseCurrency,
         date,
       );
-
-      if (date === todayKey && apiPlatforms.size > 0) {
-        const existingDoc = await ManualAdSpend.findOne({
-          storeId: store._id,
-          dateKey: date,
-        })
-          .select("lines")
-          .lean();
-        const apiLines = (existingDoc?.lines ?? []).filter((l) =>
-          apiPlatforms.has(l.platform as AdPlatform),
-        );
-        if (apiLines.length > 0) {
-          built = summarizeAdSpendLines([
-            ...manualBuilt.lines,
-            ...apiLines.map((l) => ({
-              platform: l.platform as AdPlatform,
-              inputAmount: Number(l.inputAmount ?? 0),
-              inputCurrency: l.inputCurrency ?? "USD",
-              amount: Number(l.amount ?? 0),
-              fxRate: l.fxRate ?? null,
-              extraFee: Number(l.extraFee ?? 0),
-              inputExtraFee: l.inputExtraFee ?? null,
-              agencyFeePercent: Number(l.agencyFeePercent ?? 0),
-              agencyFeeAmount: Number(l.agencyFeeAmount ?? 0),
-              inputAgencyFeeAmount: l.inputAgencyFeeAmount ?? null,
-            })),
-          ]);
-        } else {
-          built = manualBuilt;
-        }
-      } else {
-        built = manualBuilt;
-      }
     }
   } catch (e) {
     return {
@@ -311,6 +258,129 @@ export async function deleteManualAdSpendAction(
   revalidatePath("/anuncios");
   revalidatePath("/dashboard");
   revalidatePath("/financas");
+  invalidateWorkspaceMetricsCache(user.workspaceId);
+  return { ok: true };
+}
+
+/** Spend + CTR da folha diária (P&L / performance) — valor na moeda base. */
+export async function saveDailySheetRowAction(
+  _prev: AdSpendState,
+  formData: FormData,
+): Promise<AdSpendState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (!ROLES_EDIT.includes(user.role)) {
+    return { error: "Sem permissão para editar ad spend." };
+  }
+
+  const storeId = String(formData.get("storeId") ?? "").trim();
+  const date = String(formData.get("date") ?? "").trim();
+  if (!storeId || !parseDateInput(date)) {
+    return { error: "Loja ou data inválida." };
+  }
+
+  const spendRaw = String(formData.get("adSpend") ?? "").trim();
+  const ctrRaw = String(formData.get("ctr") ?? "").trim();
+  const hasSpend = spendRaw.length > 0;
+  const hasCtr = ctrRaw.length > 0;
+  if (!hasSpend && !hasCtr && formData.get("clearCtr") !== "1") {
+    return { error: "Indica o ad spend ou o CTR." };
+  }
+
+  let amount: number | null = null;
+  if (hasSpend) {
+    amount = parseLocaleNumber(spendRaw);
+    if (amount == null || amount < 0) {
+      return { error: "Ad spend inválido." };
+    }
+  }
+
+  let ctr: number | null | undefined;
+  if (formData.get("clearCtr") === "1" && !hasCtr) {
+    ctr = null;
+  } else if (hasCtr) {
+    const n = parseLocaleNumber(ctrRaw);
+    if (n == null || n < 0 || n > 100) {
+      return { error: "CTR inválido (0–100)." };
+    }
+    ctr = n;
+  }
+
+  await connectToDatabase();
+  const store = await findStoreForUser(
+    user,
+    storeId,
+    "importStartDate createdAt",
+  );
+  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+
+  const { fromKey } = resolveAdSpendRange(
+    store.importStartDate,
+    store.createdAt,
+  );
+  if (date < fromKey) {
+    return {
+      error: `Só podes registar ad spend a partir de ${fromKey}.`,
+    };
+  }
+
+  const baseCurrency = await getBaseCurrency(user.workspaceId);
+  const existing = await ManualAdSpend.findOne({
+    storeId: store._id,
+    dateKey: date,
+  }).lean();
+
+  const $set: Record<string, unknown> = {
+    workspaceId: user.workspaceId,
+    storeId: store._id,
+    dateKey: date,
+    currency: baseCurrency,
+    source: "manual",
+    updatedBy: new mongoose.Types.ObjectId(user.id),
+  };
+
+  if (amount != null) {
+    $set.amount = amount;
+    $set.inputAmount = amount;
+    $set.inputCurrency = baseCurrency;
+    $set.fxRate = 1;
+    $set.extraFee = 0;
+    $set.inputExtraFee = 0;
+    $set.lines = [
+      {
+        platform: "google",
+        inputAmount: amount,
+        inputCurrency: baseCurrency,
+        amount,
+        fxRate: 1,
+        extraFee: 0,
+        inputExtraFee: 0,
+        agencyFeePercent: 0,
+        agencyFeeAmount: 0,
+        inputAgencyFeeAmount: null,
+      },
+    ];
+  } else if (!existing) {
+    $set.amount = 0;
+    $set.inputAmount = 0;
+    $set.inputCurrency = baseCurrency;
+    $set.fxRate = 1;
+    $set.extraFee = 0;
+    $set.lines = [];
+  }
+
+  if (ctr !== undefined) $set.ctr = ctr;
+
+  await ManualAdSpend.findOneAndUpdate(
+    { storeId: store._id, dateKey: date },
+    { $set },
+    { upsert: true, new: true },
+  );
+
+  revalidatePath("/anuncios");
+  revalidatePath("/dashboard");
+  revalidatePath("/financas");
+  revalidatePath("/metricas");
   invalidateWorkspaceMetricsCache(user.workspaceId);
   return { ok: true };
 }

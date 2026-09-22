@@ -1,15 +1,17 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useWorkspace } from "@/components/workspace-context";
 import { scopeQueryFromInput } from "@/lib/scope-query";
-import type { AdSpendView } from "@/lib/ad-spend-view";
+import type { AdSpendOverviewView, AdSpendView } from "@/lib/ad-spend-view";
 import { AnunciosStoreView } from "@/components/anuncios/anuncios-store-view";
+import { TestedCollectionsPanel } from "@/components/anuncios/tested-collections-panel";
 import { LIVE_DATA_POLL_MS } from "@/lib/ad-sync-constants";
 import { LastSyncBadge } from "@/components/last-sync-badge";
+import { PageTabCard, PageTabs } from "@/components/page-tabs";
 import { withLiveFreshParam } from "@/lib/refresh-live-queries";
 
 async function fetchAdSpendView(storeId: string | null): Promise<AdSpendView> {
@@ -82,81 +84,16 @@ export function AnunciosClient() {
   }
 
   if (data.mode === "overview") {
-    const { summaries } = data.overview;
     return (
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Anúncios</h1>
-            <p className="text-sm text-muted-foreground">
-              Ad spend manual por loja e plataforma — selecciona uma loja no topo
-              para preencher.
-            </p>
-          </div>
-          <LastSyncBadge
-            lastSyncedAt={data.lastSyncedAt}
-            fetching={isFetching}
-          />
-        </div>
-
-        {summaries.length === 0 ? (
-          <div className="rounded-lg border border-border bg-surface p-12 text-center text-sm text-muted-foreground">
-            Liga uma loja para registar ad spend.
-          </div>
-        ) : (
-          <div className="rounded-lg border border-border bg-surface">
-            <div className="border-b border-border p-5">
-              <h2 className="text-lg font-semibold">Dias em falta por loja</h2>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[480px] text-sm">
-                <thead>
-                  <tr className="text-left text-xs font-medium text-muted-foreground">
-                    <th className="px-4 py-3">Loja</th>
-                    <th className="px-4 py-3 text-right">Dias em falta</th>
-                    <th className="px-4 py-3">Ontem</th>
-                    <th className="px-4 py-3" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {summaries.map((s) => {
-                    const qs = scopeQueryFromInput({ store: s.storeId });
-                    return (
-                      <tr key={s.storeId} className="border-t border-border">
-                        <td className="px-4 py-3 font-medium" data-sensitive>
-                          {s.storeName}
-                        </td>
-                        <td className="px-4 py-3 text-right tabular-nums">
-                          {s.missingCount}
-                        </td>
-                        <td className="px-4 py-3">
-                          {s.yesterdayMissing ? (
-                            <span className="text-xs font-medium text-warning">
-                              Em falta
-                            </span>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">
-                              OK
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <Link
-                            href={qs ? `/anuncios?${qs}` : "/anuncios"}
-                            className="text-xs font-medium text-accent hover:underline"
-                          >
-                            Preencher
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </div>
+      <AnunciosOverview
+        summaries={data.overview.summaries}
+        collections={data.overview.collections}
+        stores={data.overview.stores}
+        canEdit={data.overview.canEdit}
+        lastSyncedAt={data.lastSyncedAt}
+        isFetching={isFetching}
+        onDataChanged={onDataChanged}
+      />
     );
   }
 
@@ -167,5 +104,111 @@ export function AnunciosClient() {
       isFetching={isFetching}
       onDataChanged={onDataChanged}
     />
+  );
+}
+
+function AnunciosOverview({
+  summaries,
+  collections,
+  stores,
+  canEdit,
+  lastSyncedAt,
+  isFetching,
+  onDataChanged,
+}: AdSpendOverviewView & {
+  lastSyncedAt: string | null;
+  isFetching: boolean;
+  onDataChanged: () => void;
+}) {
+  const [tab, setTab] = useState<"lojas" | "colecoes">("lojas");
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Anúncios</h1>
+          <p className="text-sm text-muted-foreground">
+            Ad spend e CTR manuais. Escolhe uma loja no topo para a performance
+            diária e o P&L.
+          </p>
+        </div>
+        <LastSyncBadge lastSyncedAt={lastSyncedAt} fetching={isFetching} />
+      </div>
+
+      <PageTabs
+        tabs={[
+          { id: "lojas", label: "Lojas" },
+          { id: "colecoes", label: "Coleções testadas" },
+        ]}
+        active={tab}
+        onChange={(id) => setTab(id as "lojas" | "colecoes")}
+        ariaLabel="Secções de anúncios"
+      />
+
+      <PageTabCard>
+        {tab === "lojas" &&
+          (summaries.length === 0 ? (
+            <div className="p-8 text-center text-sm text-muted-foreground">
+              Liga uma loja para registar ad spend.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[480px] text-sm">
+                <thead>
+                  <tr className="text-left text-xs font-medium text-muted-foreground">
+                    <th className="px-1 py-3 sm:px-2">Loja</th>
+                    <th className="px-2 py-3 text-right">Dias em falta</th>
+                    <th className="px-2 py-3">Ontem</th>
+                    <th className="px-2 py-3" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {summaries.map((s) => {
+                    const qs = scopeQueryFromInput({ store: s.storeId });
+                    return (
+                      <tr key={s.storeId} className="border-t border-border">
+                        <td className="px-1 py-3 font-medium sm:px-2" data-sensitive>
+                          {s.storeName}
+                        </td>
+                        <td className="px-2 py-3 text-right tabular-nums">
+                          {s.missingCount}
+                        </td>
+                        <td className="px-2 py-3">
+                          {s.yesterdayMissing ? (
+                            <span className="text-xs font-medium text-warning">
+                              Em falta
+                            </span>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">
+                              OK
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-2 py-3 text-right">
+                          <Link
+                            href={qs ? `/anuncios?${qs}` : "/anuncios"}
+                            className="text-xs font-medium text-accent hover:underline"
+                          >
+                            Abrir
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ))}
+
+        {tab === "colecoes" && (
+          <TestedCollectionsPanel
+            stores={stores}
+            rows={collections}
+            canEdit={canEdit}
+            onChanged={onDataChanged}
+          />
+        )}
+      </PageTabCard>
+    </div>
   );
 }

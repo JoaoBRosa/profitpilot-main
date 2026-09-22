@@ -29,8 +29,14 @@ import {
   dateKeyInTimezone,
   normalizeStoreTimezone,
 } from "@/lib/store-timezone";
+import {
+  listTestCollections,
+  type TestCollectionView,
+} from "@/lib/operations";
 
 export type { WorkspaceGoogleLogin };
+
+export type AdSpendStoreOption = { id: string; name: string };
 
 export type AdSpendStoreView = {
   storeId: string;
@@ -49,10 +55,15 @@ export type AdSpendStoreView = {
   googleAdsApiReady: boolean;
   /** Sync automático API pausado (quota) — usar botão «Actualizar». */
   adApiQuotaPaused: boolean;
+  collections: TestCollectionView[];
+  stores: AdSpendStoreOption[];
 };
 
 export type AdSpendOverviewView = {
   summaries: StoreAdSpendSummary[];
+  collections: TestCollectionView[];
+  stores: AdSpendStoreOption[];
+  canEdit: boolean;
 };
 
 export type AdSpendView =
@@ -76,6 +87,10 @@ export async function buildAdSpendView(storeId?: string): Promise<AdSpendView | 
   ]);
   const baseCurrency = workspace?.baseCurrency ?? "EUR";
   const canEdit = ["owner", "admin", "editor"].includes(user.role);
+  const storeOptions: AdSpendStoreOption[] = stores.map((s) => ({
+    id: String(s._id),
+    name: s.name,
+  }));
 
   if (storeId) {
     if (!canAccessStore(user.storeAccess, storeId)) return null;
@@ -85,7 +100,7 @@ export async function buildAdSpendView(storeId?: string): Promise<AdSpendView | 
     const range = resolveAdSpendRange(scoped.importStartDate, scoped.createdAt);
     const rangeLabel = `${parseDateInput(range.fromKey)?.toLocaleDateString("pt-PT") ?? range.fromKey} – ${parseDateInput(range.toKey)?.toLocaleDateString("pt-PT") ?? range.toKey}`;
 
-    const [calendar, adAccounts, workspaceGoogleLogins, lastSyncedAt] =
+    const [calendar, adAccounts, workspaceGoogleLogins, lastSyncedAt, collections] =
       await Promise.all([
         buildAdSpendCalendar(
           scoped._id,
@@ -97,6 +112,7 @@ export async function buildAdSpendView(storeId?: string): Promise<AdSpendView | 
         listAdAccountsForStore(user.workspaceId, String(scoped._id)),
         listWorkspaceGoogleLogins(user.workspaceId),
         resolveLastSyncedAtForStoreIds([String(scoped._id)]),
+        listTestCollections(user, String(scoped._id)),
       ]);
     const missingDays = calendar.filter((d) => d.amount === null);
     const googleAdsApiReady = googleAdsServerConfigStatus().apiReady;
@@ -126,16 +142,21 @@ export async function buildAdSpendView(storeId?: string): Promise<AdSpendView | 
         workspaceGoogleLogins,
         googleAdsApiReady,
         adApiQuotaPaused: isStoreAdApiQuotaPaused(adAccounts),
+        collections,
+        stores: storeOptions,
       },
     };
   }
 
-  const summaries = stores.length > 0
-    ? await buildStoreAdSpendSummaries(stores, baseCurrency)
-    : [];
+  const [summaries, collections] = await Promise.all([
+    stores.length > 0
+      ? buildStoreAdSpendSummaries(stores, baseCurrency)
+      : Promise.resolve([]),
+    listTestCollections(user, null),
+  ]);
   return {
     mode: "overview",
     lastSyncedAt: lastSyncedAll,
-    overview: { summaries },
+    overview: { summaries, collections, stores: storeOptions, canEdit },
   };
 }

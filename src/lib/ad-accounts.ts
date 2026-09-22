@@ -6,6 +6,7 @@ import { AdAccount } from "@/models/AdAccount";
 import type { AdPlatform } from "@/lib/ad-spend-platforms";
 import { AD_PLATFORM_LABELS } from "@/lib/ad-spend-platforms";
 import { preferGoogleAdsDiagnosis } from "@/lib/google-ads-sync-error";
+import { GOOGLE_ADS_API_ENABLED } from "@/lib/ad-api-policy";
 
 export type AdAccountRow = {
   id: string;
@@ -71,6 +72,7 @@ export async function listAdAccountsForStore(
     workspaceId: new mongoose.Types.ObjectId(workspaceId),
     storeId: new mongoose.Types.ObjectId(storeId),
     deletedAt: null,
+    ...(GOOGLE_ADS_API_ENABLED ? {} : { platform: { $ne: "google" } }),
   })
     .sort({ platform: 1, accountName: 1 })
     .lean();
@@ -253,7 +255,9 @@ export function pickSyncAdAccountPerPlatform(
 export async function loadSyncAdAccountsForStore(
   storeId: Types.ObjectId,
 ): Promise<ActiveAdAccountDoc[]> {
-  return loadActiveAdAccounts(storeId);
+  const accounts = await loadActiveAdAccounts(storeId);
+  if (GOOGLE_ADS_API_ENABLED) return accounts;
+  return accounts.filter((a) => a.platform !== "google");
 }
 
 export async function patchAdAccountGoogleLoginCustomerId(

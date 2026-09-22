@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { LogOut } from "lucide-react";
 import { getCurrentUser, listManageableWorkspaces } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
@@ -57,8 +56,6 @@ import {
 } from "@/lib/workspace-ownership";
 import { InviteMemberForm } from "./invite-member-form";
 import { SentInvitations } from "./sent-invitations";
-import { listWorkspaceGoogleLogins } from "@/lib/ad-platform-credentials";
-import { GoogleWorkspaceLoginsPanel } from "@/components/settings/google-workspace-logins-panel";
 import { AccessVaultPanel } from "@/components/settings/access-vault-panel";
 import { listAccessVaultForWorkspace } from "@/lib/workspace-access-vault";
 
@@ -193,11 +190,6 @@ export default async function DefinicoesPage() {
       : [];
 
   const ownedWorkspaces = user ? await listOwnedWorkspacesForUser(user.id) : [];
-  const googleLogins = user?.workspaceId
-    ? await listWorkspaceGoogleLogins(user.workspaceId)
-    : [];
-  const canEditAds =
-    Boolean(user) && ["owner", "admin", "editor"].includes(user!.role);
 
   const missingShippingByStore = new Map<string, number>();
   await Promise.all(
@@ -482,21 +474,12 @@ export default async function DefinicoesPage() {
             ),
           integracoes: (
             <>
-              <section id="google-ads">
-                <h3 className="text-sm font-semibold">Google Ads</h3>
+              <section id="anuncios">
+                <h3 className="text-sm font-semibold">Anúncios</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Autoriza o Gmail por workspace — o mesmo Gmail pode servir vários
-                  workspaces; nas lojas escolhes Gmail + Customer ID.
+                  O gasto em ads é manual — CTR e ad spend na folha de cada loja,
+                  em Anúncios. A ligação Google Ads API está desligada.
                 </p>
-                <div className="mt-4">
-                  <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-muted" />}>
-                    <GoogleWorkspaceLoginsPanel
-                      logins={googleLogins}
-                      canEdit={canEditAds}
-                      workspaceName={workspace?.name ?? user?.workspaceName}
-                    />
-                  </Suspense>
-                </div>
               </section>
               {cashStores.length > 0 && (
                 <section id="capital-negocio">

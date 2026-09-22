@@ -15,6 +15,8 @@ const TestCollectionSchema = new Schema(
       index: true,
     },
     name: { type: String, required: true, trim: true },
+    /** URL da coleção Shopify (ou landing). */
+    url: { type: String, trim: true, default: "" },
     status: {
       type: String,
       enum: ["queue", "testing", "skipped", "winner", "failed"],

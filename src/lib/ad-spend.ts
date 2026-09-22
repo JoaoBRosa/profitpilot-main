@@ -102,6 +102,8 @@ export type AdSpendDayRow = {
   revisionAt: string | null;
   /** ISO timestamp do último registo (para UI). */
   updatedAt: string | null;
+  /** CTR manual do dia, em % (ex. 0.16). */
+  ctr: number | null;
 };
 
 export type StoreAdSpendSummary = {
@@ -294,7 +296,7 @@ export async function buildAdSpendCalendar(
       dateKey: { $in: dateKeys },
     })
       .select(
-        "dateKey amount inputAmount inputCurrency fxRate extraFee inputExtraFee lines note currency source updatedAt",
+        "dateKey amount inputAmount inputCurrency fxRate extraFee inputExtraFee lines note currency source updatedAt ctr",
       )
       .lean(),
     orderDaysInRange(storeId, from, yesterday),
@@ -346,6 +348,7 @@ export async function buildAdSpendCalendar(
             ? new Date(e.updatedAt).toISOString()
             : null,
           updatedAt: e.updatedAt ? new Date(e.updatedAt).toISOString() : null,
+          ctr: e.ctr != null ? Number(e.ctr) : null,
         },
       ];
     }),
@@ -402,6 +405,7 @@ export async function buildAdSpendCalendar(
         note: entry?.note,
         revisionAt: entry?.revisionAt ?? null,
         updatedAt: entry?.updatedAt ?? null,
+        ctr: entry?.ctr ?? null,
       };
     });
 }
