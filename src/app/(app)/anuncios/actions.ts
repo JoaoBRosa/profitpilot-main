@@ -16,12 +16,14 @@ import { findStoreForUser } from "@/lib/store-scope";
 import { parsePlatformInputs } from "@/lib/ad-spend-platforms";
 import { buildAdSpendDayFromLines, buildZeroAdSpendDay } from "@/lib/ad-spend-save";
 import { parseLocaleNumber } from "@/lib/parse-number";
+import { purgeWorkspaceAdSpend } from "@/lib/ad-spend-purge";
 
 export type AdSpendState = {
   ok?: boolean;
   error?: string;
   /** Outro utilizador guardou primeiro — o cliente deve refrescar os dados. */
   conflict?: boolean;
+  deleted?: number;
 };
 
 const ROLES_EDIT = ["owner", "admin", "editor"];
@@ -383,4 +385,39 @@ export async function saveDailySheetRowAction(
   revalidatePath("/metricas");
   invalidateWorkspaceMetricsCache(user.workspaceId);
   return { ok: true };
+}
+
+const ROLES_PURGE = ["owner", "admin"];
+const PURGE_CONFIRM = "DELETE AD SPEND";
+
+/** Wipes every ad-spend row in the workspace (manual + leftover API days). */
+export async function clearAllAdSpendAction(
+  _prev: AdSpendState,
+  formData: FormData,
+): Promise<AdSpendState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (!ROLES_PURGE.includes(user.role)) {
+    return { error: "Only the owner or an admin can clear ad spend." };
+  }
+
+  const confirm = String(formData.get("confirm") ?? "").trim();
+  if (confirm !== PURGE_CONFIRM) {
+    return { error: `Type ${PURGE_CONFIRM} to confirm.` };
+  }
+
+  await connectToDatabase();
+  const result = await purgeWorkspaceAdSpend(user.workspaceId);
+
+  revalidatePath("/anuncios");
+  revalidatePath("/dashboard");
+  revalidatePath("/financas");
+  revalidatePath("/metricas");
+  revalidatePath("/decisao");
+  revalidatePath("/notas");
+  invalidateWorkspaceMetricsCache(user.workspaceId);
+  return {
+    ok: true,
+    deleted: result.manualAdSpend + result.adCampaignDays,
+  };
 }

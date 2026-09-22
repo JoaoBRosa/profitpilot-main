@@ -10,6 +10,7 @@ import { LastSyncBadge } from "@/components/last-sync-badge";
 import { PageTabCard, PageTabs } from "@/components/page-tabs";
 import { StoreDailySheetPanel } from "@/components/anuncios/store-daily-sheet-panel";
 import { TestedCollectionsPanel } from "@/components/anuncios/tested-collections-panel";
+import { ClearAdSpendPanel } from "@/components/anuncios/clear-ad-spend-panel";
 import { cn } from "@/lib/utils";
 
 type TabId = "performance" | "pnl" | "colecoes" | "gasto";
@@ -187,6 +188,8 @@ export function AnunciosStoreView({
           </div>
         )}
       </PageTabCard>
+
+      {s.canPurgeAdSpend && <ClearAdSpendPanel onCleared={onDataChanged} />}
     </div>
   );
 }

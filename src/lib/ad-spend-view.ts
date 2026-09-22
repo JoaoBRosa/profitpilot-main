@@ -57,6 +57,7 @@ export type AdSpendStoreView = {
   adApiQuotaPaused: boolean;
   collections: TestCollectionView[];
   stores: AdSpendStoreOption[];
+  canPurgeAdSpend: boolean;
 };
 
 export type AdSpendOverviewView = {
@@ -64,6 +65,7 @@ export type AdSpendOverviewView = {
   collections: TestCollectionView[];
   stores: AdSpendStoreOption[];
   canEdit: boolean;
+  canPurgeAdSpend: boolean;
 };
 
 export type AdSpendView =
@@ -87,6 +89,7 @@ export async function buildAdSpendView(storeId?: string): Promise<AdSpendView | 
   ]);
   const baseCurrency = workspace?.baseCurrency ?? "EUR";
   const canEdit = ["owner", "admin", "editor"].includes(user.role);
+  const canPurgeAdSpend = ["owner", "admin"].includes(user.role);
   const storeOptions: AdSpendStoreOption[] = stores.map((s) => ({
     id: String(s._id),
     name: s.name,
@@ -144,6 +147,7 @@ export async function buildAdSpendView(storeId?: string): Promise<AdSpendView | 
         adApiQuotaPaused: isStoreAdApiQuotaPaused(adAccounts),
         collections,
         stores: storeOptions,
+        canPurgeAdSpend,
       },
     };
   }
@@ -157,6 +161,6 @@ export async function buildAdSpendView(storeId?: string): Promise<AdSpendView | 
   return {
     mode: "overview",
     lastSyncedAt: lastSyncedAll,
-    overview: { summaries, collections, stores: storeOptions, canEdit },
+    overview: { summaries, collections, stores: storeOptions, canEdit, canPurgeAdSpend },
   };
 }

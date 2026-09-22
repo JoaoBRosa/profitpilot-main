@@ -9,6 +9,7 @@ import { scopeQueryFromInput } from "@/lib/scope-query";
 import type { AdSpendOverviewView, AdSpendView } from "@/lib/ad-spend-view";
 import { AnunciosStoreView } from "@/components/anuncios/anuncios-store-view";
 import { TestedCollectionsPanel } from "@/components/anuncios/tested-collections-panel";
+import { ClearAdSpendPanel } from "@/components/anuncios/clear-ad-spend-panel";
 import { LIVE_DATA_POLL_MS } from "@/lib/ad-sync-constants";
 import { LastSyncBadge } from "@/components/last-sync-badge";
 import { PageTabCard, PageTabs } from "@/components/page-tabs";
@@ -90,6 +91,7 @@ export function AnunciosClient() {
         collections={data.overview.collections}
         stores={data.overview.stores}
         canEdit={data.overview.canEdit}
+        canPurgeAdSpend={data.overview.canPurgeAdSpend}
         lastSyncedAt={data.lastSyncedAt}
         isFetching={isFetching}
         onDataChanged={onDataChanged}
@@ -112,6 +114,7 @@ function AnunciosOverview({
   collections,
   stores,
   canEdit,
+  canPurgeAdSpend,
   lastSyncedAt,
   isFetching,
   onDataChanged,
@@ -209,6 +212,8 @@ function AnunciosOverview({
           />
         )}
       </PageTabCard>
+
+      {canPurgeAdSpend && <ClearAdSpendPanel onCleared={onDataChanged} />}
     </div>
   );
 }
