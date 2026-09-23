@@ -1,9 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DailySheetTable } from "@/components/anuncios/daily-sheet-table";
 import { useWorkspace } from "@/components/workspace-context";
+import {
+  importUsdAdSpendSheetAction,
+  type AdSpendState,
+} from "@/app/(app)/anuncios/actions";
 import type { StoreDailySheet } from "@/lib/metrics";
 import { withLiveFreshParam } from "@/lib/refresh-live-queries";
 import { cn } from "@/lib/utils";
@@ -56,6 +60,21 @@ export function StoreDailySheetPanel({
     staleTime: 30_000,
   });
 
+  const [importState, importAction, importPending] = useActionState<
+    AdSpendState,
+    FormData
+  >(importUsdAdSpendSheetAction, {});
+
+  useEffect(() => {
+    if (importState.ok) {
+      void queryClient.invalidateQueries({
+        queryKey: ["daily-sheet", workspaceId, storeId],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["ad-spend-view"] });
+      void queryClient.invalidateQueries({ queryKey: ["metrics-summary"] });
+    }
+  }, [importState.ok, queryClient, workspaceId, storeId]);
+
   if (isError) {
     return (
       <p className="text-sm text-negative">
@@ -63,6 +82,12 @@ export function StoreDailySheetPanel({
       </p>
     );
   }
+
+  const canEdit = data?.canEdit ?? canEditFallback;
+  const usdNote =
+    data?.currency === "USD"
+      ? "Ad spend e receita nesta loja ficam em USD (sem conversão)."
+      : "Ad spend entra em USD e converte-se para EUR à taxa do dia, para bater certo com a receita.";
 
   return (
     <div className="space-y-3">
@@ -73,12 +98,33 @@ export function StoreDailySheetPanel({
           </h2>
           <p className="text-sm text-muted-foreground">
             {mode === "performance"
-              ? "CTR e ad spend à mão. ATC, checkout e CVR vêm da Shopify (duas casas, ex. 0,16 %)."
-              : "Lucro do dia com ad spend manual — o valor entra no P&L da loja."}
-            {isFetching ? " · a actualizar…" : ""}
+              ? `CTR e ad spend à mão em USD. ATC, checkout e CVR vêm da Shopify (duas casas, ex. 0,16 %). ${usdNote}`
+              : `Lucro do dia com ad spend manual em USD. ${usdNote}`}
+            {isFetching || importPending ? " · a actualizar…" : ""}
           </p>
+          {importState.error && (
+            <p className="mt-1 text-xs text-negative">{importState.error}</p>
+          )}
+          {importState.ok && importState.deleted != null && (
+            <p className="mt-1 text-xs text-positive">
+              Importados {importState.deleted} dias da folha (USD
+              {data?.currency === "USD" ? "" : " → EUR"}).
+            </p>
+          )}
         </div>
-        <div className="flex gap-1">
+        <div className="flex flex-wrap items-center gap-2">
+          {canEdit && data?.hasSheetImport && (
+            <form action={importAction}>
+              <input type="hidden" name="storeId" value={storeId} />
+              <button
+                type="submit"
+                disabled={importPending}
+                className="rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted disabled:opacity-60"
+              >
+                {importPending ? "A importar…" : "Importar folha USD"}
+              </button>
+            </form>
+          )}
           {RANGES.map((r) => (
             <button
               key={r.days}
@@ -103,7 +149,7 @@ export function StoreDailySheetPanel({
           storeId={storeId}
           rows={data.rows}
           currency={data.currency}
-          canEdit={data.canEdit ?? canEditFallback}
+          canEdit={canEdit}
           mode={mode}
           onChanged={() => {
             void queryClient.invalidateQueries({

@@ -17,6 +17,7 @@ import { parsePlatformInputs } from "@/lib/ad-spend-platforms";
 import { buildAdSpendDayFromLines, buildZeroAdSpendDay } from "@/lib/ad-spend-save";
 import { parseLocaleNumber } from "@/lib/parse-number";
 import { purgeWorkspaceAdSpend } from "@/lib/ad-spend-purge";
+import { importUsdAdSpendSheetForStore } from "@/lib/import-usd-ad-spend-sheet";
 
 export type AdSpendState = {
   ok?: boolean;
@@ -264,7 +265,7 @@ export async function deleteManualAdSpendAction(
   return { ok: true };
 }
 
-/** Spend + CTR da folha diária (P&L / performance) — valor na moeda base. */
+/** Spend + CTR da folha diária (P&L / performance) — ad spend introduzido em USD. */
 export async function saveDailySheetRowAction(
   _prev: AdSpendState,
   formData: FormData,
@@ -342,30 +343,41 @@ export async function saveDailySheetRowAction(
   };
 
   if (amount != null) {
-    $set.amount = amount;
-    $set.inputAmount = amount;
-    $set.inputCurrency = baseCurrency;
-    $set.fxRate = 1;
-    $set.extraFee = 0;
-    $set.inputExtraFee = 0;
-    $set.lines = [
-      {
-        platform: "google",
-        inputAmount: amount,
-        inputCurrency: baseCurrency,
-        amount,
-        fxRate: 1,
-        extraFee: 0,
-        inputExtraFee: 0,
-        agencyFeePercent: 0,
-        agencyFeeAmount: 0,
-        inputAgencyFeeAmount: null,
-      },
-    ];
+    try {
+      const built =
+        amount === 0
+          ? buildZeroAdSpendDay("USD", baseCurrency)
+          : await buildAdSpendDayFromLines(
+              [
+                {
+                  platform: "google",
+                  spend: amount,
+                  extraFeeFixed: 0,
+                  agencyFeePercent: 0,
+                  inputCurrency: "USD",
+                },
+              ],
+              "USD",
+              baseCurrency,
+              date,
+            );
+      $set.amount = built.amount;
+      $set.inputAmount = built.inputAmount ?? amount;
+      $set.inputCurrency = "USD";
+      $set.fxRate = built.fxRate;
+      $set.extraFee = built.extraFee;
+      $set.inputExtraFee = built.inputExtraFee ?? 0;
+      $set.lines = built.lines;
+    } catch (e) {
+      return {
+        error:
+          e instanceof Error ? e.message : "Falha na conversão USD → moeda da loja.",
+      };
+    }
   } else if (!existing) {
     $set.amount = 0;
     $set.inputAmount = 0;
-    $set.inputCurrency = baseCurrency;
+    $set.inputCurrency = "USD";
     $set.fxRate = 1;
     $set.extraFee = 0;
     $set.lines = [];
@@ -385,6 +397,48 @@ export async function saveDailySheetRowAction(
   revalidatePath("/metricas");
   invalidateWorkspaceMetricsCache(user.workspaceId);
   return { ok: true };
+}
+
+export async function importUsdAdSpendSheetAction(
+  _prev: AdSpendState,
+  formData: FormData,
+): Promise<AdSpendState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (!ROLES_EDIT.includes(user.role)) {
+    return { error: "Sem permissão para importar ad spend." };
+  }
+
+  const storeId = String(formData.get("storeId") ?? "").trim();
+  if (!storeId) return { error: "Loja em falta." };
+
+  await connectToDatabase();
+  const store = await findStoreForUser(user, storeId, "name");
+  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+
+  try {
+    const result = await importUsdAdSpendSheetForStore({
+      workspaceId: user.workspaceId,
+      storeId,
+      userId: user.id,
+    });
+    if (result.imported === 0) {
+      return {
+        error:
+          "Esta loja não tem linhas de ad spend na folha Excel (só Atelier Lorrain foi enviada).",
+      };
+    }
+    revalidatePath("/anuncios");
+    revalidatePath("/dashboard");
+    revalidatePath("/financas");
+    revalidatePath("/metricas");
+    return { ok: true, deleted: result.imported };
+  } catch (e) {
+    return {
+      error:
+        e instanceof Error ? e.message : "Falha ao importar o ad spend da folha.",
+    };
+  }
 }
 
 const ROLES_PURGE = ["owner", "admin"];

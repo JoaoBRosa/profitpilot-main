@@ -60,6 +60,28 @@ export const cogsSumBaseExpr = {
   },
 } as const;
 
+/** Totais na moeda da loja (ex. USD na Anna Charleston), sem conversão para EUR. */
+export const grossRevenueSumStoreExpr = {
+  $sum: {
+    $add: [
+      { $ifNull: ["$netRevenue", 0] },
+      { $ifNull: ["$refunded", 0] },
+    ],
+  },
+} as const;
+
+export const shippingSumStoreExpr = {
+  $sum: { $ifNull: ["$shipping", 0] },
+} as const;
+
+export const feesSumStoreExpr = {
+  $sum: { $ifNull: ["$fees", 0] },
+} as const;
+
+export const cogsSumStoreExpr = {
+  $sum: { $ifNull: ["$cogs", 0] },
+} as const;
+
 /** COGS por encomenda: manual > convertido > linha. */
 export const orderModeCogsSumExpr = {
   $sum: {
@@ -67,11 +89,20 @@ export const orderModeCogsSumExpr = {
   },
 } as const;
 
+export const orderModeCogsSumStoreExpr = {
+  $sum: { $ifNull: ["$manualCogs", { $ifNull: ["$cogs", 0] }] },
+} as const;
+
 /** Expressão MongoDB de COGS conforme o modo da loja (day = 0 na agregação por encomenda). */
-export function cogsSumExprForMode(mode?: CogsMode | null) {
-  if (mode === "order") return orderModeCogsSumExpr;
+export function cogsSumExprForMode(
+  mode?: CogsMode | null,
+  inStoreCurrency = false,
+) {
+  if (mode === "order") {
+    return inStoreCurrency ? orderModeCogsSumStoreExpr : orderModeCogsSumExpr;
+  }
   if (mode === "day") return { $sum: 0 } as const;
-  return cogsSumBaseExpr;
+  return inStoreCurrency ? cogsSumStoreExpr : cogsSumBaseExpr;
 }
 
 export async function buildOrderAmountsBase(

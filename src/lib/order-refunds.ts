@@ -63,6 +63,7 @@ export async function aggregateDailyRefundsIssued(
   storeOids: Types.ObjectId[],
   slice: PeriodSlice,
   storeTimeZone?: string | null,
+  inStoreCurrency = false,
 ): Promise<Map<string, number>> {
   const storeFilter =
     storeOids.length === 1
@@ -95,7 +96,7 @@ export async function aggregateDailyRefundsIssued(
                 timezone: tz,
               },
             }
-          : {
+            : {
               $dateToString: {
                 format: "%Y-%m-%d",
                 date: "$refundLines.refundedAt",
@@ -103,7 +104,9 @@ export async function aggregateDailyRefundsIssued(
             },
         refunds: {
           $sum: {
-            $ifNull: ["$refundLines.amountBase", "$refundLines.amount"],
+            $ifNull: inStoreCurrency
+              ? ["$refundLines.amount", 0]
+              : ["$refundLines.amountBase", "$refundLines.amount"],
           },
         },
       },
@@ -132,7 +135,9 @@ export async function aggregateDailyRefundsIssued(
           : {
               $dateToString: { format: "%Y-%m-%d", date: "$orderDate" },
             },
-        refunds: refundsSumBaseExpr,
+        refunds: inStoreCurrency
+          ? { $sum: { $ifNull: ["$refunded", 0] } }
+          : refundsSumBaseExpr,
       },
     },
   ]);

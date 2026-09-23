@@ -15,6 +15,9 @@ import {
   orderModeCogsSumExpr,
   cogsSumExprForMode,
   orderCogsBase,
+  grossRevenueSumStoreExpr,
+  shippingSumStoreExpr,
+  feesSumStoreExpr,
 } from "@/lib/order-money";
 import {
   aggregateDailyRefundsIssued,
@@ -78,6 +81,13 @@ import {
 } from "@/lib/store-access";
 import { NON_ARCHIVED_STORE_FILTER } from "@/lib/store-scope";
 import type { CollectionReminder } from "@/lib/collection-schedule";
+import {
+  dailySheetDisplayCurrency,
+  pnlAdSpendFromEntry,
+  sheetDaysForStoreName,
+  storeUsesUsdRevenue,
+  usdInputFromEntry,
+} from "@/lib/usd-ad-spend-sheet";
 import { listCollectionRemindersForWorkspace } from "@/lib/collection-operations";
 import {
   clipSliceForKilledStore,
@@ -1206,6 +1216,7 @@ async function aggregateDailyOrders(
   opts?: {
     cogsDayFromKey?: string | null;
     cogsModePriorToDayForce?: CogsMode | null;
+    useStoreCurrency?: boolean;
   },
 ): Promise<
   Map<
@@ -1229,7 +1240,11 @@ async function aggregateDailyOrders(
   const priorMode =
     (opts?.cogsModePriorToDayForce as CogsMode | null | undefined) ?? "shopify";
   const hybridDay = cogsMode === "day" && Boolean(fromKey);
-  const cogsExpr = cogsSumExprForMode(hybridDay ? priorMode : cogsMode);
+  const inStoreCurrency = Boolean(opts?.useStoreCurrency);
+  const cogsExpr = cogsSumExprForMode(
+    hybridDay ? priorMode : cogsMode,
+    inStoreCurrency,
+  );
 
   const rows = await Order.aggregate<{
     _id: string;
@@ -1254,10 +1269,12 @@ async function aggregateDailyOrders(
           : {
               $dateToString: { format: "%Y-%m-%d", date: "$orderDate" },
             },
-        revenue: grossRevenueSumBaseExpr,
+        revenue: inStoreCurrency
+          ? grossRevenueSumStoreExpr
+          : grossRevenueSumBaseExpr,
         cogs: cogsExpr,
-        shipping: shippingSumBaseExpr,
-        fees: feesSumBaseExpr,
+        shipping: inStoreCurrency ? shippingSumStoreExpr : shippingSumBaseExpr,
+        fees: inStoreCurrency ? feesSumStoreExpr : feesSumBaseExpr,
         refunds: { $sum: 0 },
         orders: { $sum: 1 },
       },
@@ -1284,6 +1301,7 @@ async function aggregateDailyOrders(
     storeOids,
     slice,
     storeTimeZone,
+    inStoreCurrency,
   );
   const result = mergeDailyAggWithRefundIssuance(grossByDay, refundByDay);
 
@@ -4307,6 +4325,8 @@ export type StoreDailySheetRow = {
   operatingExpenses: number;
   otherIncome: number;
   adSpend: number | null;
+  adSpendUsd: number | null;
+  fxRate: number | null;
   adSpendRevisionAt: string | null;
   ctr: number | null;
   sessions: number | null;
@@ -4320,6 +4340,8 @@ export type StoreDailySheet = {
   storeId: string;
   storeName: string;
   currency: string;
+  adSpendInputCurrency: "USD";
+  hasSheetImport: boolean;
   fromKey: string;
   toKey: string;
   rows: StoreDailySheetRow[];
@@ -4341,13 +4363,19 @@ export async function buildStoreDailySheet(
     ...NON_ARCHIVED_STORE_FILTER,
   })
     .select(
-      "name ianaTimezone analyticsSessionCountry analyticsSessionCountries cogsMode cogsDayFromKey cogsModePriorToDayForce",
+      "name currency ianaTimezone analyticsSessionCountry analyticsSessionCountries cogsMode cogsDayFromKey cogsModePriorToDayForce",
     )
     .lean();
   if (!store) return null;
 
   const workspace = await Workspace.findById(wsId).select("baseCurrency").lean();
-  const currency = workspace?.baseCurrency ?? "EUR";
+  const workspaceBase = workspace?.baseCurrency ?? "EUR";
+  const currency = dailySheetDisplayCurrency(
+    store.currency,
+    store.name,
+    workspaceBase,
+  );
+  const useStoreCurrency = storeUsesUsdRevenue(store.currency, store.name);
   const storeTz = normalizeStoreTimezone(store.ianaTimezone);
   const cogsMode = (store.cogsMode ?? "shopify") as CogsMode;
   const slice: PeriodSlice = {
@@ -4366,6 +4394,7 @@ export async function buildStoreDailySheet(
     cogsModePriorToDayForce: isCogsMode(store.cogsModePriorToDayForce ?? "")
       ? (store.cogsModePriorToDayForce as CogsMode)
       : null,
+    useStoreCurrency,
   };
 
   const [orderByDay, sessionsByDay, expenseRows, otherIncomeRows, spendDocs] =
@@ -4390,7 +4419,9 @@ export async function buildStoreDailySheet(
         storeId: store._id,
         dateKey: { $in: dateKeys },
       })
-        .select("dateKey amount extraFee ctr updatedAt")
+        .select(
+          "dateKey amount extraFee inputAmount inputCurrency fxRate ctr updatedAt",
+        )
         .lean(),
     ]);
 
@@ -4398,7 +4429,11 @@ export async function buildStoreDailySheet(
     spendDocs.map((d) => [
       d.dateKey,
       {
-        amount: Number(d.amount ?? 0) + Number(d.extraFee ?? 0),
+        amount: Number(d.amount ?? 0),
+        extraFee: Number(d.extraFee ?? 0),
+        inputAmount: d.inputAmount != null ? Number(d.inputAmount) : null,
+        inputCurrency: d.inputCurrency ?? null,
+        fxRate: d.fxRate != null ? Number(d.fxRate) : null,
         ctr: d.ctr != null ? Number(d.ctr) : null,
         revisionAt: d.updatedAt ? new Date(d.updatedAt).toISOString() : null,
       },
@@ -4414,8 +4449,9 @@ export async function buildStoreDailySheet(
       refunds: 0,
       orders: 0,
     };
-    const spend = spendByDay.get(dateKey);
-    const adSpend = spend ? spend.amount : null;
+    const spend = spendByDay.get(dateKey) ?? null;
+    const adSpend = pnlAdSpendFromEntry(spend, currency);
+    const adSpendUsd = usdInputFromEntry(spend);
     const dayOpEx = sumLoadedExpensesForDay(expenseRows, dateKey, storeId);
     const dayIncome = sumLoadedOtherIncomeForDay(
       otherIncomeRows,
@@ -4435,6 +4471,8 @@ export async function buildStoreDailySheet(
       operatingExpenses: dayOpEx,
       otherIncome: dayIncome,
       adSpend,
+      adSpendUsd,
+      fxRate: spend?.fxRate ?? null,
       adSpendRevisionAt: spend?.revisionAt ?? null,
       ctr: spend?.ctr ?? null,
       sessions: sess?.sessions ?? null,
@@ -4449,6 +4487,8 @@ export async function buildStoreDailySheet(
     storeId,
     storeName: store.name,
     currency,
+    adSpendInputCurrency: "USD",
+    hasSheetImport: sheetDaysForStoreName(store.name).length > 0,
     fromKey,
     toKey,
     rows: rows.slice().reverse(),

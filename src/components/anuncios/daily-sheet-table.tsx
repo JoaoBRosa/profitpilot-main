@@ -17,6 +17,11 @@ function fmtPct(v: number | null) {
   return v == null ? "—" : formatFunnelPercent(v);
 }
 
+function usdDefault(row: StoreDailySheetRow) {
+  if (row.adSpendUsd != null) return String(row.adSpendUsd).replace(".", ",");
+  return "";
+}
+
 export function DailySheetTable({
   storeId,
   rows,
@@ -39,6 +44,7 @@ export function DailySheetTable({
   }
 
   const money = (v: number) => formatCurrency(v, currency);
+  const showConversionHint = currency.toUpperCase() !== "USD";
 
   return (
     <>
@@ -55,7 +61,7 @@ export function DailySheetTable({
                   <th className="px-3 py-2 text-right">Taxas</th>
                 </>
               )}
-              <th className="px-3 py-2 text-right">Ad spend</th>
+              <th className="px-3 py-2 text-right">Ad spend (USD)</th>
               {mode === "performance" && (
                 <>
                   <th className="px-3 py-2 text-right">CTR %</th>
@@ -78,12 +84,13 @@ export function DailySheetTable({
           <tbody>
             {rows.map((row) => (
               <DesktopRow
-                key={row.dateKey}
+                key={`${row.dateKey}-${row.adSpendUsd ?? "empty"}`}
                 storeId={storeId}
                 row={row}
                 canEdit={canEdit}
                 mode={mode}
                 money={money}
+                showConversionHint={showConversionHint}
                 onChanged={onChanged}
               />
             ))}
@@ -94,12 +101,13 @@ export function DailySheetTable({
       <div className="space-y-3 lg:hidden">
         {rows.map((row) => (
           <MobileCard
-            key={row.dateKey}
+            key={`${row.dateKey}-${row.adSpendUsd ?? "empty"}`}
             storeId={storeId}
             row={row}
             canEdit={canEdit}
             mode={mode}
             money={money}
+            showConversionHint={showConversionHint}
             onChanged={onChanged}
           />
         ))}
@@ -114,6 +122,7 @@ function DesktopRow({
   canEdit,
   mode,
   money,
+  showConversionHint,
   onChanged,
 }: {
   storeId: string;
@@ -121,6 +130,7 @@ function DesktopRow({
   canEdit: boolean;
   mode: "performance" | "pnl";
   money: (v: number) => string;
+  showConversionHint: boolean;
   onChanged?: () => void;
 }) {
   const formId = `sheet-${mode}-${row.dateKey}`;
@@ -163,15 +173,26 @@ function DesktopRow({
       )}
       <td className="px-3 py-2 text-right">
         {canEdit ? (
-          <DecimalInput
-            form={formId}
-            name="adSpend"
-            className={inputCls}
-                defaultValue={row.adSpend != null ? String(row.adSpend).replace(".", ",") : ""}
-            placeholder="—"
-          />
+          <div className="flex flex-col items-end gap-0.5">
+            <DecimalInput
+              form={formId}
+              name="adSpend"
+              className={inputCls}
+              defaultValue={usdDefault(row)}
+              placeholder="USD"
+            />
+            {showConversionHint && row.adSpend != null && (
+              <span className="text-[10px] text-muted-foreground">
+                <Sensitive>{money(row.adSpend)}</Sensitive>
+              </span>
+            )}
+          </div>
         ) : (
-          <Sensitive>{row.adSpend != null ? money(row.adSpend) : "—"}</Sensitive>
+          <Sensitive>
+            {row.adSpendUsd != null
+              ? formatCurrency(row.adSpendUsd, "USD")
+              : "—"}
+          </Sensitive>
         )}
       </td>
       {mode === "performance" && (
@@ -243,6 +264,7 @@ function MobileCard({
   canEdit,
   mode,
   money,
+  showConversionHint,
   onChanged,
 }: {
   storeId: string;
@@ -250,6 +272,7 @@ function MobileCard({
   canEdit: boolean;
   mode: "performance" | "pnl";
   money: (v: number) => string;
+  showConversionHint: boolean;
   onChanged?: () => void;
 }) {
   const [state, action] = useActionState<AdSpendState, FormData>(
@@ -279,18 +302,26 @@ function MobileCard({
           </>
         )}
         <label className="text-[11px] font-medium text-muted-foreground">
-          Ad spend
+          Ad spend (USD)
           {canEdit ? (
             <DecimalInput
               name="adSpend"
               className={`${inputCls} mt-1 w-full`}
-                defaultValue={row.adSpend != null ? String(row.adSpend).replace(".", ",") : ""}
+              defaultValue={usdDefault(row)}
+              placeholder="USD"
             />
           ) : (
             <span className="mt-1 block text-sm text-foreground">
               <Sensitive>
-                {row.adSpend != null ? money(row.adSpend) : "—"}
+                {row.adSpendUsd != null
+                  ? formatCurrency(row.adSpendUsd, "USD")
+                  : "—"}
               </Sensitive>
+            </span>
+          )}
+          {showConversionHint && row.adSpend != null && (
+            <span className="mt-0.5 block text-[10px] text-muted-foreground">
+              <Sensitive>{money(row.adSpend)}</Sensitive>
             </span>
           )}
         </label>
