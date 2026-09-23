@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s · ProfitPilot",
   },
   description:
-    "Gestão e análise de lucro real de múltiplas lojas de dropshipping.",
+    "Real net-profit management and analytics across multiple dropshipping stores.",
   applicationName: "ProfitPilot",
   manifest: "/manifest.webmanifest",
   icons: {
@@ -44,7 +44,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="pt-PT"
+      lang="en"
       suppressHydrationWarning
       className={`${inter.variable} h-full antialiased`}
     >

@@ -20,10 +20,10 @@ export function ConsolidatedCashSection({
         <div>
           <h2 className="text-lg font-semibold">Banca (todas as lojas)</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Projecção por loja (não é o saldo do banco). Soma saldos iniciais +
-            payouts − COGS − ads − despesas. Se as lojas partilham a mesma
-            conta, os saldos iniciais somam-se e o total fica artificialmente
-            alto.
+            Per-store projection (not the bank balance). Sum of starting balances +
+            payouts − COGS − ads − expenses. If stores share the same
+            account, starting balances add up and the total is artificially
+            high.
           </p>
         </div>
         <ScopeLink
@@ -31,14 +31,14 @@ export function ConsolidatedCashSection({
           className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
         >
           <Wallet className="h-4 w-4" />
-          Ver tesouraria
+          See cash
         </ScopeLink>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="rounded-lg border border-accent/30 bg-background p-4 sm:col-span-2 sm:p-5 lg:col-span-1">
           <p className="text-[13px] font-medium text-muted-foreground">
-            Saldo em conta
+            Account balance
           </p>
           <p
             className={cn(
@@ -66,12 +66,12 @@ export function ConsolidatedCashSection({
             {totals.projectedCashFmt}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Em conta + Shopify por pagar
+            In account + unpaid Shopify
           </p>
         </div>
         <div className="rounded-lg border border-border bg-background p-4 sm:p-5">
           <p className="text-[13px] font-medium text-muted-foreground">
-            Já entrou
+            Already in
           </p>
           <p
             className="mt-1 text-2xl font-semibold tabular-nums text-positive"
@@ -83,7 +83,7 @@ export function ConsolidatedCashSection({
         </div>
         <div className="rounded-lg border border-border bg-background p-4 sm:p-5">
           <p className="text-[13px] font-medium text-muted-foreground">
-            Já saiu
+            Already out
           </p>
           <p
             className="mt-1 text-2xl font-semibold tabular-nums text-negative"
@@ -92,7 +92,7 @@ export function ConsolidatedCashSection({
             {totals.outflowsTotalFmt}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            COGS, envio, ads e despesas
+            COGS, shipping, ads and expenses
           </p>
         </div>
       </div>
@@ -102,8 +102,8 @@ export function ConsolidatedCashSection({
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
-                <th className="px-4 py-3 sm:px-5">Loja</th>
-                <th className="px-4 py-3 text-right sm:px-5">Saldo em conta</th>
+                <th className="px-4 py-3 sm:px-5">Store</th>
+                <th className="px-4 py-3 text-right sm:px-5">Account balance</th>
                 <th className="px-4 py-3 text-right sm:px-5">A receber</th>
                 <th className="px-4 py-3 text-right sm:px-5">Projectado</th>
                 <th className="px-4 py-3 text-right sm:px-5">Desde</th>

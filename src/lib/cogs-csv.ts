@@ -61,11 +61,11 @@ export function parseCogsCsv(text: string): CogsCsvParseResult {
     const variantId = cells[variantIdx]?.trim();
     const cost = parseCost(cells[costIdx] ?? "");
     if (!variantId) {
-      errors.push(`Linha ${i + 1}: variant_id em falta.`);
+      errors.push(`Row ${i + 1}: variant_id missing.`);
       continue;
     }
     if (cost == null) {
-      errors.push(`Linha ${i + 1}: custo inválido.`);
+      errors.push(`Row ${i + 1}: invalid cost.`);
       continue;
     }
     if (seen.has(variantId)) continue;
@@ -78,7 +78,7 @@ export function parseCogsCsv(text: string): CogsCsvParseResult {
   }
 
   if (rows.length === 0 && errors.length === 0) {
-    errors.push("Nenhuma linha válida encontrada.");
+    errors.push("No valid rows found.");
   }
 
   return { rows, errors };

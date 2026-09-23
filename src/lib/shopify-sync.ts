@@ -81,7 +81,7 @@ import {
   applyOrderFeesFromTransactions,
 } from "@/lib/order-fees-from-shopify";
 
-/** Campos da loja atualizados durante o sync — persistidos com updateOne (sem __v). */
+/** Campos da loja updatesdos durante o sync — persistidos com updateOne (sem __v). */
 export type StoreSyncPersist = {
   scopes?: string[];
   ianaTimezone?: string | null;
@@ -114,7 +114,7 @@ function getStoreCredentials(store: StoreDoc): {
   clientSecret: string;
 } {
   if (!store.credentials) {
-    throw new Error("Loja sem credenciais guardadas.");
+    throw new Error("Store has no saved credentials.");
   }
   return JSON.parse(decrypt(store.credentials));
 }
@@ -653,13 +653,13 @@ export type SoldCostSyncOptions = {
   deferAssimilate?: boolean;
   /** Lote menor no sync chunked (evita timeout Vercel). */
   batchSize?: number;
-  /** Sync incremental UI — só variantes destas encomendas novas (deduplicadas). */
+  /** Sync incremental UI — só variantes destas orders novas (deduplicadas). */
   restrictVariantIds?: string[];
   restrictOffset?: number;
 };
 
 /**
- * Importa/atualiza custos Shopify das variantes vendidas (cor/tamanho).
+ * Importa/updates custos Shopify das variantes vendidas (cor/tamanho).
  * Incremental: só novas + 1 lote de revisão. Inicial: percorre todas em lotes.
  */
 export async function syncSoldProductCostsPage(
@@ -921,7 +921,7 @@ async function fetchAndUpsertProductCatalogNodes(
   return upsertProductCatalogEntries(store._id, [...catalogByProduct.values()]);
 }
 
-/** Coleções só das variantes indicadas (sync incremental — encomendas novas). */
+/** Collections só das variantes indicadas (sync incremental — orders novas). */
 export async function syncProductCatalogForVariantIds(
   store: StoreDoc,
   domain: string,
@@ -1019,9 +1019,9 @@ export type OrdersPageResult = {
   imported: number;
   /** Novas na BD */
   inserted: number;
-  /** Já existiam — só actualizadas */
+  /** Já existiam — só updatesdas */
   updated: number;
-  /** Variantes distintas só das encomendas novas desta página */
+  /** Variantes distintas só das orders novas desta página */
   newOrderVariantIds: string[];
   nextCursor: string | null;
   hasMore: boolean;
@@ -1283,7 +1283,7 @@ async function buildRefundLines(
   );
 }
 
-/** Uma página de encomendas (50) — taxas aplicadas depois via balance transactions. */
+/** Uma página de orders (50) — taxas aplicadas depois via balance transactions. */
 export async function syncOrdersPage(
   store: StoreDoc,
   domain: string,
@@ -1387,7 +1387,7 @@ export async function syncOrdersPage(
   });
   const conn = data.orders;
 
-    // Custos já registados nestas encomendas (snapshot imutável do passado).
+    // Costs já recordeds nestas orders (snapshot imutável do passado).
     const ids = conn.nodes.map((o) => o.id);
     const existingOrders = await Order.find({
       storeId: store._id,
@@ -1662,7 +1662,7 @@ export async function syncOrdersPage(
 }
 
 /**
- * Upsert leve de uma encomenda (webhooks) — token + query `id:N` + taxas reais
+ * Upsert leve de uma order (webhooks) — token + query `id:N` + taxas reais
  * via `Order.transactions.fees` (fallback estimado se ainda não houver fees).
  * Sem syncStore / payouts / sessões (cron trata disso).
  */
@@ -1677,14 +1677,14 @@ export async function fetchAndUpsertOrderById(
 }> {
   const numeric = String(shopifyOrderId).replace(/\D/g, "");
   if (!numeric) {
-    throw new Error("ID de encomenda Shopify inválido.");
+    throw new Error("Invalid Shopify order ID.");
   }
 
   await connectToDatabase();
   const store = await Store.findById(storeId).lean();
-  if (!store) throw new Error("Loja não encontrada.");
+  if (!store) throw new Error("Store not found.");
   if (store.platform !== "shopify") {
-    throw new Error("Só lojas Shopify são suportadas.");
+    throw new Error("Only Shopify stores are supported.");
   }
 
   const creds = getStoreCredentials(store);
@@ -1725,7 +1725,7 @@ export async function fetchAndUpsertOrderById(
 
 const SHIPPING_COUNTRY_BACKFILL_BATCH = 250;
 
-/** Preenche país de envio em encomendas antigas (taxa UE automática). */
+/** Preenche país de envio em orders antigas (taxa UE automática). */
 export async function backfillOrderShippingCountriesForStore(
   store: StoreDoc,
   domain: string,
@@ -1797,7 +1797,7 @@ export async function backfillOrderShippingCountriesForStore(
   return { updated, remaining };
 }
 
-/** Corre todos os lotes até preencher países em falta (só actualiza shippingCountryCode). */
+/** Corre todos os lotes até preencher países em falta (só updates shippingCountryCode). */
 export async function backfillAllOrderShippingCountriesForStore(
   store: StoreDoc,
   domain: string,
@@ -1926,7 +1926,7 @@ export async function syncPayouts(
       cursor,
     });
 
-    // Loja sem Shopify Payments: não é erro, simplesmente não há conta.
+    // Store sem Shopify Payments: não é erro, simplesmente não há conta.
     const account = data.shopifyPaymentsAccount;
     if (!account) break;
 
@@ -2168,9 +2168,9 @@ export async function prepareShopifySyncContext(storeId: string): Promise<{
 }> {
   await connectToDatabase();
   const store = await Store.findById(storeId).lean();
-  if (!store) throw new Error("Loja não encontrada.");
+  if (!store) throw new Error("Store not found.");
   if (store.platform !== "shopify") {
-    throw new Error("Só lojas Shopify são suportadas de momento.");
+    throw new Error("Only Shopify stores are supported for now.");
   }
 
   const creds = getStoreCredentials(store);
@@ -2187,7 +2187,7 @@ export async function prepareShopifySyncContext(storeId: string): Promise<{
     .filter(Boolean);
 
   let ianaTimezone = store.ianaTimezone ?? undefined;
-  // Override manual do utilizador tem prioridade — não sobrescrever com o da Shopify.
+  // Override manual do user tem prioridade — não sobrescrever com o da Shopify.
   if (store.timezoneSource !== "manual") {
     try {
       const shop = await testShopifyConnection(domain, accessToken);
@@ -2290,7 +2290,7 @@ export async function syncStore(storeId: string): Promise<SyncResult> {
     }
     store.payoutsError = null;
   } catch (e) {
-    const raw = e instanceof Error ? e.message : "Falha a obter payouts.";
+    const raw = e instanceof Error ? e.message : "Failed to fetch payouts.";
     payoutsError = enhancePayoutsError(raw);
     store.payoutsError = payoutsError;
   }
@@ -2303,7 +2303,7 @@ export async function syncStore(storeId: string): Promise<SyncResult> {
     store.lastSessionMetricsError = null;
   } catch (e) {
     sessionMetricsError =
-      e instanceof Error ? e.message : "Falha a obter sessões Shopify.";
+      e instanceof Error ? e.message : "Failed to fetch Shopify sessions.";
     store.lastSessionMetricsError = sessionMetricsError;
   }
 

@@ -41,13 +41,13 @@ export function verifyShopifyWebhookHmac(
 
 export function getStoreClientSecret(store: StoreDoc): string {
   if (!store.credentials) {
-    throw new Error("Loja sem credenciais.");
+    throw new Error("Store has no credentials.");
   }
   const parsed = JSON.parse(decrypt(store.credentials)) as {
     clientSecret?: string;
   };
   if (!parsed.clientSecret) {
-    throw new Error("Loja sem client secret.");
+    throw new Error("Store has no client secret.");
   }
   return parsed.clientSecret;
 }

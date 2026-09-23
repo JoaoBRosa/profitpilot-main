@@ -39,9 +39,9 @@ export function missingShopifyScopes(
 export function formatMissingScopesMessage(missing: string[]): string {
   if (missing.length === 0) return "";
   return (
-    `Scopes em falta na app Shopify: ${missing.join(", ")}. ` +
-    "Adiciona-os em Dev Dashboard → Configuration → Admin API access scopes " +
-    "e reinstala a app na loja para aplicar as novas permissões."
+    `Missing scopes on the Shopify app: ${missing.join(", ")}. ` +
+    "Add them in Dev Dashboard → Configuration → Admin API access scopes " +
+    "and reinstall the app on the store to apply the new permissions."
   );
 }
 
@@ -56,6 +56,6 @@ export function enhancePayoutsError(error: string): string {
   }
   return (
     `${error} — Ativa read_shopify_payments_payouts (e read_shopify_payments_accounts) ` +
-    "na app, reinstala-a na loja e volta a sincronizar."
+    "on the app, reinstall it on the store, and sync again."
   );
 }

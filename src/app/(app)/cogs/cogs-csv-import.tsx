@@ -27,17 +27,17 @@ export function CogsCsvImport({
           <Upload className="h-5 w-5 text-accent" />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold">Importar COGS (CSV)</h2>
+          <h2 className="text-sm font-semibold">Import COGS (CSV)</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             Colunas: <code className="text-foreground">variant_id</code>,{" "}
             <code className="text-foreground">cost</code> (opcional: title).
-            Separador vírgula ou ponto-e-vírgula.
+            Comma or semicolon separator.
           </p>
 
           <form ref={formRef} action={action} className="mt-4 space-y-3">
             <div>
               <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                Loja
+                Store
               </label>
               <select
                 name="storeId"
@@ -72,7 +72,7 @@ export function CogsCsvImport({
               disabled={pending || stores.length === 0}
               className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground disabled:opacity-60"
             >
-              {pending ? "A importar…" : "Importar custos"}
+              {pending ? "Importing…" : "Import custos"}
             </button>
           </form>
 
@@ -81,7 +81,7 @@ export function CogsCsvImport({
           )}
           {state.ok && (
             <p className="mt-3 text-sm text-positive">
-              {state.imported} variante(s) actualizada(s).
+              {state.imported} variante(s) updatesda(s).
               {state.skipped ? ` ${state.skipped} ignorada(s).` : ""}
             </p>
           )}

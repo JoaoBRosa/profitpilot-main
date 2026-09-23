@@ -6,7 +6,7 @@ export type OrderSyncStoreDates = {
 
 const SYNC_LOOKBACK_MS = 2 * 60 * 60 * 1000;
 
-/** Data mínima de importação de encomendas (importStartDate ou 90 dias). */
+/** Data mínima de importação de orders (importStartDate ou 90 dias). */
 export function orderImportFloorDate(store: OrderSyncStoreDates): Date {
   return (
     store.importStartDate ??
@@ -14,7 +14,7 @@ export function orderImportFloorDate(store: OrderSyncStoreDates): Date {
   );
 }
 
-/** Instantância desde quando importar/atualizar encomendas (com margem para refunds). */
+/** Instantância desde quando importar/updatesr orders (com margem para refunds). */
 export function orderSyncSince(store: OrderSyncStoreDates): Date {
   if (store.lastSyncAt) {
     return new Date(

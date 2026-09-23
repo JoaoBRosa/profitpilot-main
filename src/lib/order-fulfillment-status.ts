@@ -1,4 +1,4 @@
-/** Encomendas já processadas/enviadas — contam para taxa alfandegária UE. */
+/** Orders já processadas/enviadas — contam para taxa alfandegária UE. */
 export const EU_CUSTOMS_FULFILLMENT_STATUSES = [
   "fulfilled",
   "partially_fulfilled",
@@ -17,7 +17,7 @@ export function normalizeOrderFulfillmentStatus(
   return (status ?? "").trim().toLowerCase();
 }
 
-/** Só encomendas processadas (enviadas) — pendentes podem ser canceladas. */
+/** Só orders processadas (enviadas) — pendentes podem ser canceladas. */
 export function orderCountsTowardEuCustomsFee(
   fulfillmentStatus?: string | null,
 ): boolean {
@@ -28,8 +28,8 @@ export function orderCountsTowardEuCustomsFee(
 
 /**
  * COGS de produto / taxa UE (3 €): no dia conta logo (report ao coach).
- * No sync, se a encomenda foi cancelada/reembolsada sem ter sido enviada,
- * o custo é revertido (COGS zerado; a taxa UE deixa de contar nessa encomenda).
+ * No sync, se a order foi cancelada/reembolsada sem ter sido enviada,
+ * o custo é revertido (COGS zerado; a taxa UE deixa de contar nessa order).
  */
 export function shouldRevertUnshippedProductCogs(input: {
   fulfillmentStatus?: string | null;
@@ -45,7 +45,7 @@ export function shouldRevertUnshippedProductCogs(input: {
 }
 
 /**
- * Exclui da taxa UE encomendas canceladas/reembolsadas sem envio
+ * Exclui da taxa UE orders canceladas/reembolsadas without shipment
  * (já contaram no dia; o sync corrige).
  */
 export function mergeEuCustomsEligibleOrderFilter(
@@ -73,7 +73,7 @@ export function mergeEuCustomsEligibleOrderFilter(
   };
 }
 
-/** Filtro MongoDB — encomendas processadas para taxa UE. */
+/** Filtro MongoDB — orders processadas para taxa UE. */
 export function fulfilledOrderFindFilter(): {
   fulfillmentStatus: RegExp;
 } {

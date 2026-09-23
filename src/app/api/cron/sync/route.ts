@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) {
     return NextResponse.json(
-      { error: "CRON_SECRET não configurado." },
+      { error: "CRON_SECRET is not set." },
       { status: 500 },
     );
   }
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const provided = auth?.replace(/^Bearer\s+/i, "") ?? "";
 
   if (!provided || !timingSafeStringEqual(provided, secret)) {
-    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
   const result = await runDueSyncs();

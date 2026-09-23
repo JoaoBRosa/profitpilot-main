@@ -255,15 +255,15 @@ export async function listTestCollections(
     let reminderText: string | null = null;
     if (status === "testing" && endsKey && meta) {
       const urg = reminderUrgency(endsKey, todayKey, meta.reminderBefore);
-      if (urg === "overdue") reminderText = "Ciclo terminou — trocar coleção";
-      else if (urg === "today") reminderText = "Termina hoje";
+      if (urg === "overdue") reminderText = "Cycle ended — switch collection";
+      else if (urg === "today") reminderText = "Ends today";
       else if (urg === "soon") {
         const d = daysBetweenKeys(todayKey, endsKey);
         reminderText = `Trocar em ${d} dia(s)`;
       }
     } else if (status === "queue" && scheduledKey && meta) {
       const urg = reminderUrgency(scheduledKey, todayKey, meta.reminderBefore);
-      if (urg === "today") reminderText = "Iniciar teste hoje";
+      if (urg === "today") reminderText = "Start test today";
       else if (urg === "soon") {
         const d = daysBetweenKeys(todayKey, scheduledKey);
         reminderText = `Inicia em ${d} dia(s)`;

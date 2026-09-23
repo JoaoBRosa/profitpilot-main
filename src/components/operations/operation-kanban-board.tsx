@@ -145,7 +145,7 @@ export function OperationKanbanBoard({
                         disabled={pending}
                         onClick={() => onDelete(task.id)}
                         className="shrink-0 rounded p-1 text-muted-foreground hover:text-negative disabled:opacity-60"
-                        aria-label="Remover tarefa"
+                        aria-label="Remove task"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

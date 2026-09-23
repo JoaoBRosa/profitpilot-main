@@ -34,7 +34,7 @@ export function DiagnoseGoogleAdAccountButton({
         title="Testar Gmail, token, MCC e Customer ID na API"
       >
         <Stethoscope className="h-3.5 w-3.5" />
-        {pending ? "A testar…" : "Diagnosticar API"}
+        {pending ? "In test…" : "Diagnosticar API"}
       </button>
       {error && <p className="mt-1 text-xs text-negative">{error}</p>}
     </div>

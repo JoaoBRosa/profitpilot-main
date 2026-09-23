@@ -62,7 +62,7 @@ export async function saveAppViewModeAction(
     return { ok: true, mode: saved };
   } catch (e) {
     return {
-      error: e instanceof Error ? e.message : "Não foi possível guardar.",
+      error: e instanceof Error ? e.message : "Couldn’t save.",
     };
   }
 }
@@ -78,13 +78,13 @@ export async function updateStoreOperationStatusAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!canEditOperations(user.role)) {
-    return { error: "Sem permissão para alterar o pipeline." };
+    return { error: "You don’t have permission to change the pipeline." };
   }
 
   const parsed = storeOpSchema.safeParse(input);
-  if (!parsed.success) return { error: "Dados inválidos." };
+  if (!parsed.success) return { error: "Invalid data." };
   if (!canAccessStore(user.storeAccess, parsed.data.storeId)) {
-    return { error: "Sem acesso a esta loja." };
+    return { error: "No access to this store." };
   }
 
   await connectToDatabase();
@@ -105,7 +105,7 @@ export async function updateStoreOperationStatusAction(
     { $set },
   );
 
-  if (result.matchedCount === 0) return { error: "Loja não encontrada." };
+  if (result.matchedCount === 0) return { error: "Store not found." };
 
   revalidatePath("/operacao");
   revalidatePath("/dashboard");
@@ -140,15 +140,15 @@ export async function updateStoreCollectionCycleAction(input: {
 }): Promise<{ ok?: boolean; error?: string }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!canEditOperations(user.role)) return { error: "Sem permissão." };
+  if (!canEditOperations(user.role)) return { error: "You don’t have permission." };
   if (!canAccessStore(user.storeAccess, input.storeId)) {
-    return { error: "Sem acesso." };
+    return { error: "No access." };
   }
   if (input.cycleDays < 1 || input.cycleDays > 60) {
-    return { error: "Ciclo inválido (1–60 dias)." };
+    return { error: "Invalid cycle (1–60 days)." };
   }
   if (input.reminderDaysBefore < 0 || input.reminderDaysBefore > 14) {
-    return { error: "Lembrete inválido (0–14 dias)." };
+    return { error: "Invalid reminder (0–14 days)." };
   }
 
   await connectToDatabase();
@@ -164,7 +164,7 @@ export async function updateStoreCollectionCycleAction(input: {
       },
     },
   );
-  if (result.matchedCount === 0) return { error: "Loja não encontrada." };
+  if (result.matchedCount === 0) return { error: "Store not found." };
   revalidatePath("/operacao/colecoes");
   return { ok: true };
 }
@@ -175,13 +175,13 @@ export async function createTestCollectionAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!canEditOperations(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
 
   const parsed = collectionSchema.safeParse(input);
-  if (!parsed.success) return { error: "Dados inválidos." };
+  if (!parsed.success) return { error: "Invalid data." };
   if (!canAccessStore(user.storeAccess, parsed.data.storeId)) {
-    return { error: "Sem acesso a esta loja." };
+    return { error: "No access to this store." };
   }
 
   await connectToDatabase();
@@ -189,7 +189,7 @@ export async function createTestCollectionAction(
     parsed.data.storeId,
     user.workspaceId,
   );
-  if (!store) return { error: "Loja não encontrada." };
+  if (!store) return { error: "Store not found." };
 
   const status = normalizeCollectionPipelineStatus(parsed.data.status);
   const scheduled =
@@ -197,7 +197,7 @@ export async function createTestCollectionAction(
       ? parseDateInput(parsed.data.scheduledStartDate)
       : null;
   if (parsed.data.scheduledStartDate && !scheduled) {
-    return { error: "Data de início inválida." };
+    return { error: "Invalid start date." };
   }
 
   const cycleDays = cycleDaysForStore(store, {
@@ -224,7 +224,7 @@ export async function createTestCollectionAction(
       ...schedulePatch,
     });
   } catch {
-    return { error: "Já existe uma coleção com este nome nesta loja." };
+    return { error: "A collection with this name already exists on this store." };
   }
 
   revalidatePath("/operacao");
@@ -246,7 +246,7 @@ export async function updateTestCollectionAction(input: {
 }): Promise<{ ok?: boolean; error?: string }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!canEditOperations(user.role)) return { error: "Sem permissão." };
+  if (!canEditOperations(user.role)) return { error: "You don’t have permission." };
 
   await connectToDatabase();
   const row = await TestCollection.findOne({
@@ -255,16 +255,16 @@ export async function updateTestCollectionAction(input: {
     deletedAt: null,
   }).lean();
 
-  if (!row) return { error: "Coleção não encontrada." };
+  if (!row) return { error: "Collection not found." };
   if (!canAccessStore(user.storeAccess, String(row.storeId))) {
-    return { error: "Sem acesso." };
+    return { error: "No access." };
   }
 
   const store = await loadStoreForCollection(
     String(row.storeId),
     user.workspaceId,
   );
-  if (!store) return { error: "Loja não encontrada." };
+  if (!store) return { error: "Store not found." };
 
   const prevStatus = normalizeCollectionPipelineStatus(row.status ?? "queue");
   const nextStatus = input.status
@@ -276,7 +276,7 @@ export async function updateTestCollectionAction(input: {
     if (!input.scheduledStartDate) scheduled = null;
     else {
       const d = parseDateInput(input.scheduledStartDate);
-      if (!d) return { error: "Data de início inválida." };
+      if (!d) return { error: "Invalid start date." };
       scheduled = startOfDay(d);
     }
   }
@@ -325,7 +325,7 @@ export async function deleteTestCollectionAction(
 ): Promise<{ ok?: boolean; error?: string }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!canEditOperations(user.role)) return { error: "Sem permissão." };
+  if (!canEditOperations(user.role)) return { error: "You don’t have permission." };
 
   await connectToDatabase();
   const row = await TestCollection.findOne({
@@ -334,9 +334,9 @@ export async function deleteTestCollectionAction(
     deletedAt: null,
   }).lean();
 
-  if (!row) return { error: "Coleção não encontrada." };
+  if (!row) return { error: "Collection not found." };
   if (!canAccessStore(user.storeAccess, String(row.storeId))) {
-    return { error: "Sem acesso." };
+    return { error: "No access." };
   }
 
   await TestCollection.updateOne({ _id: row._id }, { $set: { deletedAt: new Date() } });
@@ -359,12 +359,12 @@ export async function createTestProductAction(
 ): Promise<{ ok?: boolean; error?: string }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!canEditOperations(user.role)) return { error: "Sem permissão." };
+  if (!canEditOperations(user.role)) return { error: "You don’t have permission." };
 
   const parsed = productSchema.safeParse(input);
-  if (!parsed.success) return { error: "Dados inválidos." };
+  if (!parsed.success) return { error: "Invalid data." };
   if (!canAccessStore(user.storeAccess, parsed.data.storeId)) {
-    return { error: "Sem acesso a esta loja." };
+    return { error: "No access to this store." };
   }
 
   await connectToDatabase();
@@ -378,7 +378,7 @@ export async function createTestProductAction(
       notes: parsed.data.notes ?? "",
     });
   } catch {
-    return { error: "Já existe um produto com este nome nesta loja." };
+    return { error: "A product with this name already exists on this store." };
   }
 
   revalidatePath("/operacao");
@@ -393,7 +393,7 @@ export async function updateTestProductAction(input: {
 }): Promise<{ ok?: boolean; error?: string }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!canEditOperations(user.role)) return { error: "Sem permissão." };
+  if (!canEditOperations(user.role)) return { error: "You don’t have permission." };
 
   await connectToDatabase();
   const row = await TestProduct.findOne({
@@ -402,9 +402,9 @@ export async function updateTestProductAction(input: {
     deletedAt: null,
   }).lean();
 
-  if (!row) return { error: "Produto não encontrado." };
+  if (!row) return { error: "Product not found." };
   if (!canAccessStore(user.storeAccess, String(row.storeId))) {
-    return { error: "Sem acesso." };
+    return { error: "No access." };
   }
 
   const $set: Record<string, string> = {};
@@ -424,7 +424,7 @@ export async function deleteTestProductAction(
 ): Promise<{ ok?: boolean; error?: string }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!canEditOperations(user.role)) return { error: "Sem permissão." };
+  if (!canEditOperations(user.role)) return { error: "You don’t have permission." };
 
   await connectToDatabase();
   const row = await TestProduct.findOne({
@@ -433,9 +433,9 @@ export async function deleteTestProductAction(
     deletedAt: null,
   }).lean();
 
-  if (!row) return { error: "Produto não encontrado." };
+  if (!row) return { error: "Product not found." };
   if (!canAccessStore(user.storeAccess, String(row.storeId))) {
-    return { error: "Sem acesso." };
+    return { error: "No access." };
   }
 
   await TestProduct.updateOne({ _id: row._id }, { $set: { deletedAt: new Date() } });
@@ -462,10 +462,10 @@ async function resolveTaskAssigneeId(
 > {
   if (!raw?.length) return { ok: true, id: null };
   if (!mongoose.Types.ObjectId.isValid(raw)) {
-    return { ok: false, error: "Responsável inválido." };
+    return { ok: false, error: "Invalid assignee." };
   }
   const ok = await isActiveWorkspaceMember(workspaceId, raw);
-  if (!ok) return { ok: false, error: "Responsável não pertence ao workspace." };
+  if (!ok) return { ok: false, error: "Assignee is not in this workspace." };
   return { ok: true, id: new mongoose.Types.ObjectId(raw) };
 }
 
@@ -496,17 +496,17 @@ export async function createOperationTaskAction(
 ): Promise<{ ok?: boolean; error?: string }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!canEditOperations(user.role)) return { error: "Sem permissão." };
+  if (!canEditOperations(user.role)) return { error: "You don’t have permission." };
 
   const parsed = taskSchema.safeParse(input);
-  if (!parsed.success) return { error: "Dados inválidos." };
+  if (!parsed.success) return { error: "Invalid data." };
 
   const storeOid =
     parsed.data.storeId && parsed.data.storeId.length
       ? new mongoose.Types.ObjectId(parsed.data.storeId)
       : null;
   if (storeOid && !canAccessStore(user.storeAccess, parsed.data.storeId!)) {
-    return { error: "Sem acesso a esta loja." };
+    return { error: "No access to this store." };
   }
 
   const status = normalizeOperationTaskStatus(parsed.data.status ?? "todo");
@@ -515,7 +515,7 @@ export async function createOperationTaskAction(
       ? new Date(parsed.data.dueDate)
       : null;
   if (dueDate && Number.isNaN(dueDate.getTime())) {
-    return { error: "Data de lembrete inválida." };
+    return { error: "Invalid reminder date." };
   }
 
   await connectToDatabase();
@@ -555,7 +555,7 @@ export async function updateOperationTaskAction(input: {
 }): Promise<{ ok?: boolean; error?: string }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!canEditOperations(user.role)) return { error: "Sem permissão." };
+  if (!canEditOperations(user.role)) return { error: "You don’t have permission." };
 
   await connectToDatabase();
   const row = await OperationTask.findOne({
@@ -564,12 +564,12 @@ export async function updateOperationTaskAction(input: {
     deletedAt: null,
   }).lean();
 
-  if (!row) return { error: "Tarefa não encontrada." };
+  if (!row) return { error: "Task not found." };
   if (
     row.storeId &&
     !canAccessStore(user.storeAccess, String(row.storeId))
   ) {
-    return { error: "Sem acesso." };
+    return { error: "No access." };
   }
 
   const $set: Record<string, unknown> = {};
@@ -584,7 +584,7 @@ export async function updateOperationTaskAction(input: {
       $set.dueDate = null;
     } else {
       const d = new Date(input.dueDate);
-      if (Number.isNaN(d.getTime())) return { error: "Data inválida." };
+      if (Number.isNaN(d.getTime())) return { error: "Invalid date." };
       $set.dueDate = d;
     }
   }
@@ -623,7 +623,7 @@ export async function deleteOperationTaskAction(
 ): Promise<{ ok?: boolean; error?: string }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!canEditOperations(user.role)) return { error: "Sem permissão." };
+  if (!canEditOperations(user.role)) return { error: "You don’t have permission." };
 
   await connectToDatabase();
   const row = await OperationTask.findOne({
@@ -632,12 +632,12 @@ export async function deleteOperationTaskAction(
     deletedAt: null,
   }).lean();
 
-  if (!row) return { error: "Tarefa não encontrada." };
+  if (!row) return { error: "Task not found." };
   if (
     row.storeId &&
     !canAccessStore(user.storeAccess, String(row.storeId))
   ) {
-    return { error: "Sem acesso." };
+    return { error: "No access." };
   }
 
   await OperationTask.updateOne({ _id: row._id }, { $set: { deletedAt: new Date() } });

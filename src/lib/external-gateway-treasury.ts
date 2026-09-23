@@ -67,9 +67,9 @@ export function isExplicitExternalPaymentGateway(
 }
 
 /**
- * Encomendas a projectar como gateway externo (evita double-count com Shopify Payments).
- * Loja mista: exclui `feesSource: real` (já entram nos payouts Shopify) e gateway
- * `shopify_payments`. Encomendas com gateway null + taxa estimada são Stripe/PayPal
+ * Orders a projectar como gateway externo (evita double-count com Shopify Payments).
+ * Store mista: exclui `feesSource: real` (já entram nos payouts Shopify) e gateway
+ * `shopify_payments`. Orders com gateway null + taxa estimada são Stripe/PayPal
  * até o sync gravar o gateway — têm de contar na projeção externa.
  */
 export function externalGatewayOrderFilter(shopifyPaymentsActive: boolean) {
@@ -82,8 +82,8 @@ export function externalGatewayOrderFilter(shopifyPaymentsActive: boolean) {
 
 /**
  * Projecta entradas de gateway externo (Multibanco, PayPal, etc.):
- * cada encomenda paga cai na conta N dias úteis após a data da venda.
- * Com Shopify Payments activo, só encomendas com taxa estimada (gateway externo).
+ * cada order paga cai na conta N dias úteis após a data da venda.
+ * Com Shopify Payments activo, só orders com taxa estimada (gateway externo).
  */
 export async function buildExternalGatewayTreasury(
   storeId: Types.ObjectId,

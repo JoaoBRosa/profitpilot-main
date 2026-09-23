@@ -69,11 +69,11 @@ function fmtMoney(v: number, currency: string): string {
 }
 
 function statusLabel(status: CampaignDecisionStatus): string {
-  if (status === "kill") return "Pausar";
-  if (status === "pause") return "Pausar";
+  if (status === "kill") return "Pause";
+  if (status === "pause") return "Pause";
   if (status === "scale") return "Scale";
-  if (status === "testing") return "Em teste";
-  return "Manter";
+  if (status === "testing") return "In test";
+  return "Hold";
 }
 
 function classifyBucket(
@@ -107,22 +107,22 @@ function decideStatus(
     return {
       status: "testing",
       reason: last
-        ? `Sem gasto desde ${last} — ciclo interrompido, aguarda retoma antes de decidir.`
-        : "Ciclo de gasto interrompido — aguarda retoma antes de decidir.",
+        ? `No spend since ${last} — cycle interrupted, wait for it to resume before deciding.`
+        : "Spend cycle interrupted — wait for it to resume before deciding.",
     };
   }
 
   if (!hasFullWindow) {
     return {
       status: "testing",
-      reason: `${spendDays}/${required} dias consecutivos com gasto — aguarda janela completa antes de decidir.`,
+      reason: `${spendDays}/${required} consecutive days with spend — wait for the full window before deciding.`,
     };
   }
 
   if (bucket === "no_conversions") {
     return {
       status: "kill",
-      reason: `${required} dias com gasto e zero vendas — pausa a campanha.`,
+      reason: `${required} days with spend and zero sales — pause the campaign.`,
     };
   }
 
@@ -130,18 +130,18 @@ function decideStatus(
     if (isRoasClearlyBelowBer(roas, ber)) {
       return {
         status: "pause",
-        reason: `ROAS ${fmtRoas(roas)} claramente abaixo do BER (${fmtRoas(ber)}) — prejuízo consistente.`,
+        reason: `ROAS ${fmtRoas(roas)} clearly below BER (${fmtRoas(ber)}) — consistent loss.`,
       };
     }
     return {
       status: "maintain",
-      reason: `ROAS ${fmtRoas(roas)} perto do BER (${fmtRoas(ber)}) — ainda aceitável, pode melhorar.`,
+      reason: `ROAS ${fmtRoas(roas)} near BER (${fmtRoas(ber)}) — still acceptable, it can improve.`,
     };
   }
 
   return {
     status: "scale",
-    reason: `ROAS ${fmtRoas(roas)} acima do BER (${fmtRoas(ber)}) — candidata a aumentar budget.`,
+    reason: `ROAS ${fmtRoas(roas)} above BER (${fmtRoas(ber)}) — candidate to raise budget.`,
   };
 }
 
@@ -155,23 +155,23 @@ function buildAgentBrief(input: {
   const { row } = input;
   const action =
     row.status === "kill" || row.status === "pause"
-      ? "Recomendação: pausar"
+      ? "Recommendation: pause"
       : row.status === "scale"
-        ? "Recomendação: escalar budget"
+        ? "Recommendation: scale budget"
         : row.status === "testing"
-          ? "Recomendação: aguardar mais dias com gasto"
-          : "Recomendação: manter";
+          ? "Recommendation: wait for more days with spend"
+          : "Recommendation: hold";
 
   const conv =
     row.conversions <= 0
-      ? "não converteu (0 vendas)"
+      ? "did not convert (0 sales)"
       : `${row.conversions} venda${row.conversions === 1 ? "" : "s"}`;
 
   return [
-    `Loja: ${input.storeName}`,
+    `Store: ${input.storeName}`,
     `Ad account: ${input.adAccountName} (${input.platformLabel})`,
     `Campanha: ${row.name}`,
-    `Janela: últimos ${row.spendDays}/${row.spendDaysRequired} dias consecutivos com gasto`,
+    `Window: last ${row.spendDays}/${row.spendDaysRequired} consecutive days with spend`,
     `Gasto: ${fmtMoney(row.spend, input.currency)} · ${conv} · ROAS ${row.roas}`,
     action,
     row.reason,
@@ -391,23 +391,23 @@ const VIEW_SECTION_META: Record<
   { title: string; description: string }
 > = {
   pause: {
-    title: "Pausar — enviar ao media buyer",
+    title: "Pause — send to the media buyer",
     description:
-      "Sem vendas ou ROAS abaixo do break-even (BER) com janela completa. Copia a mensagem em inglês.",
+      "No sales or ROAS below break-even (BER) with a full window. Copy the English message.",
   },
   testing: {
-    title: "Em teste",
+    title: "In test",
     description:
-      "Ainda a acumular dias consecutivos com gasto, ou o ciclo foi interrompido (sem spend recente).",
+      "Still accumulating consecutive days with spend, or the cycle was interrupted (no recent spend).",
   },
   performing: {
-    title: "A performar",
-    description: "ROAS acima do BER — candidatas a aumentar budget.",
+    title: "Performing",
+    description: "ROAS above BER — candidates to raise budget.",
   },
   watch: {
-    title: "Perto do break-even",
+    title: "Near break-even",
     description:
-      "ROAS no BER ou ligeiramente abaixo — ainda aceitável, pode melhorar antes de pausar.",
+      "ROAS at BER or slightly below — still acceptable, it can improve before pausing.",
   },
 };
 
@@ -453,7 +453,7 @@ export async function buildCampaignDecisionAnalysis(input: {
     const campaignStatus = latestStatus?.status ?? "";
     const campaignStatusLabel =
       latestStatus?.statusLabel ||
-      (isPausedCampaignStatus(campaignStatus) ? "Pausada" : "Activa");
+      (isPausedCampaignStatus(campaignStatus) ? "Paused" : "Active");
     const isPaused = isPausedCampaignStatus(campaignStatus);
     const spendWindow = buildContiguousSpendWindow(
       series.spendDays,

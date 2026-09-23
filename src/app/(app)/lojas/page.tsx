@@ -23,7 +23,7 @@ const statusCls: Record<string, string> = {
   archived: "text-muted-foreground",
 };
 
-export default async function LojasPage() {
+export default async function StoresPage() {
   const user = await getCurrentUser();
   if (!user) return null;
   await connectToDatabase();

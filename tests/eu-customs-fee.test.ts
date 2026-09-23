@@ -47,7 +47,7 @@ describe("eu-customs-countries", () => {
 });
 
 describe("eu-customs-fee — regras", () => {
-  it("taxa fixa 3 EUR por encomenda UE", () => {
+  it("taxa fixa 3 EUR por order UE", () => {
     assert.equal(EU_CUSTOMS_FEE_PER_ORDER_EUR, 3);
   });
 
@@ -78,17 +78,17 @@ describe("eu-customs-fee — regras", () => {
     );
   });
 
-  it("país das sessões UE → todas as encomendas", () => {
+  it("session country UE → todas as orders", () => {
     assert.equal(resolveEuCustomsFeeOrderScope("BE"), "all_paid_orders");
     assert.equal(resolveEuCustomsFeeOrderScope("PT"), "all_paid_orders");
   });
 
-  it("país das sessões fora UE → nenhuma encomenda", () => {
+  it("session country fora UE → nenhuma order", () => {
     assert.equal(resolveEuCustomsFeeOrderScope("US"), "none");
     assert.equal(resolveEuCustomsFeeOrderScope("GB"), "none");
   });
 
-  it("país das sessões vazio → fallback por envio", () => {
+  it("session country vazio → fallback por envio", () => {
     assert.equal(resolveEuCustomsFeeOrderScope(null), "eu_shipping_only");
     assert.equal(resolveEuCustomsFeeOrderScope(""), "eu_shipping_only");
   });
@@ -99,7 +99,7 @@ describe("eu-customs-fee — regras", () => {
     assert.equal(normalizeOrderFulfillmentStatus(" FULFILLED "), "fulfilled");
   });
 
-  it("taxa conta no dia; sync reverte cancelada/reembolsada sem envio", () => {
+  it("taxa conta no dia; sync reverte cancelada/reembolsada without shipment", () => {
     assert.equal(
       shouldRevertUnshippedProductCogs({
         fulfillmentStatus: "unfulfilled",
@@ -125,7 +125,7 @@ describe("eu-customs-fee — regras", () => {
     );
   });
 
-  it("filtro elegível exclui canceladas/reembolsadas sem envio", () => {
+  it("filtro elegível exclui canceladas/reembolsadas without shipment", () => {
     const filter = mergeEuCustomsEligibleOrderFilter({ storeId: "x" });
     assert.ok(filter.$nor);
     assert.equal(Array.isArray(filter.$nor), true);

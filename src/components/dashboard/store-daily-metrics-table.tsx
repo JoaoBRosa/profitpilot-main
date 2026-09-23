@@ -11,7 +11,7 @@ function NoteIcon({
   preview?: string;
 }) {
   return (
-    <span title={preview ? `Nota: ${preview}` : "Ver nota do dia"}>
+    <span title={preview ? `Note: ${preview}` : "Ver nota do dia"}>
       <ScopeLink
         href={`/notas?store=${encodeURIComponent(storeId)}`}
         className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-muted hover:text-accent"
@@ -70,7 +70,7 @@ export function StoreDailyMetricsTable({
   if (rows.length === 0) {
     return (
       <p className="p-4 text-sm text-muted-foreground sm:p-5">
-        Sem dados neste período.
+        No data in this period.
       </p>
     );
   }
@@ -82,14 +82,14 @@ export function StoreDailyMetricsTable({
         <table className="w-full min-w-[960px] text-sm">
           <thead>
             <tr className="text-left text-xs font-medium text-muted-foreground">
-              <th className="px-5 py-3">Dia</th>
-              {storeUrl && <th className="px-5 py-3">Loja</th>}
+              <th className="px-5 py-3">Day</th>
+              {storeUrl && <th className="px-5 py-3">Store</th>}
               <th className="px-5 py-3 text-right">REV</th>
               <th className="px-5 py-3 text-right">COGS</th>
               <th className="px-5 py-3 text-right">Refunds</th>
               <th className="px-5 py-3 text-right">Ad Spend</th>
               <th className="px-5 py-3 text-right">Net Profit</th>
-              <th className="px-5 py-3 text-right">Sessões</th>
+              <th className="px-5 py-3 text-right">Sessions</th>
               <th className="px-5 py-3 text-right">ATC %</th>
               <th className="px-5 py-3 text-right">Checkout %</th>
               <th className="px-5 py-3 text-right">CVR %</th>
@@ -171,7 +171,7 @@ export function StoreDailyMetricsTable({
               <MetricValue label="Ad spend" value={row.adSpend} />
               <MetricValue label="Refunds" value={row.refunds} />
               <MetricValue
-                label="Sessões"
+                label="Sessions"
                 value={
                   row.sessions != null
                     ? row.sessions.toLocaleString("pt-PT")

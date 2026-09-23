@@ -28,8 +28,8 @@ function DataWarningsContent({
   const cogsText =
     missingCogsMessage ||
     (missingCogsCount === 1
-      ? "1 entrada de COGS em falta neste período."
-      : `${missingCogsCount} entradas de COGS em falta neste período.`);
+      ? "1 missing COGS entry in this period."
+      : `${missingCogsCount} missing COGS entries in this period.`);
 
   return (
     <div className="space-y-1">
@@ -48,13 +48,13 @@ function DataWarningsContent({
       {missingAdSpendDays > 0 && (
         <p className="text-sm text-muted-foreground">
           {missingAdSpendDays === 1
-            ? "1 dia sem ad spend registado."
-            : `${missingAdSpendDays} dias sem ad spend registado.`}{" "}
+            ? "1 day without recorded ad spend."
+            : `${missingAdSpendDays} days without recorded ad spend.`}{" "}
           <Link
             href={adsHref}
             className="font-medium text-accent hover:underline"
           >
-            Preencher anúncios
+            Fill in ads
           </Link>
         </p>
       )}

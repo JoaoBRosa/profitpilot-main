@@ -94,10 +94,10 @@ export function OtherIncomePanel({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold">Outras receitas</h2>
+        <h2 className="text-lg font-semibold">Other income</h2>
         <p className="text-sm text-muted-foreground">
-          Créditos, afiliados ou reembolsos de fornecedor — entram no P&L como
-          lucro, não como despesa negativa.
+          Credits, affiliates or supplier refunds — they enter P&L as
+          profit, not as a negative expense.
         </p>
       </div>
 
@@ -115,7 +115,7 @@ export function OtherIncomePanel({
           action={addAction}
           className="space-y-4 rounded-lg border border-border bg-background p-4"
         >
-          <p className="text-sm font-medium">Nova receita</p>
+          <p className="text-sm font-medium">New income</p>
 
           {addState.error && (
             <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
@@ -124,7 +124,7 @@ export function OtherIncomePanel({
           )}
           {addState.ok && (
             <p className="rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-sm text-positive">
-              Receita registada. Entra no lucro do período.
+              Income recorded. It counts in profit for the period.
             </p>
           )}
 
@@ -136,8 +136,8 @@ export function OtherIncomePanel({
           />
 
           <IncomeSubmitButton
-            idleLabel="Adicionar receita"
-            pendingLabel="A guardar…"
+            idleLabel="Add income"
+            pendingLabel="Saving…"
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
           />
         </form>
@@ -145,13 +145,13 @@ export function OtherIncomePanel({
 
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Ainda não há outras receitas. O lucro só inclui vendas Shopify até
-          adicionares créditos ou receitas extra aqui.
+          No other income yet. Profit only includes Shopify sales until you
+          add credits or extra income here.
         </p>
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nenhuma receita corresponde ao período ({periodFilter.label}) ou ao
-          filtro seleccionado.
+          No income matches the period ({periodFilter.label}) ou ao
+          filtro selected.
         </p>
       ) : (
         <>
@@ -159,12 +159,12 @@ export function OtherIncomePanel({
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="text-left text-xs font-medium text-muted-foreground">
-                  <th className="pb-2 pr-3">Nome</th>
+                  <th className="pb-2 pr-3">Name</th>
                   <th className="pb-2 pr-3">Categoria</th>
-                  <th className="pb-2 pr-3">Âmbito</th>
+                  <th className="pb-2 pr-3">Scope</th>
                   <th className="pb-2 pr-3 text-right">Valor</th>
-                  <th className="pb-2 pr-3">Frequência</th>
-                  <th className="pb-2 pr-3">Vigência</th>
+                  <th className="pb-2 pr-3">Frequency</th>
+                  <th className="pb-2 pr-3">Validity</th>
                   {canEdit && <th className="pb-2" />}
                 </tr>
               </thead>
@@ -350,7 +350,7 @@ function IncomeEditForm({
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="incomeId" value={row.id} />
-      <p className="text-sm font-medium">Editar receita</p>
+      <p className="text-sm font-medium">Edit income</p>
 
       {state.error && (
         <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
@@ -367,8 +367,8 @@ function IncomeEditForm({
 
       <div className="flex flex-wrap gap-2">
         <IncomeSubmitButton
-          idleLabel="Guardar alterações"
-          pendingLabel="A guardar…"
+          idleLabel="Save changes"
+          pendingLabel="Saving…"
           className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
         />
         <button
@@ -376,7 +376,7 @@ function IncomeEditForm({
           onClick={onDone}
           className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
         >
-          Cancelar
+          Cancel
         </button>
       </div>
     </form>
@@ -398,9 +398,9 @@ function IncomeFilterBar({
 }) {
   const chips: { id: FrequencyFilter; label: string }[] = [
     { id: "all", label: "Todas" },
-    { id: "one-time", label: "Pontual" },
-    { id: "monthly", label: "Mensal" },
-    { id: "yearly", label: "Anual" },
+    { id: "one-time", label: "One-off" },
+    { id: "monthly", label: "Monthly" },
+    { id: "yearly", label: "Yearly" },
   ];
 
   return (
@@ -466,14 +466,14 @@ function IncomeFormFields({
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
         <label className={labelCls} htmlFor={`${idPrefix}-name`}>
-          Nome
+          Name
         </label>
         <input
           id={`${idPrefix}-name`}
           name="name"
           required
           maxLength={120}
-          placeholder="Ex.: Crédito Google Ads"
+          placeholder="e.g. Google Ads credit"
           className={inputCls}
           defaultValue={values?.name}
         />
@@ -497,7 +497,7 @@ function IncomeFormFields({
       </div>
       <div>
         <label className={labelCls} htmlFor={`${idPrefix}-store`}>
-          Âmbito
+          Scope
         </label>
         <select
           id={`${idPrefix}-store`}
@@ -529,7 +529,7 @@ function IncomeFormFields({
       </div>
       <div>
         <label className={labelCls} htmlFor={`${idPrefix}-currency`}>
-          Moeda
+          Currency
         </label>
         <select
           id={`${idPrefix}-currency`}
@@ -546,7 +546,7 @@ function IncomeFormFields({
       </div>
       <div>
         <label className={labelCls} htmlFor={`${idPrefix}-frequency`}>
-          Frequência
+          Frequency
         </label>
         <select
           id={`${idPrefix}-frequency`}
@@ -563,7 +563,7 @@ function IncomeFormFields({
       </div>
       <div>
         <label className={labelCls} htmlFor={`${idPrefix}-start`}>
-          Desde
+          From
         </label>
         <input
           id={`${idPrefix}-start`}
@@ -576,7 +576,7 @@ function IncomeFormFields({
       </div>
       <div>
         <label className={labelCls} htmlFor={`${idPrefix}-end`}>
-          Até (opcional)
+          Until (optional)
         </label>
         <input
           id={`${idPrefix}-end`}
@@ -608,7 +608,7 @@ function IncomeRowActions({
           type="button"
           onClick={onCancelEdit}
           className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
-          title="Fechar edição"
+          title="Close editing"
         >
           <X className="h-4 w-4" />
         </button>
@@ -617,7 +617,7 @@ function IncomeRowActions({
           type="button"
           onClick={onEdit}
           className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-          title="Editar receita"
+          title="Edit income"
         >
           <Pencil className="h-4 w-4" />
         </button>
@@ -648,7 +648,7 @@ function DeleteSubmitButton() {
       type="submit"
       disabled={pending}
       className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-negative disabled:opacity-50"
-      title="Remover receita"
+      title="Remove income"
     >
       <Trash2 className="h-4 w-4" />
     </button>

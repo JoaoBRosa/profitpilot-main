@@ -100,7 +100,7 @@ export async function buildWorkspaceAlerts(
       alerts.push({
         id: `sync-${sid}`,
         severity: "critical",
-        title: "Falha na sincronização",
+        title: "Sync failed",
         description: store.lastSyncError,
         href: `/lojas?${qs}`,
         storeId: sid,
@@ -112,7 +112,7 @@ export async function buildWorkspaceAlerts(
       alerts.push({
         id: `sessions-${sid}`,
         severity: "warning",
-        title: "Sessões / funil em falta",
+        title: "Missing sessions / funnel",
         description: store.lastSessionMetricsError,
         href: `/definicoes?${qs}`,
         storeId: sid,
@@ -124,7 +124,7 @@ export async function buildWorkspaceAlerts(
       alerts.push({
         id: `payouts-${sid}`,
         severity: "warning",
-        title: "Payouts não sincronizados",
+        title: "Payouts not synced",
         description: store.payoutsError,
         href: `/payouts?${qs}`,
         storeId: sid,
@@ -140,8 +140,8 @@ export async function buildWorkspaceAlerts(
       alerts.push({
         id: `adspend-${summary.storeId}`,
         severity: "warning",
-        title: "Ad spend em falta",
-        description: `${summary.missingCount} ${summary.missingCount === 1 ? "dia sem valor" : "dias sem valor"} registado${summary.missingCount === 1 ? "" : "s"}.`,
+        title: "Missing ad spend",
+        description: `${summary.missingCount} ${summary.missingCount === 1 ? "day without an amount" : "days without an amount"} recorded.`,
         href: `/anuncios?${qs}`,
         storeId: summary.storeId,
         storeName: summary.storeName,
@@ -164,8 +164,8 @@ export async function buildWorkspaceAlerts(
       alerts.push({
         id: `cogs-${sid}`,
         severity: "warning",
-        title: "COGS incompletos",
-        description: `${detail}${cogsMode === "shopify" || cogsMode === "variant" ? " nos últimos 30 dias" : ""} — o lucro pode estar superestimado.`,
+        title: "Incomplete COGS",
+        description: `${detail}${cogsMode === "shopify" || cogsMode === "variant" ? " in the last 30 days" : ""} — profit may be overstated.`,
         href: `/cogs?${qs}`,
         storeId: sid,
         storeName: store.name,
@@ -189,8 +189,8 @@ export async function buildWorkspaceAlerts(
       alerts.push({
         id: `loss-${sid}-${yesterdayKey}`,
         severity: "info",
-        title: "Lucro negativo ontem",
-        description: `Net Profit abaixo de zero no dia ${yesterdayKey.split("-").reverse().join("/")}.`,
+        title: "Negative profit yesterday",
+        description: `Net profit below zero on ${yesterdayKey.split("-").reverse().join("/")}.`,
         href: `/metricas?${qs}`,
         storeId: sid,
         storeName: store.name,
@@ -225,9 +225,9 @@ export async function buildWorkspaceAlerts(
         severity,
         title:
           rate >= chargebackRateMax
-            ? "Chargeback rate acima do limite"
-            : "Chargeback rate elevado",
-        description: `${rate.toFixed(2).replace(".", ",")}% nos últimos 30 dias (meta: ≤ ${chargebackRateMax.toFixed(2).replace(".", ",")}%). ${disputes30} disputa${disputes30 === 1 ? "" : "s"} em ${orders30} encomendas.`,
+            ? "Chargeback rate above the limit"
+            : "High chargeback rate",
+        description: `${rate.toFixed(2).replace(".", ",")}% in the last 30 days (target: ≤ ${chargebackRateMax.toFixed(2).replace(".", ",")}%). ${disputes30} dispute${disputes30 === 1 ? "" : "s"} on ${orders30} orders.`,
         href: `/chargebacks?${qs}`,
         storeId: sid,
         storeName: store.name,
@@ -253,10 +253,10 @@ export async function buildWorkspaceAlerts(
     alerts.push({
       id: `adaccount-${String(acc._id)}`,
       severity: "warning",
-      title: "Conta de ads com erro",
+      title: "Ad account error",
       description:
         acc.lastSyncError ??
-        "A sincronização de ad spend falhou — verifica o token Meta.",
+        "Ad spend sync failed — check the Meta token.",
       href: `/anuncios?${qs}#contas-ads`,
       storeId: sid,
       storeName: store.name,
@@ -334,9 +334,9 @@ export async function buildWorkspaceAlerts(
         severity,
         title:
           margin < netMarginMin
-            ? "Margem abaixo do mínimo"
+            ? "Margin below the minimum"
             : "Margem baixa",
-        description: `${margin.toFixed(1).replace(".", ",")}% nos últimos 30 dias (meta: ≥ ${netMarginMin.toFixed(1).replace(".", ",")}%).`,
+        description: `${margin.toFixed(1).replace(".", ",")}% in the last 30 days (target: ≥ ${netMarginMin.toFixed(1).replace(".", ",")}%).`,
         href: `/metricas?${qs}`,
         storeId: sid,
         storeName: store.name,
@@ -351,9 +351,9 @@ export async function buildWorkspaceAlerts(
         severity,
         title:
           refundRate >= refundRateMax
-            ? "Refund rate acima do limite"
-            : "Refund rate elevado",
-        description: `${refundRate.toFixed(2).replace(".", ",")}% nos últimos 30 dias (meta: ≤ ${refundRateMax.toFixed(2).replace(".", ",")}%).`,
+            ? "Refund rate above the limit"
+            : "High refund rate",
+        description: `${refundRate.toFixed(2).replace(".", ",")}% in the last 30 days (target: ≤ ${refundRateMax.toFixed(2).replace(".", ",")}%).`,
         href: `/reembolsos?${qs}`,
         storeId: sid,
         storeName: store.name,
@@ -366,8 +366,8 @@ export async function buildWorkspaceAlerts(
       alerts.push({
         id: `poas-${sid}`,
         severity,
-        title: poas < poasMin ? "POAS abaixo do mínimo" : "POAS baixo",
-        description: `${poas.toFixed(2).replace(".", ",")} nos últimos 30 dias (meta: ≥ ${poasMin.toFixed(2).replace(".", ",")}).`,
+        title: poas < poasMin ? "POAS below the minimum" : "POAS baixo",
+        description: `${poas.toFixed(2).replace(".", ",")} in the last 30 days (target: ≥ ${poasMin.toFixed(2).replace(".", ",")}).`,
         href: `/metricas?${qs}`,
         storeId: sid,
         storeName: store.name,
@@ -401,8 +401,8 @@ export async function buildWorkspaceAlerts(
       alerts.push({
         id: `anomaly-rev-${sid}`,
         severity: "warning",
-        title: "Queda anómala de receita",
-        description: `Ontem ${formatCurrency(yesterday.revenue, currency)} vs média ${formatCurrency(avgRev, currency)} nos 7 dias anteriores.`,
+        title: "Unusual revenue drop",
+        description: `Yesterday ${formatCurrency(yesterday.revenue, currency)} vs average ${formatCurrency(avgRev, currency)} over the previous 7 days.`,
         href: `/metricas?${qs}`,
         storeId: sid,
         storeName: store.name,
@@ -413,8 +413,8 @@ export async function buildWorkspaceAlerts(
       alerts.push({
         id: `anomaly-profit-${sid}`,
         severity: yesterday.netProfit < 0 ? "critical" : "warning",
-        title: "Lucro abaixo do padrão",
-        description: `Ontem ${formatCurrency(yesterday.netProfit, currency)} vs média ${formatCurrency(avgProfit, currency)}.`,
+        title: "Profit below the usual range",
+        description: `Yesterday ${formatCurrency(yesterday.netProfit, currency)} vs average ${formatCurrency(avgProfit, currency)}.`,
         href: `/metricas?${qs}`,
         storeId: sid,
         storeName: store.name,

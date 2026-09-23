@@ -1,18 +1,18 @@
 /**
- * Períodos do dashboard — partilhado entre cliente e servidor.
+ * Periods do dashboard — partilhado entre cliente e servidor.
  * URL: `?period=30d` | `?from=&to=` | `?dates=YYYY-MM-DD,YYYY-MM-DD`
  */
 
 export const PERIOD_PRESETS = [
-  { id: "today", label: "Hoje" },
-  { id: "yesterday", label: "Ontem" },
-  { id: "5d", label: "Últimos 5 dias" },
-  { id: "7d", label: "Últimos 7 dias" },
-  { id: "30d", label: "Últimos 30 dias" },
-  { id: "month", label: "Este mês" },
-  { id: "90d", label: "Últimos 3 meses" },
-  { id: "ytd", label: "Este ano" },
-  { id: "365d", label: "Últimos 12 meses" },
+  { id: "today", label: "Today" },
+  { id: "yesterday", label: "Yesterday" },
+  { id: "5d", label: "Last 5 days" },
+  { id: "7d", label: "Last 7 days" },
+  { id: "30d", label: "Last 30 days" },
+  { id: "month", label: "This month" },
+  { id: "90d", label: "Last 3 months" },
+  { id: "ytd", label: "This year" },
+  { id: "365d", label: "Last 12 months" },
 ] as const;
 
 export type PeriodPresetId = (typeof PERIOD_PRESETS)[number]["id"];
@@ -37,7 +37,7 @@ export type ResolvedPeriod = {
   prevLabel: string;
   /** Dias exatos quando `preset === "dates"`. */
   specificDates?: string[];
-  /** Período anterior (mesmos dias −7) para comparação. */
+  /** Period anterior (mesmos dias −7) para comparação. */
   prevSpecificDates?: string[];
   /**
    * Dias civis YYYY-MM-DD do intervalo (quando resolvido com fuso da loja).
@@ -131,7 +131,7 @@ const MONTH_AXIS_LABELS = [
 
 export type ChartAxisGranularity = "day" | "month";
 
-/** Períodos longos (≥45 dias) usam meses no eixo X; curtos mantêm o dia. */
+/** Periods longos (≥45 dias) usam meses no eixo X; curtos mantêm o dia. */
 export function resolveChartAxisGranularity(dayCount: number): ChartAxisGranularity {
   return dayCount >= 45 ? "month" : "day";
 }
@@ -586,8 +586,8 @@ export function shortPeriodLabel(period: ResolvedPeriod): string {
   }
   const preset = PERIOD_PRESETS.find((p) => p.id === period.preset);
   if (preset?.id === "5d") return "5 dias";
-  if (preset?.id === "7d") return "7 dias";
-  if (preset?.id === "30d") return "30 dias";
+  if (preset?.id === "7d") return "7 days";
+  if (preset?.id === "30d") return "30 days";
   if (preset?.id === "90d") return "3 meses";
   if (preset?.id === "365d") return "12 meses";
   return preset?.label ?? period.label;

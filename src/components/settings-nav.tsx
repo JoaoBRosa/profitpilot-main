@@ -3,13 +3,13 @@
 import { cn } from "@/lib/utils";
 
 const links = [
-  { id: "conta", label: "Conta" },
+  { id: "conta", label: "Account" },
   { id: "convites", label: "Convites" },
   { id: "convidar", label: "Convidar" },
   { id: "meus-workspaces", label: "Workspaces" },
   { id: "workspace-activo", label: "Workspace activo" },
   { id: "equipa", label: "Equipa" },
-  { id: "lojas", label: "Lojas" },
+  { id: "lojas", label: "Stores" },
   { id: "capital-negocio", label: "Capital" },
   { id: "lojas-workspaces", label: "Mover lojas" },
 ] as const;
@@ -35,7 +35,7 @@ export function SettingsNav({
 
   return (
     <nav
-      aria-label="Secções de definições"
+      aria-label="Settings sections"
       className="sticky top-14 z-30 -mx-3 flex gap-2 overflow-x-auto border-b border-border bg-background/95 px-3 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:rounded-lg sm:border sm:p-3"
     >
       {visible.map((l) => (

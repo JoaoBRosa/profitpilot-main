@@ -20,8 +20,8 @@ import { convertToBaseCurrency } from "@/lib/fx";
 import { formatCurrency, formatPercent } from "@/lib/utils";
 
 const STATUS_LABELS: Record<string, string> = {
-  needs_response: "Resposta necessária",
-  under_review: "Em análise",
+  needs_response: "Reply needed",
+  under_review: "In review",
   charge_refunded: "Reembolsado",
   accepted: "Aceite",
   won: "Ganho",

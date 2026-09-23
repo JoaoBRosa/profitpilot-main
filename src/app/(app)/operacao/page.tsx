@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { roleRank } from "@/lib/rbac";
 import { buildOperationsTodayHub } from "@/lib/operation-today";
 
-export const metadata: Metadata = { title: "Hoje · Operação" };
+export const metadata: Metadata = { title: "Today · Operations" };
 
 export default async function OperacaoPage({
   searchParams,

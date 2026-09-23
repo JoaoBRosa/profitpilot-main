@@ -25,7 +25,7 @@ export function StoreCashFlowSection({
   periodFilter?: PeriodDateKeys;
 }) {
   const entries = [
-    { label: "Saldo inicial", value: cash.startingBalanceFmt, tone: "" },
+    { label: "Starting balance", value: cash.startingBalanceFmt, tone: "" },
     ...(cash.receivedSource === "mixed"
       ? [
           {
@@ -59,7 +59,7 @@ export function StoreCashFlowSection({
         ]
       : []),
     { label: "COGS", value: `−${cash.outflowsCogsFmt}`, tone: "text-negative" },
-    { label: "Envio", value: `−${cash.outflowsShippingFmt}`, tone: "text-negative" },
+    { label: "Shipping", value: `−${cash.outflowsShippingFmt}`, tone: "text-negative" },
     { label: "Ad Spend", value: `−${cash.outflowsAdSpendFmt}`, tone: "text-negative" },
     ...(cash.outflowsOpEx > 0
       ? [
@@ -91,9 +91,9 @@ export function StoreCashFlowSection({
       {!embedded && (
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">Caixa da loja</h2>
+            <h2 className="text-lg font-semibold">Store cash</h2>
             <p className="text-sm text-muted-foreground">
-              Desde {cash.sinceLabel}
+              From {cash.sinceLabel}
               {cash.startingBalanceDate
                 ? ` · saldo inicial em ${new Date(cash.startingBalanceDate).toLocaleDateString("pt-PT")}`
                 : ""}
@@ -106,7 +106,7 @@ export function StoreCashFlowSection({
               className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
             >
               <Settings className="h-4 w-4" />
-              Saldo inicial
+              Starting balance
             </ScopeLink>
             <ScopeLink
               href={`${settingsHref}#capital-negocio`}
@@ -118,7 +118,7 @@ export function StoreCashFlowSection({
               href={treasuryHref}
               className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
             >
-              Ver tesouraria
+              See cash
             </ScopeLink>
           </div>
         </div>
@@ -131,13 +131,13 @@ export function StoreCashFlowSection({
             className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
           >
             <Settings className="h-4 w-4" />
-            Saldo inicial
+            Starting balance
           </ScopeLink>
           <ScopeLink
             href={treasuryHref}
             className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
           >
-            Ver tesouraria
+            See cash
           </ScopeLink>
         </div>
       )}
@@ -152,14 +152,14 @@ export function StoreCashFlowSection({
 
       {cash.payoutsError && (
         <p className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning">
-          Payouts incompletos — sincroniza a loja para actualizar entradas.
+          Incomplete payouts — sync the store to update inflows.
         </p>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="rounded-lg border border-border bg-surface p-4 sm:p-5">
           <p className="text-[13px] font-medium text-muted-foreground">
-            Saldo em conta
+            Account balance
           </p>
           <p
             className={`mt-1 text-2xl font-semibold tabular-nums ${cash.cashOnHand >= 0 ? "text-positive" : "text-negative"}`}
@@ -169,7 +169,7 @@ export function StoreCashFlowSection({
             {cash.cashOnHandFmt}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Inicial + recebido + capital − COGS − envio − ads − despesas −
+            Starting + received + capital − COGS − shipping − ads − expenses −
             levantamentos
           </p>
         </div>
@@ -185,7 +185,7 @@ export function StoreCashFlowSection({
             {cash.shopifyPendingFmt}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Por liquidar + payouts agendados/a caminho (sem double-count)
+            Unsettled + scheduled/on-the-way payouts (no double-count)
           </p>
         </div>
         <div className="rounded-lg border border-border bg-surface p-4 sm:p-5">
@@ -207,14 +207,14 @@ export function StoreCashFlowSection({
             {cash.outflowsTotalFmt}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            COGS, envio, ads e despesas
+            COGS, shipping, ads and expenses
           </p>
         </div>
       </div>
 
       <CollapsibleSection
         title="Movimento de caixa"
-        description="Entradas e saídas desde o saldo inicial."
+        description="Inflows and outflows since the starting balance."
         flush
       >
         <div className="divide-y divide-border">
@@ -233,7 +233,7 @@ export function StoreCashFlowSection({
             </div>
           ))}
           <div className="flex items-center justify-between bg-muted px-4 py-3 sm:px-5">
-            <span className="text-sm font-semibold">Saldo em conta</span>
+            <span className="text-sm font-semibold">Account balance</span>
             <span
               className={`text-sm font-semibold tabular-nums ${cash.cashOnHand >= 0 ? "text-positive" : "text-negative"}`}
               title={cash.cashOnHandTitle}
@@ -250,11 +250,11 @@ export function StoreCashFlowSection({
           title={
             periodFilter
               ? `Payouts recebidos · ${periodFilter.label}`
-              : "Últimos payouts recebidos"
+              : "Latest payouts received"
           }
           description={
             periodFilter
-              ? `${receivedInPeriod.length} entradas no período seleccionado.`
+              ? `${receivedInPeriod.length} entries in the selected period.`
               : `${cash.receivedByDay.length} entradas recentes.`
           }
           flush
@@ -275,7 +275,7 @@ export function StoreCashFlowSection({
           {!periodFilter && cash.receivedByDay.length > 8 && (
             <p className="border-t border-border px-4 py-3 text-center text-xs text-muted-foreground sm:px-5">
               <Link href={treasuryHref} className="font-medium hover:underline">
-                Ver todos em Tesouraria
+                Ver todos em Cash
               </Link>
             </p>
           )}
@@ -283,8 +283,8 @@ export function StoreCashFlowSection({
       )}
 
       <p className="text-xs text-muted-foreground">
-        Caixa ≠ lucro. O lucro abaixo é do período seleccionado; o saldo em conta
-        acumula desde o início da loja. Taxas Shopify já vêm líquidas nos payouts.
+        Cash ≠ profit. Profit below is for the selected period; the account balance
+        accumulates from the store’s start. Shopify fees already come net in payouts.
       </p>
     </div>
   );

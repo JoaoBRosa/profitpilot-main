@@ -36,7 +36,7 @@ function orderFeesBase(order: OrderMerchantPayoutFields): number {
   return num(order.fees) * orderFxRate(order);
 }
 
-/** Valor líquido que entra na conta (total − reembolsos − taxas). */
+/** Net amount que entra na conta (total − reembolsos − taxas). */
 export function orderMerchantPayoutBase(order: OrderMerchantPayoutFields): number {
   const fx = orderFxRate(order);
   const total = num(order.totalPrice) * fx;

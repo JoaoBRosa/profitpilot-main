@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PesquisaClient } from "./pesquisa-client";
+import { ResearchClient } from "./pesquisa-client";
 import { getCurrentUser } from "@/lib/auth";
 import { roleRank } from "@/lib/rbac";
 import { listResearchItems } from "@/lib/research";
 import type { ResearchKind, ResearchStatus } from "@/lib/research-types";
 
 export const metadata: Metadata = {
-  title: "Pesquisa PR · ProfitPilot",
+  title: "Product research · ProfitPilot",
 };
 
-export default async function PesquisaPage({
+export default async function ResearchPage({
   searchParams,
 }: {
   searchParams: Promise<{
@@ -47,7 +47,7 @@ export default async function PesquisaPage({
   const canEdit = roleRank(user.role) >= roleRank("editor");
 
   return (
-    <PesquisaClient
+    <ResearchClient
       rows={rows}
       canEdit={canEdit}
       initialQ={sp.q ?? ""}

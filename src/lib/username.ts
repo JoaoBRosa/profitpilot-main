@@ -6,7 +6,7 @@ export function isEmailLike(value: string): boolean {
   return value.includes("@");
 }
 
-/** Normaliza identificador de utilizador (sem @ inicial). */
+/** Normaliza identificador de user (sem @ inicial). */
 export function normalizeUsername(value: string): string {
   return value.trim().toLowerCase().replace(/^@+/, "");
 }
@@ -54,7 +54,7 @@ export type RegistrationContact = {
   email?: string;
 };
 
-/** Registo: pelo menos um de email ou utilizador. */
+/** Registo: pelo menos um de email ou user. */
 export function parseRegistrationContact(
   username: string,
   email: string,

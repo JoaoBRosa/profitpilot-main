@@ -62,7 +62,7 @@ export async function buildProductReportBlock(
   const failedList = failed.join(", ");
 
   if (testingNow) lines.push(`PRODUTOS A TESTAR: ${testingNow}`);
-  if (testedList) lines.push(`PRODUTOS JÁ TESTADOS: ${testedList}`);
+  if (testedList) lines.push(`TESTED PRODUCTS: ${testedList}`);
   if (failedList) lines.push(`PRODUTOS FALHADOS: ${failedList}`);
 
   return { lines, testingNow, testedList, failedList };

@@ -103,15 +103,15 @@ function CampaignTotalsKpis({
       value: totals.clicks.toLocaleString("pt-PT"),
     },
     {
-      label: "CPC médio",
+      label: "Avg CPC",
       value: fmtMetric(totals.cpc, ` ${totals.currency}`),
     },
     {
-      label: "CPM médio",
+      label: "Avg CPM",
       value: fmtMetric(totals.cpm, ` ${totals.currency}`),
     },
     {
-      label: "CTR médio",
+      label: "Avg CTR",
       value: fmtMetric(totals.ctr, "%"),
     },
     {
@@ -138,8 +138,8 @@ function CampaignTotalsKpis({
 }
 
 function StatusBadge({ label }: { label: string }) {
-  const active = label === "Activa";
-  const paused = label === "Pausada";
+  const active = label === "Active";
+  const paused = label === "Paused";
   return (
     <span
       className={cn(
@@ -168,7 +168,7 @@ async function fetchCampaigns(
       cache: "no-store",
     },
   );
-  if (!res.ok) throw new Error("Falha ao carregar campanhas.");
+  if (!res.ok) throw new Error("Failed to load campaigns.");
   return res.json();
 }
 
@@ -289,25 +289,25 @@ export function CampaignsPanel({
                         ? ` · ${data.daysWithData} dia${data.daysWithData === 1 ? "" : "s"} com gasto`
                         : ""
                     }`
-                  : "A carregar…"}
+                  : "Loading…"}
               </p>
               <p className="text-xs text-muted-foreground">
-                Período definido no selector do topo da página. Dias passados vêm
-                da BD (sem pedido à Google).
+                Period set in the selector at the top of the page. Past days come
+                from the database (no Google request).
               </p>
             </>
           )}
           {!embedded && (
             <p className="text-xs text-muted-foreground">
-              Performance por campanha no período seleccionado.
+              Campaign performance in the selected period.
             </p>
           )}
           {syncedLabel && (
             <p className="text-xs text-muted-foreground">
-              Último sync: {syncedLabel}
-              {data?.source === "live" ? " · actualizado agora" : " · cache BD"}
+              Last sync: {syncedLabel}
+              {data?.source === "live" ? " · updatesdo agora" : " · cache BD"}
               {data?.displayCurrency && data?.fxDateKey
-                ? ` · valores em ${data.displayCurrency} (câmbio ${data.fxDateKey})`
+                ? ` · amounts in ${data.displayCurrency} (FX ${data.fxDateKey})`
                 : ""}
             </p>
           )}
@@ -318,12 +318,12 @@ export function CampaignsPanel({
             onClick={runSync}
             disabled={syncing || isFetching}
             className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted disabled:opacity-50"
-            title="Sincroniza hoje na API e actualiza a tabela"
+            title="Sync today from the API and refresh the table"
           >
             <RefreshCw
               className={cn("h-4 w-4", (syncing || isFetching) && "animate-spin")}
             />
-            {syncing ? "A sincronizar…" : "Actualizar"}
+            {syncing ? "Syncing…" : "Refresh"}
           </button>
         </div>
       </div>
@@ -336,14 +336,14 @@ export function CampaignsPanel({
 
       {adApiQuotaPaused && (
         <p className="mb-4 rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-sm text-muted-foreground">
-          Quota da API esgotada — sync automático pausado (só cron + botão
-          «Actualizar»). Os dados na BD mantêm-se.
+          API quota exhausted — automatic sync paused (cron +
+          “Refresh” only). Data in the database is kept.
         </p>
       )}
 
       {isError && (
         <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-          Não foi possível carregar as campanhas.
+          Couldn’t load campaigns.
         </p>
       )}
 
@@ -366,10 +366,10 @@ export function CampaignsPanel({
 
       {data && data.campaigns.length === 0 && !isLoading && (
         <p className="text-sm text-muted-foreground">
-          Nenhuma campanha com dados neste período na BD.
+          No campaign with data in this period in the database.
           {includesToday
-            ? " Clica em Actualizar para sincronizar hoje na API."
-            : " Os dados são guardados quando o sync corre (automático em «Hoje»)."}
+            ? " Clica em Refresh para sincronizar hoje na API."
+            : " Data is saved when sync runs (automatic on “Today”)."}
         </p>
       )}
 
@@ -388,7 +388,7 @@ export function CampaignsPanel({
                 <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
                   <th className="px-3 py-2.5 font-medium">Campanha</th>
                   <th className="px-3 py-2.5 font-medium">Plataforma</th>
-                  <th className="px-3 py-2.5 font-medium">Estado</th>
+                  <th className="px-3 py-2.5 font-medium">Status</th>
                   <th className="px-3 py-2.5 text-right font-medium">Gasto</th>
                   <th className="px-3 py-2.5 text-right font-medium">Conv.</th>
                   <th className="px-3 py-2.5 text-right font-medium">ROAS</th>

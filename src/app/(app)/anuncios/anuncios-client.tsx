@@ -20,7 +20,7 @@ async function fetchAdSpendView(storeId: string | null): Promise<AdSpendView> {
     ? `/api/anuncios/view?store=${encodeURIComponent(storeId)}`
     : "/api/anuncios/view";
   const res = await fetch(withLiveFreshParam(url), { cache: "no-store" });
-  if (!res.ok) throw new Error("Falha ao carregar ad spend.");
+  if (!res.ok) throw new Error("Failed to load ad spend.");
   return res.json();
 }
 
@@ -70,7 +70,7 @@ export function AnunciosClient() {
   if (isError) {
     return (
       <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-        Não foi possível carregar os dados. A tentar novamente…
+        Couldn’t load the data. Retrying…
       </p>
     );
   }
@@ -129,10 +129,9 @@ function AnunciosOverview({
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Anúncios</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Ads</h1>
           <p className="text-sm text-muted-foreground">
-            Ad spend e CTR manuais. Escolhe uma loja no topo para a performance
-            diária e o P&L.
+            Manual ad spend and CTR. Pick a store at the top for daily performance and P&L.
           </p>
         </div>
         <LastSyncBadge lastSyncedAt={lastSyncedAt} fetching={isFetching} />
@@ -140,28 +139,28 @@ function AnunciosOverview({
 
       <PageTabs
         tabs={[
-          { id: "lojas", label: "Lojas" },
-          { id: "colecoes", label: "Coleções testadas" },
+          { id: "lojas", label: "Stores" },
+          { id: "colecoes", label: "Tested collections" },
         ]}
         active={tab}
         onChange={(id) => setTab(id as "lojas" | "colecoes")}
-        ariaLabel="Secções de anúncios"
+        ariaLabel="Ads sections"
       />
 
       <PageTabCard>
         {tab === "lojas" &&
           (summaries.length === 0 ? (
             <div className="p-8 text-center text-sm text-muted-foreground">
-              Liga uma loja para registar ad spend.
+              Link a store to record ad spend.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[480px] text-sm">
                 <thead>
                   <tr className="text-left text-xs font-medium text-muted-foreground">
-                    <th className="px-1 py-3 sm:px-2">Loja</th>
-                    <th className="px-2 py-3 text-right">Dias em falta</th>
-                    <th className="px-2 py-3">Ontem</th>
+                    <th className="px-1 py-3 sm:px-2">Store</th>
+                    <th className="px-2 py-3 text-right">Missing days</th>
+                    <th className="px-2 py-3">Yesterday</th>
                     <th className="px-2 py-3" />
                   </tr>
                 </thead>
@@ -179,7 +178,7 @@ function AnunciosOverview({
                         <td className="px-2 py-3">
                           {s.yesterdayMissing ? (
                             <span className="text-xs font-medium text-warning">
-                              Em falta
+                              Missing
                             </span>
                           ) : (
                             <span className="text-xs text-muted-foreground">
@@ -192,7 +191,7 @@ function AnunciosOverview({
                             href={qs ? `/anuncios?${qs}` : "/anuncios"}
                             className="text-xs font-medium text-accent hover:underline"
                           >
-                            Abrir
+                            Open
                           </Link>
                         </td>
                       </tr>

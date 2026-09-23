@@ -26,7 +26,7 @@ export type AdAccountRow = {
 export type MetaCredentials = { accessToken: string };
 export type GoogleCredentials = {
   refreshToken: string;
-  /** MCC / gestor — obrigatório para contas convidadas via MCC. */
+  /** MCC / gestor — required para contas convidadas via MCC. */
   loginCustomerId?: string;
 };
 export type TiktokCredentials = { accessToken: string };

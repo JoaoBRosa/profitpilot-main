@@ -30,7 +30,7 @@ import { DayCogsPanel } from "./day-cogs-panel";
 import { CogsView } from "@/components/cogs/cogs-view";
 import { PageTabCard } from "@/components/page-tabs";
 
-export const metadata: Metadata = { title: "Custos (COGS)" };
+export const metadata: Metadata = { title: "Costs (COGS)" };
 
 export default async function CogsPage({
   searchParams,
@@ -174,7 +174,7 @@ export default async function CogsPage({
               COGS · <span data-sensitive>{scoped.name}</span>
             </>
           ) : (
-            "Custos (COGS)"
+            "Costs (COGS)"
           )}
         </h1>
         {scoped && activeMode && (
@@ -190,34 +190,34 @@ export default async function CogsPage({
         )}
         <p className="mt-1 text-sm text-muted-foreground">
             {activeMode === "order"
-            ? "Preenche o custo total de cada encomenda. O lucro usa estes valores."
+            ? "Enter the total cost of each order. Profit uses these amounts."
             : activeMode === "day"
-              ? "Preenche o COGS total por dia civil (fuso da loja)."
+              ? "Enter total COGS per calendar day (store timezone)."
               : activeMode === "percent"
                 ? `COGS = ${
                     scoped?.cogsPercent != null
                       ? `${String(scoped.cogsPercent).replace(".", ",")}%`
                       : "—%"
-                  } da receita bruta de cada venda (sem a taxa UE de 3 €, que é linha própria). Alteras a percentagem em Definições.`
+                  } of each sale’s gross revenue (without the €3 EU fee, which is its own line). Change the percentage in Settings.`
                 : scoped
-                ? "Produtos vendidos nesta loja sem custo definido."
+                ? "Products sold on this store without a defined cost."
                 : showVariantTable
-                  ? "Produtos vendidos sem custo (lojas Shopify ou por variante)."
-                  : "Selecciona uma loja para gerir COGS por dia, por encomenda ou em % da receita."}
+                  ? "Products sold without cost (Shopify stores or by variant)."
+                  : "Select a store to manage COGS by day, by order, or as % of revenue."}
         </p>
         {showEuCustomsFeeInfo && scoped && (
           <p className="mt-2 text-sm text-muted-foreground">
-            A taxa alfandegária UE (3 € por encomenda paga para
-            destinos UE) não entra no COGS % — é uma linha própria no
-            P&amp;L. Conta no dia e é corrigida no sync se for cancelada
-            sem envio — vê o detalhe no{" "}
+            The EU customs fee (€3 per paid order to
+            EU destinations) is not in COGS % — it is its own line on
+            P&amp;L. It counts on the day and is corrected on sync if cancelled
+            without shipment — see the detail on the{" "}
             <a
               href={`/metricas?store=${String(scoped._id)}`}
               className="text-accent hover:underline"
             >
-              overview de Métricas
+              Metrics overview
             </a>{" "}
-            ou na dashboard da loja.
+            or on the store dashboard.
           </p>
         )}
       </div>
@@ -238,10 +238,10 @@ export default async function CogsPage({
         manualStoreLinks={
           manualStoreLinks.length > 0 ? (
             <PageTabCard>
-              <h2 className="text-lg font-semibold">COGS manual em falta</h2>
+              <h2 className="text-lg font-semibold">Missing manual COGS</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Selecciona a loja para preencher o que falta (por dia ou por
-                encomenda).
+                Select the store to fill in what’s missing (by day or by
+                order).
               </p>
               <ul className="mt-4 space-y-2">
                 {manualStoreLinks.map((s) => (
@@ -268,16 +268,16 @@ export default async function CogsPage({
             {scoped && activeMode === "percent" && (
               <PageTabCard>
                 <h2 className="text-lg font-semibold">
-                  COGS em percentagem da receita
+                  COGS as a percentage of revenue
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Cada venda usa{" "}
                   {scoped.cogsPercent != null
                     ? `${String(scoped.cogsPercent).replace(".", ",")}%`
                     : "a percentagem definida"}{" "}
-                  da receita bruta como custo de produto — sem a taxa UE de
-                  3 €/encomenda, que entra no P&amp;L como linha própria. Os
-                  reembolsos não alteram o COGS do dia da venda — entram no
+                  of gross revenue as product cost — without the EU fee of
+                  €3/order, which enters P&amp;L as its own line.
+                  Refunds do not change COGS on the sale day — they enter on
                   P&amp;L no dia em que a Shopify os emite.
                 </p>
                 <p className="mt-3 text-sm">
@@ -285,7 +285,7 @@ export default async function CogsPage({
                     href={`/definicoes?store=${String(scoped._id)}`}
                     className="font-medium text-accent hover:underline"
                   >
-                    Alterar a percentagem nas definições da loja
+                    Change the percentage in store settings
                   </Link>
                 </p>
               </PageTabCard>
@@ -293,13 +293,13 @@ export default async function CogsPage({
             {scoped && activeMode === "order" && (
               <PageTabCard>
                 <div className="mb-4">
-                  <h2 className="text-lg font-semibold">COGS por encomenda</h2>
+                  <h2 className="text-lg font-semibold">COGS by order</h2>
                   <p className="text-sm text-muted-foreground">
-                    {orderRows.filter((r) => r.missing).length} encomenda
+                    {orderRows.filter((r) => r.missing).length} order
                     {orderRows.filter((r) => r.missing).length === 1
                       ? ""
                       : "s"}{" "}
-                    sem COGS no painel.
+                    without COGS on the panel.
                   </p>
                 </div>
                 <OrderCogsPanel
@@ -316,7 +316,7 @@ export default async function CogsPage({
                 <div className="mb-4">
                   <h2 className="text-lg font-semibold">COGS por dia</h2>
                   <p className="text-sm text-muted-foreground">
-                    Dias com vendas sem custo aparecem primeiro.
+                    Days with sales and no cost appear first.
                   </p>
                 </div>
                 <DayCogsPanel
@@ -340,8 +340,8 @@ export default async function CogsPage({
           rows.length === 0 ? (
             <div className="p-12 text-center text-sm text-muted-foreground">
               {variantStoreIds.length === 0
-                ? "Liga uma loja e sincroniza para ver produtos vendidos."
-                : "Não há vendas sem custo. O lucro usa o COGS registado."}
+                ? "Link a store and sync to see sold products."
+                : "There are no sales without cost. Profit uses recorded COGS."}
             </div>
           ) : (
             <div className="overflow-x-auto">

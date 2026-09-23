@@ -33,7 +33,7 @@ async function fetchSummary(params: URLSearchParams): Promise<DashboardSummary> 
   const res = await fetch(withLiveFreshParam(summaryApiUrl(params)), {
     cache: "no-store",
   });
-  if (!res.ok) throw new Error("Falha ao carregar os dados.");
+  if (!res.ok) throw new Error("Failed to load data.");
   return res.json();
 }
 
@@ -84,8 +84,8 @@ export function MetricasClient({
     : undefined;
   const headerTitle =
     clientReady && data
-      ? (data.scopeDomain ?? data.scopeName ?? "Métricas")
-      : "Métricas";
+      ? (data.scopeDomain ?? data.scopeName ?? "Metrics")
+      : "Metrics";
 
   const showLoadedContent = clientReady && Boolean(data);
 
@@ -93,7 +93,7 @@ export function MetricasClient({
     return (
       <div className="mx-auto max-w-7xl">
         <p className="rounded-lg border border-border bg-muted/50 px-4 py-6 text-center text-sm text-muted-foreground">
-          Seleciona uma loja no topo para ver as métricas.
+          Select a store at the top to see metrics.
         </p>
       </div>
     );
@@ -139,7 +139,7 @@ export function MetricasClient({
               className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium hover:bg-muted"
             >
               <Download className="h-4 w-4" />
-              Ligar Google (Profit Sheet)
+              Connect Google (Profit Sheet)
             </a>
           ) : (
             <span
@@ -148,15 +148,15 @@ export function MetricasClient({
                   ? "Configura PROFIT_SHEET_TEMPLATE_ID no .env e reinicia o servidor."
                   : !profitSheetOAuthConfigured
                     ? "Configura GOOGLE_ADS_CLIENT_ID e GOOGLE_ADS_CLIENT_SECRET no .env."
-                    : "Liga o teu Gmail para exportar Profit Sheet."
+                    : "Connect your Gmail to export the Profit Sheet."
               }
               className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-sm text-muted-foreground"
             >
               <Download className="h-4 w-4" />
               {!profitSheetTemplateReady
-                ? "Profit Sheet (template em falta)"
+                ? "Profit Sheet (template missing)"
                 : !profitSheetOAuthConfigured
-                  ? "Profit Sheet (OAuth em falta)"
+                  ? "Profit Sheet (OAuth missing)"
                   : "Profit Sheet"}
             </span>
           )}
@@ -165,7 +165,7 @@ export function MetricasClient({
 
       {isError && (
         <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-          Não foi possível carregar os dados. A tentar novamente…
+          Couldn’t load the data. Retrying…
         </p>
       )}
 

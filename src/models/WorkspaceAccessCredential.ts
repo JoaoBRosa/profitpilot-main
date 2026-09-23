@@ -16,7 +16,7 @@ const WorkspaceAccessCredentialSchema = new Schema(
       required: true,
       index: true,
     },
-    /** Loja associada (opcional). */
+    /** Store associada (opcional). */
     storeId: {
       type: Schema.Types.ObjectId,
       ref: "Store",
@@ -29,12 +29,12 @@ const WorkspaceAccessCredentialSchema = new Schema(
       required: true,
     },
     title: { type: String, trim: true, required: true, maxlength: 120 },
-    /** Utilizador / email — encriptado (AES-256-GCM). */
+    /** Username / email — encriptado (AES-256-GCM). */
     usernameEncrypted: { type: String, default: "" },
     /** Palavra-passe — encriptada (AES-256-GCM). */
     passwordEncrypted: { type: String, required: true },
     url: { type: String, trim: true, default: "", maxlength: 500 },
-    /** Notas internas — encriptadas. */
+    /** Notes internas — encriptadas. */
     notesEncrypted: { type: String, default: "" },
     createdBy: { type: Schema.Types.ObjectId, ref: "User" },
     updatedBy: { type: Schema.Types.ObjectId, ref: "User" },

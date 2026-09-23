@@ -25,12 +25,12 @@ const optionalUrl = z
   .max(2000)
   .refine(
     (v) => !v || /^https?:\/\//i.test(v) || v.startsWith("www."),
-    "Link inválido (usa http/https).",
+    "Invalid link (use http/https).",
   );
 
 const createSchema = z.object({
   kind: z.enum(["product", "collection"]),
-  name: z.string().trim().min(1, "Nome obrigatório.").max(200),
+  name: z.string().trim().min(1, "Name is required.").max(200),
   reach: z.number().min(0).nullable().optional(),
   activeDays: z.number().min(0).nullable().optional(),
   fbAdLink: optionalUrl.optional().default(""),
@@ -69,7 +69,7 @@ export async function createResearchItemAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!canEditResearch(user.role)) {
-    return { error: "Sem permissão para adicionar research." };
+    return { error: "You don’t have permission to add research." };
   }
 
   const parsed = createSchema.safeParse({
@@ -78,7 +78,7 @@ export async function createResearchItemAction(
     activeDays: parseOptionalNumber(input.activeDays),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const data = parsed.data;
@@ -111,7 +111,7 @@ export async function updateResearchItemAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!canEditResearch(user.role)) {
-    return { error: "Sem permissão para editar research." };
+    return { error: "You don’t have permission to edit research." };
   }
 
   const parsed = updateSchema.safeParse({
@@ -120,7 +120,7 @@ export async function updateResearchItemAction(
     activeDays: parseOptionalNumber(input.activeDays),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const data = parsed.data;
@@ -150,7 +150,7 @@ export async function updateResearchItemAction(
     },
   );
 
-  if (!result.matchedCount) return { error: "Entrada não encontrada." };
+  if (!result.matchedCount) return { error: "Entry not found." };
   revalidatePath("/pesquisa");
   return { ok: true };
 }
@@ -161,9 +161,9 @@ export async function deleteResearchItemAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!canEditResearch(user.role)) {
-    return { error: "Sem permissão para apagar research." };
+    return { error: "You don’t have permission to delete research." };
   }
-  if (!id?.trim()) return { error: "ID em falta." };
+  if (!id?.trim()) return { error: "ID is missing." };
 
   await connectToDatabase();
   const result = await ResearchItem.updateOne(
@@ -175,7 +175,7 @@ export async function deleteResearchItemAction(
     { $set: { deletedAt: new Date() } },
   );
 
-  if (!result.matchedCount) return { error: "Entrada não encontrada." };
+  if (!result.matchedCount) return { error: "Entry not found." };
   revalidatePath("/pesquisa");
   return { ok: true };
 }

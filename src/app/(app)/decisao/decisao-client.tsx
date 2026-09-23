@@ -34,7 +34,7 @@ async function fetchDecision(
     withLiveFreshParam(decisionApiUrl(params, windowDays)),
     { cache: "no-store" },
   );
-  if (!res.ok) throw new Error("Falha ao carregar decisão.");
+  if (!res.ok) throw new Error("Failed to load decision.");
   return res.json();
 }
 
@@ -111,7 +111,7 @@ function PauseCauseBadge({ cause }: { cause: CampaignDecisionRow["pauseCause"] }
           : "border border-warning/40 bg-warning/10 text-warning",
       )}
     >
-      {cause === "no_sales" ? "Sem vendas" : "Abaixo do BER"}
+      {cause === "no_sales" ? "No sales" : "Below BER"}
     </span>
   );
 }
@@ -204,7 +204,7 @@ function CampaignCard({
 
       <dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-3 lg:grid-cols-4">
         <div>
-          <dt className="text-muted-foreground">Dias c/ gasto</dt>
+          <dt className="text-muted-foreground">Days with spend</dt>
           <dd className="mt-0.5 font-semibold tabular-nums">
             <Sensitive>
               {row.spendDays}/{row.spendDaysRequired}
@@ -218,7 +218,7 @@ function CampaignCard({
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Receita</dt>
+          <dt className="text-muted-foreground">Revenue</dt>
           <dd className="mt-0.5 font-semibold tabular-nums">
             <Sensitive>{fmtMoney(row.conversionValue, row.currency)}</Sensitive>
           </dd>
@@ -244,7 +244,7 @@ function CampaignCard({
           </div>
         )}
         <div>
-          <dt className="text-muted-foreground">Impressões</dt>
+          <dt className="text-muted-foreground">Impressions</dt>
           <dd className="mt-0.5 font-semibold tabular-nums">
             <Sensitive>{fmtInt(row.impressions)}</Sensitive>
           </dd>
@@ -290,7 +290,7 @@ function CampaignCard({
       {row.lastScale && (
         <div className="mt-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
           <p className="font-medium">
-            Scale em {row.lastScale.dateKey}:{" "}
+            Scale on {row.lastScale.dateKey}:{" "}
             <Sensitive>
               {row.lastScale.fromBudget.toFixed(0)} → {row.lastScale.toBudget.toFixed(0)}{" "}
               {row.lastScale.currency}
@@ -299,12 +299,12 @@ function CampaignCard({
           {row.postScale && (
             <p className="mt-1 text-muted-foreground">
               <Sensitive>
-                Depois ({row.postScale.spendDays} dias): ROAS{" "}
+                After ({row.postScale.spendDays} dias): ROAS{" "}
                 {row.postScale.roas != null ? `${row.postScale.roas.toFixed(2)}x` : "—"}
-                {row.postScale.verdict === "better" && " · melhorou"}
-                {row.postScale.verdict === "worse" && " · piorou"}
-                {row.postScale.verdict === "same" && " · estável"}
-                {row.postScale.verdict === "early" && " · ainda cedo"}
+                {row.postScale.verdict === "better" && " · improved"}
+                {row.postScale.verdict === "worse" && " · worsened"}
+                {row.postScale.verdict === "same" && " · stable"}
+                {row.postScale.verdict === "early" && " · too early"}
               </Sensitive>
             </p>
           )}
@@ -313,11 +313,11 @@ function CampaignCard({
 
       {row.lastPause && (
         <div className="mt-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
-          <p className="font-medium">Pausa em {row.lastPause.dateKey}</p>
+          <p className="font-medium">Pause on {row.lastPause.dateKey}</p>
           {row.postPauseAccount && (
             <p className="mt-1 text-muted-foreground">
               <Sensitive>
-                Depois ({row.postPauseAccount.accountSpendDays} dias): ROAS conta{" "}
+                After ({row.postPauseAccount.accountSpendDays} dias): ROAS conta{" "}
                 {row.postPauseAccount.accountRoas != null
                   ? `${row.postPauseAccount.accountRoas.toFixed(2)}x`
                   : "—"}
@@ -367,12 +367,12 @@ function CampaignSection({
             <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
               {noSales.length > 0 && (
                 <span className="rounded-md border border-negative/20 bg-background px-2 py-0.5">
-                  {noSales.length} sem vendas
+                  {noSales.length} no sales
                 </span>
               )}
               {belowBer.length > 0 && (
                 <span className="rounded-md border border-warning/30 bg-background px-2 py-0.5">
-                  {belowBer.length} abaixo do BER
+                  {belowBer.length} below BER
                 </span>
               )}
             </div>
@@ -382,7 +382,7 @@ function CampaignSection({
           {copyText && (
             <CopyButton
               text={copyText}
-              label="Copiar mensagem em inglês para o media buyer"
+              label="Copy English message for the media buyer"
               variant="primary"
             />
           )}
@@ -395,7 +395,7 @@ function CampaignSection({
       {isPause && copyText && (
         <div className="border-b border-border bg-background/80 px-5 py-3">
           <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-            Pré-visualização (EN)
+            Preview (EN)
           </p>
           <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
             <Sensitive>{copyText}</Sensitive>
@@ -409,7 +409,7 @@ function CampaignSection({
             {noSales.length > 0 && (
               <div>
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Sem vendas
+                  No sales
                 </h3>
                 <div className="space-y-3">
                   {noSales.map((row) => (
@@ -425,7 +425,7 @@ function CampaignSection({
             {belowBer.length > 0 && (
               <div className={noSales.length > 0 ? "mt-4" : ""}>
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Abaixo do break-even
+                  Below break-even
                 </h3>
                 <div className="space-y-3">
                   {belowBer.map((row) => (
@@ -479,7 +479,7 @@ export function DecisaoClient() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Decisão — Campanhas</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Decision — Campaigns</h1>
           <p className="text-sm text-muted-foreground">
             {data?.scopeName ? (
               <>
@@ -488,7 +488,7 @@ export function DecisaoClient() {
                 {data.analysisWindowDays} dias com gasto
               </>
             ) : (
-              "Seleciona uma loja para analisar campanhas."
+              "Select a store to analyze campaigns."
             )}
           </p>
         </div>
@@ -520,12 +520,12 @@ export function DecisaoClient() {
             {pauseMessage && (
               <CopyButton
                 text={pauseMessage}
-                label="Copiar mensagem de pausa (EN)"
+                label="Copy pause message (EN)"
                 variant="primary"
               />
             )}
             {data?.agentExport && (
-              <CopyButton text={data.agentExport} label="Copiar análise completa" />
+              <CopyButton text={data.agentExport} label="Copy full analysis" />
             )}
           </div>
         )}
@@ -533,13 +533,13 @@ export function DecisaoClient() {
 
       {!storeId && (
         <p className="rounded-lg border border-border bg-muted/50 px-4 py-6 text-center text-sm text-muted-foreground">
-          Escolhe uma loja no topo para ver a análise de campanhas por ad account.
+          Pick a store at the top to see campaign analysis per ad account.
         </p>
       )}
 
       {isError && (
         <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-          Não foi possível carregar a análise.
+          Couldn’t load the analysis.
         </p>
       )}
 
@@ -558,15 +558,15 @@ export function DecisaoClient() {
         >
           {data.storeBerRoas && (
             <p className="text-sm text-muted-foreground">
-              BER loja: <span className="font-medium tabular-nums">{data.storeBerRoas}x</span>
+              Store BER: <span className="font-medium tabular-nums">{data.storeBerRoas}x</span>
               {" · "}
-              {data.campaignAnalysis?.campaignCount ?? 0} campanha(s) sincronizadas na BD
+              {data.campaignAnalysis?.campaignCount ?? 0} campaign(s) synced in the database
             </p>
           )}
 
           {data.actions.length > 0 && (
             <div className="rounded-lg border border-border bg-surface p-5">
-              <h2 className="text-lg font-semibold">Resumo rápido</h2>
+              <h2 className="text-lg font-semibold">Quick summary</h2>
               <ul className="mt-3 space-y-2">
                 {data.actions.map((action) => (
                   <li key={action.text} className="flex items-start gap-3 text-sm">
@@ -596,18 +596,18 @@ export function DecisaoClient() {
               </div>
             ) : (
               <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-                Sem campanhas na BD para esta loja. Liga uma ad account e sincroniza em Anúncios.
+                No campaigns in the database for this store. Link an ad account and sync in Ads.
               </p>
             )
           ) : (
             <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-              Sem campanhas na BD. Liga uma ad account e sincroniza em Anúncios.
+              No campaigns in the database. Link an ad account and sync in Ads.
             </p>
           )}
 
           {data.recentScales.length > 0 && (
             <div className="rounded-lg border border-border bg-surface p-5">
-              <h2 className="text-lg font-semibold">Histórico de scales</h2>
+              <h2 className="text-lg font-semibold">Scale history</h2>
               <ul className="mt-4 divide-y divide-border">
                 {data.recentScales.map((s) => (
                   <li key={`${s.dateKey}-${s.campaignName}`} className="py-3 text-sm">
@@ -626,7 +626,7 @@ export function DecisaoClient() {
 
           {data.recentPauses.length > 0 && (
             <div className="rounded-lg border border-border bg-surface p-5">
-              <h2 className="text-lg font-semibold">Pausas recentes</h2>
+              <h2 className="text-lg font-semibold">Recent pauses</h2>
               <ul className="mt-4 divide-y divide-border">
                 {data.recentPauses.map((p) => (
                   <li key={`${p.dateKey}-${p.campaignName}`} className="py-3 text-sm">
@@ -636,7 +636,7 @@ export function DecisaoClient() {
                         {p.adAccountName} · {p.dateKey}
                         {p.postPause && (
                           <>
-                            {" · ROAS conta "}
+                            {" · ROAS counts "}
                             {p.postPause.accountRoas != null
                               ? `${p.postPause.accountRoas.toFixed(2)}x`
                               : "—"}

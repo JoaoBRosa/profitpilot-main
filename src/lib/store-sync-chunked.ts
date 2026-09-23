@@ -47,7 +47,7 @@ export type ChunkedSyncPhase =
 /** Lote na fase products do sync UI (Vercel Pro — maxDuration 300 s). */
 const CHUNKED_SOLD_VARIANT_BATCH = 50;
 
-/** Encomendas por passo no sync manual (Vercel Pro — maxDuration 300 s). */
+/** Orders por passo no sync manual (Vercel Pro — maxDuration 300 s). */
 const CHUNKED_ORDERS_PAGE_SIZE = 50;
 
 export type ChunkedSyncStatus = {
@@ -67,7 +67,7 @@ export type ChunkedSyncStatus = {
   continue: boolean;
   /** true = só delta desde a última sync concluída */
   incremental?: boolean;
-  /** true = reimportação total de encomendas em curso */
+  /** true = reimportação total de orders em curso */
   ordersFullResync?: boolean;
 };
 
@@ -303,7 +303,7 @@ export async function cancelChunkedSync(storeId: string): Promise<ChunkedSyncSta
   return getChunkedSyncStatus(storeId);
 }
 
-/** Inicia sync: retoma importação interrompida, atualização incremental ou importação inicial. */
+/** Inicia sync: retoma importação interrompida, updatesção incremental ou importação inicial. */
 export async function startChunkedSync(storeId: string): Promise<ChunkedSyncStatus> {
   await connectToDatabase();
   const existing = await Store.findById(storeId);
@@ -395,7 +395,7 @@ export async function startChunkedSync(storeId: string): Promise<ChunkedSyncStat
   }
 }
 
-/** Reimporta todas as encomendas desde importStartDate; mantém COGS, ads e sessões. */
+/** Reimporta todas as orders desde importStartDate; mantém COGS, ads e sessões. */
 export async function startChunkedOrdersFullResync(
   storeId: string,
 ): Promise<ChunkedSyncStatus> {
@@ -459,7 +459,7 @@ export async function startChunkedOrdersFullResync(
   }
 }
 
-/** Um passo do sync — tipicamente uma página de encomendas ou uma fase curta. */
+/** Um passo do sync — tipicamente uma página de orders ou uma fase curta. */
 export async function runChunkedSyncStep(
   storeId: string,
 ): Promise<ChunkedSyncStatus> {
@@ -718,7 +718,7 @@ export async function runChunkedSyncStep(
               ? 78
               : 84,
         message: ordersFullResync
-          ? "Encomendas reimportadas — a finalizar…"
+          ? "Orders reimportadas — a finalizar…"
           : wantProductCosts
             ? incremental
               ? "Checking Shopify costs (new and already quoted)…"

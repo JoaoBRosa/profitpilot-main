@@ -18,7 +18,7 @@ export function isAdSpendDayLockedForApi(dateKey: string, now = new Date()): boo
   return dateKey < getTodayDateKey(now);
 }
 
-/** Só o dia de hoje é atualizado em cada sync automático de ads. */
+/** Só o dia de hoje é updatesdo em cada sync automático de ads. */
 export function isAdSpendTodayOpen(dateKey: string, now = new Date()): boolean {
   return dateKey === getTodayDateKey(now);
 }

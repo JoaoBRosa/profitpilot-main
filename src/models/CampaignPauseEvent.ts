@@ -30,12 +30,12 @@ const CampaignPauseEventSchema = new Schema(
     adAccountName: { type: String, trim: true, default: "" },
     /** Primeiro dia em que a pausa foi detetada. */
     dateKey: { type: String, required: true, index: true },
-    /** Métricas da campanha nos dias com gasto antes da pausa. */
+    /** Metrics da campanha nos dias com gasto antes da pausa. */
     preSpendDays: { type: Number, default: 0 },
     preSpend: { type: Number, default: 0 },
     preConversions: { type: Number, default: 0 },
     preRoas: { type: Number, default: null },
-    /** Métricas da ad account (todas as campanhas) antes da pausa. */
+    /** Metrics da ad account (todas as campanhas) antes da pausa. */
     preAccountSpendDays: { type: Number, default: 0 },
     preAccountSpend: { type: Number, default: 0 },
     preAccountConversions: { type: Number, default: 0 },

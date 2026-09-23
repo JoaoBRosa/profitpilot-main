@@ -2,7 +2,7 @@
  * Vendas líquidas (Shopify «Net sales»): subtotal após descontos − reembolsos.
  * Não inclui envio, IVA nem taxas — alinhado com o relatório diário REV.
  *
- * Nota: após edições de encomenda na Shopify, o subtotal «original» pode ficar
+ * Note: após edições de order na Shopify, o subtotal «original» pode ficar
  * acima do total actual sem reembolso. Nesse caso usamos o total actual.
  */
 export function orderNetRevenue(o: {
@@ -24,7 +24,7 @@ export function orderNetRevenue(o: {
   if (subtotal > 0) {
     return Math.max(0, subtotal - refunded);
   }
-  // Encomendas antigas sem subtotal: aproximação pelo total − reembolsos.
+  // Orders antigas sem subtotal: aproximação pelo total − reembolsos.
   return Math.max(0, totalPrice - refunded);
 }
 

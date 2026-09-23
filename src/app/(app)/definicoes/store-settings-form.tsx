@@ -31,7 +31,7 @@ export type StoreValues = {
   freeShipping: boolean;
   startingBalance: number;
   startingBalanceDate: string;
-  /** Códigos ISO seleccionados; vazio = todos os países. */
+  /** Códigos ISO selected; vazio = todos os países. */
   analyticsSessionCountries: string[];
   /** True quando já há order noutro país de sessões — COGS day a partir dessa data. */
   forceDayCogs: boolean;
@@ -61,7 +61,7 @@ export function StoreSettingsForm({
   globalSyncLabel,
 }: {
   store: StoreValues;
-  /** Moeda base do workspace — saldo inicial é sempre nesta moeda (ex. EUR). */
+  /** Currency base do workspace — saldo inicial é sempre nesta moeda (ex. EUR). */
   baseCurrency: string;
   canEdit: boolean;
   globalSyncLabel: string;
@@ -327,7 +327,7 @@ export function StoreSettingsForm({
           from other stores, leave 0 — avoids duplicating bankroll in the consolidated view. Workspace
           base currency ({baseCur}). Later top-ups:{" "}
           <a href="#capital-negocio" className="font-medium text-accent hover:underline">
-            Capital no negócio
+            Capital in the business
           </a>
           .
         </p>

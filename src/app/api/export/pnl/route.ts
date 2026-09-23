@@ -40,19 +40,19 @@ export async function GET(request: Request) {
     );
 
     const headers = [
-      "Loja",
-      "Receita",
+      "Store",
+      "Revenue",
       "COGS",
       "Taxa UE",
-      "Envio",
-      "Taxas",
+      "Shipping",
+      "Fees",
       "Ad Spend",
-      "Apps/Fixos",
-      "Outras receitas",
-      "Reembolsos",
-      "Lucro",
-      "Margem %",
-      "Encomendas",
+      "Apps/Fixed",
+      "Other income",
+      "Refunds",
+      "Profit",
+      "Margin %",
+      "Orders",
     ];
 
     const fmt = (n: number) => n.toFixed(2);

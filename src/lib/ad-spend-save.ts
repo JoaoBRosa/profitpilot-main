@@ -16,7 +16,7 @@ export type BuiltAdSpendDay = {
   lines: AdSpendLineStored[];
 };
 
-/** Constrói um dia com 0€ em todas as plataformas (confirmado pelo utilizador). */
+/** Constrói um dia com 0€ em todas as plataformas (confirmado pelo user). */
 export function buildZeroAdSpendDay(
   inputCurrency: string,
   baseCurrency: string,

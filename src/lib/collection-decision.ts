@@ -80,26 +80,26 @@ export async function buildCollectionDecisionHint(opts: {
 
   let suggestedStatus: CollectionDecisionHint["suggestedStatus"] = "review";
   let suggestedLabel = "Avaliar";
-  let reason = "Dados do ciclo sem sinal claro — confirma manualmente.";
+  let reason = "Cycle data has no clear signal — confirm manually.";
 
   if (summary.cogsIncomplete) {
-    reason = "COGS em falta no período — completa custos antes de decidir.";
+    reason = "Missing COGS in the period — finish costs before deciding.";
   } else if (profit > 0 && roas != null && roas >= 1.5) {
     suggestedStatus = "winner";
-    suggestedLabel = "Performou";
-    reason = `Lucro positivo (${fmtMoney(profit)}) e ROAS ${roas.toFixed(2).replace(".", ",")} no ciclo.`;
+    suggestedLabel = "Winner";
+    reason = `Profit positivo (${fmtMoney(profit)}) e ROAS ${roas.toFixed(2).replace(".", ",")} no ciclo.`;
   } else if (profit < 0) {
     suggestedStatus = "failed";
-    suggestedLabel = "Matada";
-    reason = `Prejuízo de ${fmtMoney(Math.abs(profit))} no ciclo de teste.`;
+    suggestedLabel = "Killed";
+    reason = `Loss of ${fmtMoney(Math.abs(profit))} in the test cycle.`;
   } else if (roas != null && roas < 0.8) {
     suggestedStatus = "failed";
-    suggestedLabel = "Matada";
+    suggestedLabel = "Killed";
     reason = `ROAS baixo (${roas.toFixed(2).replace(".", ",")}) no ciclo.`;
   } else if (profit > 0) {
     suggestedStatus = "review";
     suggestedLabel = "Avaliar";
-    reason = `Lucro positivo mas ROAS modesto — confirma se vale escalar.`;
+    reason = `Profit positivo mas ROAS modesto — confirma se vale escalar.`;
   }
 
   const endsDate = opts.testEndsAt;

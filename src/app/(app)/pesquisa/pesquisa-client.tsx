@@ -98,7 +98,7 @@ function statusTone(status: ResearchStatus): string {
   }
 }
 
-export function PesquisaClient({
+export function ResearchClient({
   rows,
   canEdit,
   initialQ,
@@ -212,7 +212,7 @@ export function PesquisaClient({
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Biblioteca partilhada do workspace. A data preenche-se sozinha ao
-          criar; podes alterar depois.
+          create; you can change it later.
         </p>
       </div>
 
@@ -229,7 +229,7 @@ export function PesquisaClient({
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">
-              {isEditing ? "Editar entrada" : "Nova entrada"}
+              {isEditing ? "Edit entry" : "New entry"}
             </h2>
             {isEditing && (
               <button
@@ -238,7 +238,7 @@ export function PesquisaClient({
                 className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
-                Cancelar edição
+                Cancel editing
               </button>
             )}
           </div>
@@ -261,17 +261,17 @@ export function PesquisaClient({
               </select>
             </div>
             <div className="sm:col-span-2 lg:col-span-2">
-              <label className={labelCls}>Nome</label>
+              <label className={labelCls}>Name</label>
               <input
                 className={inputCls}
                 value={form.name}
                 onChange={(e) => patchForm({ name: e.target.value })}
-                placeholder="Produto ou coleção"
+                placeholder="Product or collection"
                 required
               />
             </div>
             <div>
-              <label className={labelCls}>Estado</label>
+              <label className={labelCls}>Status</label>
               <select
                 className={inputCls}
                 value={form.status}
@@ -370,12 +370,12 @@ export function PesquisaClient({
               />
             </div>
             <div className="sm:col-span-2 lg:col-span-3">
-              <label className={labelCls}>Ângulo / hook</label>
+              <label className={labelCls}>Angle / hook</label>
               <input
                 className={inputCls}
                 value={form.angle}
                 onChange={(e) => patchForm({ angle: e.target.value })}
-                placeholder="Ex. before/after, UGC, problema→solução"
+                placeholder="e.g. before/after, UGC, problem→solution"
               />
             </div>
 
@@ -385,7 +385,7 @@ export function PesquisaClient({
                 className={cn(inputCls, "min-h-[72px] resize-y")}
                 value={form.notes}
                 onChange={(e) => patchForm({ notes: e.target.value })}
-                placeholder="Observações, preço, fornecedor, ideias…"
+                placeholder="Notes, price, supplier, ideas…"
               />
             </div>
           </div>
@@ -397,7 +397,7 @@ export function PesquisaClient({
               className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground disabled:opacity-50"
             >
               <Plus className="h-4 w-4" />
-              {isEditing ? "Guardar" : "Adicionar"}
+              {isEditing ? "Save" : "Add"}
             </button>
           </div>
         </form>
@@ -405,13 +405,13 @@ export function PesquisaClient({
 
       {!canEdit && (
         <p className="rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Só consulta — precisas de papel editor ou superior para adicionar.
+          View only — you need editor or higher to add entries.
         </p>
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <div className="min-w-0 flex-1">
-          <label className={labelCls}>Pesquisar</label>
+          <label className={labelCls}>Search</label>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -421,7 +421,7 @@ export function PesquisaClient({
               onKeyDown={(e) => {
                 if (e.key === "Enter") applyFilters({ q });
               }}
-              placeholder="Nome, market, notas…"
+              placeholder="Name, market, notas…"
             />
           </div>
         </div>
@@ -445,7 +445,7 @@ export function PesquisaClient({
           </select>
         </div>
         <div>
-          <label className={labelCls}>Estado</label>
+          <label className={labelCls}>Status</label>
           <select
             className={inputCls}
             value={statusFilter}
@@ -482,13 +482,13 @@ export function PesquisaClient({
           <thead>
             <tr className="text-left text-xs font-medium text-muted-foreground">
               <th className="px-4 py-3">Date</th>
-              <th className="px-4 py-3">Nome</th>
+              <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Tipo</th>
               <th className="px-4 py-3 text-right">Reach</th>
               <th className="px-4 py-3 text-right">Days</th>
               <th className="px-4 py-3">Market</th>
               <th className="px-4 py-3">Gender</th>
-              <th className="px-4 py-3">Estado</th>
+              <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Links</th>
               <th className="px-4 py-3">Notes</th>
               {canEdit && <th className="px-4 py-3" />}
@@ -501,7 +501,7 @@ export function PesquisaClient({
                   colSpan={canEdit ? 11 : 10}
                   className="px-4 py-8 text-center text-muted-foreground"
                 >
-                  Ainda sem research. Adiciona a primeira entrada em cima.
+                  No research yet. Add the first entry above.
                 </td>
               </tr>
             )}
@@ -581,7 +581,7 @@ export function PesquisaClient({
                     <div className="flex justify-end gap-1">
                       <button
                         type="button"
-                        title="Editar"
+                        title="Edit"
                         onClick={() => startEdit(row)}
                         className="rounded-lg border border-border p-1.5 hover:bg-muted"
                       >
@@ -589,12 +589,12 @@ export function PesquisaClient({
                       </button>
                       <button
                         type="button"
-                        title="Apagar"
+                        title="Delete"
                         disabled={pending}
                         onClick={() => {
                           if (
                             !window.confirm(
-                              `Apagar «${row.name}»? (soft delete)`,
+                              `Delete «${row.name}»? (soft delete)`,
                             )
                           ) {
                             return;
@@ -618,7 +618,7 @@ export function PesquisaClient({
       <div className="space-y-3 lg:hidden">
         {rows.length === 0 && (
           <p className="rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted-foreground">
-            Ainda sem research.
+            No research yet.
           </p>
         )}
         {rows.map((row) => (
@@ -660,7 +660,7 @@ export function PesquisaClient({
                 <p>{row.genderLabel}</p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Ângulo</p>
+                <p className="text-xs text-muted-foreground">Angle</p>
                 <p className="truncate">{row.angle || "—"}</p>
               </div>
             </div>
@@ -701,13 +701,13 @@ export function PesquisaClient({
                   onClick={() => startEdit(row)}
                   className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-border py-2 text-sm"
                 >
-                  <Pencil className="h-3.5 w-3.5" /> Editar
+                  <Pencil className="h-3.5 w-3.5" /> Edit
                 </button>
                 <button
                   type="button"
                   disabled={pending}
                   onClick={() => {
-                    if (!window.confirm(`Apagar «${row.name}»?`)) return;
+                    if (!window.confirm(`Delete «${row.name}»?`)) return;
                     run(() => deleteResearchItemAction(row.id));
                   }}
                   className="inline-flex items-center justify-center gap-1 rounded-lg border border-border px-3 py-2 text-sm text-negative"
@@ -723,7 +723,7 @@ export function PesquisaClient({
       <p className="text-xs text-muted-foreground">
         Atalho:{" "}
         <Link href="/operacao" className="text-accent hover:underline">
-          Modo operação
+          Operations mode
         </Link>
       </p>
     </div>

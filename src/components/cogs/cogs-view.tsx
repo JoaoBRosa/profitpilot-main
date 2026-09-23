@@ -28,8 +28,8 @@ export function CogsView({
         {manualStoreLinks ?? (
           <PageTabCard>
             <p className="text-sm text-muted-foreground">
-              Selecciona uma loja no filtro para gerir COGS por dia ou por
-              encomenda.
+              Select a store in the filter to manage COGS by day or by
+              order.
             </p>
           </PageTabCard>
         )}
@@ -40,7 +40,7 @@ export function CogsView({
   const tabs: PageTab[] = [
     {
       id: "sem-custo",
-      label: "Sem custo",
+      label: "No cost",
       badge:
         missingCount > 0 ? (
           <span className="rounded-md border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-xs font-medium text-warning">
@@ -48,7 +48,7 @@ export function CogsView({
           </span>
         ) : undefined,
     },
-    { id: "importar", label: "Importar CSV" },
+    { id: "importar", label: "Import CSV" },
   ];
 
   const [tab, setTab] = useState("sem-custo");
@@ -60,7 +60,7 @@ export function CogsView({
         tabs={tabs}
         active={tab}
         onChange={setTab}
-        ariaLabel="Secções de COGS"
+        ariaLabel="COGS sections"
       />
 
       {tab === "sem-custo" && (

@@ -56,7 +56,7 @@ export type SoldVariantMissingCost = {
   orderCount: number;
 };
 
-/** Variantes com vendas registadas mas sem custo nas linhas das encomendas. */
+/** Variantes com vendas recordeds mas sem custo nas linhas das orders. */
 async function listSoldVariantsMissingCostFromOrders(
   storeIds: Types.ObjectId[],
 ): Promise<SoldVariantMissingCost[]> {
@@ -91,7 +91,7 @@ async function listSoldVariantsMissingCostFromOrders(
   return rows.map((r) => ({
     storeId: String(r._id.storeId),
     variantId: String(r._id.variantId),
-    title: r.title ?? "(sem nome)",
+    title: r.title ?? "(untitled)",
     unitsSold: num(r.unitsSold),
     orderCount: num(r.orderCount),
   }));
@@ -125,7 +125,7 @@ async function excludeVariantsWithCatalogCost(
   return rows.filter((r) => !resolved.has(`${r.storeId}:${r.variantId}`));
 }
 
-/** Título do catálogo (produto + variante cor/tamanho) quando existir. */
+/** Title do catálogo (produto + variante cor/tamanho) quando existir. */
 async function enrichMissingCostTitles(
   storeIds: Types.ObjectId[],
   rows: SoldVariantMissingCost[],
@@ -154,7 +154,7 @@ async function enrichMissingCostTitles(
 
 /**
  * Variantes vendidas sem COGS resolvível.
- * Assimila custos do catálogo nas encomendas e só lista as que ficam sem valor.
+ * Assimila custos do catálogo nas orders e só lista as que ficam sem valor.
  */
 export async function listSoldVariantsMissingCost(
   storeIds: Types.ObjectId[],
@@ -593,7 +593,7 @@ export const SOLD_VARIANT_BATCH = 50;
  * Usa $lookup + $limit na BD — não carrega todas as variantes em memória.
  */
 /**
- * Filtra candidatos (ex. variantes de encomendas novas) aos que ainda não têm
+ * Filtra candidatos (ex. variantes de orders novas) aos que ainda não têm
  * registo em ProductCost (sync Shopify feito pelo menos uma vez).
  */
 export async function filterVariantIdsNeedingCostSync(
@@ -665,7 +665,7 @@ export async function listVariantIdsNeedingCostSync(
   return rows.map((r) => String(r._id)).filter(Boolean);
 }
 
-/** Total de variantes distintas nas encomendas da loja. */
+/** Total de variantes distintas nas orders da loja. */
 export async function countDistinctSoldVariants(
   storeId: Types.ObjectId,
 ): Promise<number> {
@@ -706,7 +706,7 @@ export async function listSoldVariantIdsByOffset(
   return rows.map((r) => String(r._id)).filter(Boolean);
 }
 
-/** Carrega resolver para uma loja (sync de encomendas). */
+/** Carrega resolver para uma loja (sync de orders). */
 export async function loadCostResolverForStore(
   storeId: Types.ObjectId,
 ): Promise<CostResolver> {
@@ -721,7 +721,7 @@ export async function loadCostResolverForStore(
   return buildCostResolver(costs, history);
 }
 
-/** Carrega resolver de preço de venda para encomendas sem preço na API. */
+/** Carrega resolver de preço de venda para orders sem preço na API. */
 export async function loadPriceResolverForStore(
   storeId: Types.ObjectId,
 ): Promise<PriceResolver> {
@@ -744,7 +744,7 @@ export type AssimilateResult = {
 export type AssimilateOptions = {
   /** Só rever variantes indicadas (ex. após mudança de custo na Shopify). */
   variantIds?: string[];
-  /** Só encomendas a partir desta data (ex. custo manual com vigência futura). */
+  /** Só orders a partir desta data (ex. custo manual com vigência futura). */
   from?: Date;
   /** Rever linhas já preenchidas quando o custo histórico mudou (desconto fornecedor). */
   reviseHistory?: boolean;
@@ -762,7 +762,7 @@ export function resolveCatalogEffectiveFrom(
   return d;
 }
 
-/** Menor `effectiveFrom` shopify das variantes alteradas — limite para rever encomendas. */
+/** Menor `effectiveFrom` shopify das variantes alteradas — limite para rever orders. */
 export async function earliestShopifyEffectiveFrom(
   storeId: Types.ObjectId,
   variantIds: string[],
@@ -804,7 +804,7 @@ export function mergeAssimilateResults(
 }
 
 /**
- * Percorre encomendas e aplica COGS histórico na data da venda.
+ * Percorre orders e aplica COGS histórico na data da venda.
  * Preenche linhas vazias; com `reviseHistory` corrige após desconto fornecedor tardio.
  */
 export async function assimilatePendingCogsForStore(
@@ -865,7 +865,7 @@ export async function assimilatePendingCogsForStore(
 
     for (const order of orders) {
       lastId = order._id;
-      // Não repor COGS em canceladas/reembolsadas sem envio (corrigidas no sync).
+      // Não repor COGS em canceladas/reembolsadas without shipment (corrigidas no sync).
       if (
         shouldRevertUnshippedProductCogs({
           fulfillmentStatus: order.fulfillmentStatus,
@@ -1053,7 +1053,7 @@ export async function assimilatePendingPricesForStore(
 
 /**
  * Preenche linhas sem custo a partir de `from`, usando o custo correto
- * na data de cada encomenda (histórico + manual + Shopify).
+ * na data de cada order (histórico + manual + Shopify).
  */
 export async function backfillMissingLineCosts(
   storeId: Types.ObjectId,

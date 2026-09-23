@@ -46,7 +46,7 @@ export function AppViewModeToggle({
         className,
       )}
       role="group"
-      aria-label="Modo da aplicação"
+      aria-label="App mode"
       aria-busy={pending}
     >
       {(["financial", "operations"] as const).map((key) => (

@@ -12,7 +12,7 @@ import { TaskAssigneePicker } from "@/components/operations/task-assignee-picker
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
-export function TarefasClient({
+export function TasksClient({
   board,
   canEdit,
   initialFilter,
@@ -37,7 +37,7 @@ export function TarefasClient({
   const [assigneeFilter, setAssigneeFilter] = useState(initialAssigneeFilter);
 
   const storeOptions = useMemo(
-    () => [{ id: "", name: "Workspace (geral)" }, ...board.stores],
+    () => [{ id: "", name: "Workspace (general)" }, ...board.stores],
     [board.stores],
   );
 
@@ -83,17 +83,17 @@ export function TarefasClient({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Tarefas e lembretes
+            Tasks e lembretes
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Arrasta cartões entre colunas ou usa as setas no telemóvel.
+            Drag cards between columns or use the arrows on mobile.
           </p>
         </div>
         <Link
           href="/operacao"
           className="text-sm text-accent hover:underline"
         >
-          Voltar a Hoje
+          Voltar a Today
         </Link>
       </div>
 
@@ -102,7 +102,7 @@ export function TarefasClient({
           [
             ["all", "Todas"],
             ["workspace", "Workspace"],
-            ["store", "Por loja"],
+            ["store", "By store"],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -142,13 +142,13 @@ export function TarefasClient({
 
       <div className="flex flex-wrap gap-2">
         <span className="self-center text-xs text-muted-foreground">
-          Responsável:
+          Assignee:
         </span>
         {(
           [
             ["all", "Todas"],
             ["mine", "Minhas"],
-            ["unassigned", "Sem responsável"],
+            ["unassigned", "Unassigned"],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -198,20 +198,20 @@ export function TarefasClient({
             });
           }}
         >
-          <h2 className="text-sm font-semibold">Nova tarefa</h2>
+          <h2 className="text-sm font-semibold">New task</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <label className="block text-sm sm:col-span-2">
-              <span className="mb-1 block text-muted-foreground">Título</span>
+              <span className="mb-1 block text-muted-foreground">Title</span>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2"
-                placeholder="Ex. Lançar nova coleção"
+                placeholder="e.g. Launch a new collection"
                 required
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Âmbito</span>
+              <span className="mb-1 block text-muted-foreground">Scope</span>
               <select
                 value={taskStoreId}
                 onChange={(e) => setTaskStoreId(e.target.value)}
@@ -234,7 +234,7 @@ export function TarefasClient({
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Responsável</span>
+              <span className="mb-1 block text-muted-foreground">Assignee</span>
               <TaskAssigneePicker
                 members={board.members}
                 value={assigneeId}
@@ -242,7 +242,7 @@ export function TarefasClient({
               />
             </label>
             <label className="block text-sm sm:col-span-2 lg:col-span-5">
-              <span className="mb-1 block text-muted-foreground">Notas</span>
+              <span className="mb-1 block text-muted-foreground">Notes</span>
               <input
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -256,7 +256,7 @@ export function TarefasClient({
             disabled={pending || !title.trim()}
             className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground disabled:opacity-60"
           >
-            Adicionar
+            Add
           </button>
         </form>
       )}

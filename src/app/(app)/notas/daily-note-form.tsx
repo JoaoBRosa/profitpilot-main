@@ -34,7 +34,7 @@ export function DailyNoteForm({
         embedded ? "space-y-4" : "space-y-4 rounded-lg border border-border bg-surface p-5"
       }
     >
-      {!embedded && <h2 className="text-lg font-semibold">Nota do dia</h2>}
+      {!embedded && <h2 className="text-lg font-semibold">Note for the day</h2>}
       {state.error && (
         <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
           {state.error}
@@ -42,7 +42,7 @@ export function DailyNoteForm({
       )}
       {state.ok && (
         <p className="rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-sm text-positive">
-          Nota guardada.
+          Note guardada.
         </p>
       )}
 
@@ -59,7 +59,7 @@ export function DailyNoteForm({
           />
         </div>
         <div>
-          <label className={labelCls}>Loja</label>
+          <label className={labelCls}>Store</label>
           <select
             name="storeId"
             disabled={!canEdit}
@@ -82,11 +82,11 @@ export function DailyNoteForm({
           disabled={!canEdit}
           className="h-4 w-4 rounded border-border"
         />
-        Dei scale hoje
+        I scaled today
       </label>
 
       <div>
-        <label className={labelCls}>Humor do dia</label>
+        <label className={labelCls}>Mood do dia</label>
         <select name="mood" disabled={!canEdit} className={inputCls}>
           <option value="">—</option>
           <option value="good">Bom</option>
@@ -96,12 +96,12 @@ export function DailyNoteForm({
       </div>
 
       <div>
-        <label className={labelCls}>Observações</label>
+        <label className={labelCls}>Notes</label>
         <textarea
           name="text"
           rows={4}
           disabled={!canEdit}
-          placeholder="Mudanças, testes, o que funcionou ou não… (aparece em OBS no relatório diário)"
+          placeholder="Changes, tests, what worked or didn’t… (shows in NOTES on the daily report)"
           className={inputCls}
           data-sensitive
         />
@@ -109,14 +109,14 @@ export function DailyNoteForm({
 
       <fieldset className="space-y-4 rounded-lg border border-border p-4">
         <legend className="px-1 text-sm font-medium">
-          Campos do relatório diário
+          Daily report fields
         </legend>
         <p className="text-xs text-muted-foreground">
-          Preenchidos no template automático em Métricas e Notas (produtos, coleções, dificuldades).
+          Filled in the automatic template in Metrics and Notes (products, collections, issues).
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelCls}>Produtos testados</label>
+            <label className={labelCls}>Tested products</label>
             <input
               name="productsTested"
               type="text"
@@ -126,7 +126,7 @@ export function DailyNoteForm({
             />
           </div>
           <div>
-            <label className={labelCls}>Coleções testadas</label>
+            <label className={labelCls}>Tested collections</label>
             <input
               name="collectionsTested"
               type="text"
@@ -136,7 +136,7 @@ export function DailyNoteForm({
             />
           </div>
           <div className="sm:col-span-2">
-            <label className={labelCls}>Quais coleções já testadas</label>
+            <label className={labelCls}>Which collections were already tested</label>
             <input
               name="collectionsTestedList"
               type="text"
@@ -146,7 +146,7 @@ export function DailyNoteForm({
             />
           </div>
           <div>
-            <label className={labelCls}>Próxima coleção a testar</label>
+            <label className={labelCls}>Next collection to test</label>
             <input
               name="nextCollection"
               type="text"
@@ -156,7 +156,7 @@ export function DailyNoteForm({
             />
           </div>
           <div>
-            <label className={labelCls}>Coleção best-seller</label>
+            <label className={labelCls}>Best-seller collection</label>
             <input
               name="bestSellerCollection"
               type="text"
@@ -166,7 +166,7 @@ export function DailyNoteForm({
             />
           </div>
           <div className="sm:col-span-2">
-            <label className={labelCls}>Principais dificuldades</label>
+            <label className={labelCls}>Main issues</label>
             <input
               name="difficulties"
               type="text"
@@ -184,7 +184,7 @@ export function DailyNoteForm({
           disabled={pending}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
         >
-          {pending ? "A guardar…" : "Guardar nota"}
+          {pending ? "Saving…" : "Save note"}
         </button>
       )}
     </form>

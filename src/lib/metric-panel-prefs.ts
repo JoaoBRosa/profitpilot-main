@@ -50,7 +50,7 @@ export async function saveMetricPanelPreferencesForUser(
 ): Promise<MetricPanelPreferences> {
   const parsed = panelSchema.safeParse(normalizeMetricPanelPreferences(prefs));
   if (!parsed.success) {
-    throw new Error("Preferências de painel inválidas.");
+    throw new Error("Invalid panel preferences.");
   }
 
   await connectToDatabase();
@@ -64,7 +64,7 @@ export async function saveMetricPanelPreferencesForUser(
   );
 
   if (result.matchedCount === 0) {
-    throw new Error("Sem acesso a este workspace.");
+    throw new Error("No access to this workspace.");
   }
 
   return normalizeMetricPanelPreferences(parsed.data);

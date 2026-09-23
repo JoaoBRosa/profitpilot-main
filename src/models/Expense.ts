@@ -9,7 +9,7 @@ import {
 export { EXPENSE_CATEGORIES, EXPENSE_FREQUENCIES };
 export type { ExpenseCategory, ExpenseFrequency };
 
-/** Custos fixos, apps, subscrições e outros gastos operacionais. */
+/** Fixed costs, apps, subscriptions and other operating expenses. */
 const ExpenseSchema = new Schema(
   {
     workspaceId: {

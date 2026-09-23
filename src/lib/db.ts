@@ -21,7 +21,7 @@ global._mongoose = cached;
 
 export async function connectToDatabase() {
   if (!MONGODB_URI) {
-    throw new Error("Falta a variável de ambiente MONGODB_URI (ver .env.example).");
+    throw new Error("Missing MONGODB_URI environment variable (see .env.example).");
   }
 
   if (cached.conn) return cached.conn;

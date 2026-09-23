@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const portfolio = params.get("portfolio");
     if (!portfolio) {
       return NextResponse.json(
-        { error: "Parâmetro portfolio em falta." },
+        { error: "Missing portfolio parameter." },
         { status: 400 },
       );
     }
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Seleciona pelo menos 2 workspaces para a vista consolidada.",
+            "Select at least 2 workspaces for the consolidated view.",
         },
         { status: 400 },
       );
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
 
     if (!summary) {
       return NextResponse.json(
-        { error: "Vista portfolio indisponível." },
+        { error: "Portfolio view unavailable." },
         { status: 400 },
       );
     }

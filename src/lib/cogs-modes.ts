@@ -2,7 +2,7 @@
 export const COGS_MODES = ["shopify", "variant", "order", "day", "percent"] as const;
 export type CogsMode = (typeof COGS_MODES)[number];
 
-/** Moedas aceites na entrada manual de COGS. */
+/** Currencys aceites na entrada manual de COGS. */
 export const COGS_INPUT_CURRENCIES = ["EUR", "USD"] as const;
 export type CogsInputCurrency = (typeof COGS_INPUT_CURRENCIES)[number];
 
@@ -35,7 +35,7 @@ export function syncsShopifyProductCosts(
 }
 
 /**
- * Taxa alfandegária UE automática (Win-Win, 3 €/encomenda).
+ * Taxa alfandegária UE automática (Win-Win, 3 €/order).
  * Aplica-se no COGS Shopify e no modo percentagem — sempre como linha
  * própria no P&L, nunca misturada na % da receita.
  */
@@ -46,7 +46,7 @@ export function appliesAutoEuCustomsFees(
   return m === "shopify" || m === "percent";
 }
 
-/** COGS já gravado na encomenda (`amountsBase.cogs` / `cogs`). */
+/** COGS já gravado na order (`amountsBase.cogs` / `cogs`). */
 export function usesStoredOrderCogs(
   mode: CogsMode | null | undefined,
 ): boolean {
@@ -55,7 +55,7 @@ export function usesStoredOrderCogs(
 }
 
 /**
- * Com 2+ países de sessões e encomenda noutro país (forceDay),
+ * Com 2+ países de sessões e order noutro país (forceDay),
  * o COGS automático deixa de servir — forçar modo `day`.
  * Sem forceDay, manter o modo actual (automático continua até haver essa order).
  */
@@ -84,7 +84,7 @@ export function effectiveCogsModeForDateKey(
   return "day";
 }
 
-/** Assimilação automática de COGS nas encomendas após sync. */
+/** Assimilação automática de COGS nas orders após sync. */
 export function assimilatesCogsOnSync(
   mode: CogsMode | null | undefined,
 ): boolean {

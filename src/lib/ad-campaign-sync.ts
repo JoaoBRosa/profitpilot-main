@@ -185,7 +185,7 @@ async function upsertCampaignRows(
     );
   }
 
-  // Resposta vazia da API não apaga o que já estava na BD (evita perder campanhas ao actualizar).
+  // Resposta vazia da API não apaga o que já estava na BD (evita perder campanhas ao update).
   if (!rows.length) return 0;
 
   // Só remove órfãos desta conta — não apaga histórico de contas antigas/desligadas.
@@ -254,7 +254,7 @@ export async function syncAdCampaignMetricsForStoreDay(
       campaignsSynced += n;
       await markAdAccountSync(acc._id, true);
     } catch (e) {
-      let msg = e instanceof Error ? e.message : "Falha no sync de campanhas.";
+      let msg = e instanceof Error ? e.message : "Campaign sync failed.";
       if (platform === "google" && creds) {
         msg = await googleAdsPermissionSyncMessage({
           fallback: msg,

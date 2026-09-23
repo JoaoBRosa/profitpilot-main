@@ -39,7 +39,7 @@ export async function saveDailyNoteAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar notas." };
+    return { error: "You don’t have permission to edit notes." };
   }
 
   const parsed = noteSchema.safeParse({
@@ -57,12 +57,12 @@ export async function saveDailyNoteAction(
     obs: String(formData.get("obs") ?? ""),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const d = parsed.data;
   const parsedDay = parseDateInput(d.date);
   if (!parsedDay) {
-    return { error: "Data inválida." };
+    return { error: "Invalid date." };
   }
   const noteDate = startOfDay(parsedDay);
   const dayEnd = endOfDay(noteDate);
@@ -74,12 +74,12 @@ export async function saveDailyNoteAction(
     try {
       assertStoreAccess(user.storeAccess, d.storeId);
     } catch {
-      return { error: "Sem acesso a esta loja." };
+      return { error: "No access to this store." };
     }
     const store = await Store.findOne(
       storeQueryForUser(user, { _id: d.storeId }),
     );
-    if (!store) return { error: "Loja não encontrada neste workspace." };
+    if (!store) return { error: "Store not found in this workspace." };
     storeOid = store._id;
   }
 

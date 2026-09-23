@@ -105,7 +105,7 @@ const ORDER_LINE_PRICE_FILTER = {
   },
 };
 
-/** Há encomendas com preço de linha por corrigir? */
+/** Há orders com preço de linha por corrigir? */
 export async function ordersNeedLinePriceBackfill(
   storeId: mongoose.Types.ObjectId | string,
 ): Promise<boolean> {
@@ -128,7 +128,7 @@ export type OrderLinePriceBackfillResult = {
 };
 
 /**
- * Repõe `unitPrice` nas linhas a partir do preço original de cada encomenda na Shopify.
+ * Repõe `unitPrice` nas linhas a partir do preço original de cada order na Shopify.
  * Corrige dados importados antes do snapshot imutável de preço.
  */
 export async function backfillOrderLinePricesForStore(

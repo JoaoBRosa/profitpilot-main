@@ -97,7 +97,7 @@ const addSchema = z
       if (!hasCredential && !hasToken) {
         ctx.addIssue({
           code: "custom",
-          message: "Escolhe um login Google do workspace ou indica refresh token.",
+          message: "Pick a workspace Google login or enter a refresh token.",
           path: ["refreshToken"],
         });
       }
@@ -106,7 +106,7 @@ const addSchema = z
     } else if (!data.accessToken || data.accessToken.length < 10) {
       ctx.addIssue({
         code: "custom",
-        message: "Indica um access token válido.",
+        message: "Enter a valid access token.",
         path: ["accessToken"],
       });
     }
@@ -145,7 +145,7 @@ async function verifyPlatformAccount(
       } catch {
         /**
          * Search pode falhar (MCC, permissões) mesmo quando listAccessibleCustomers
-         * já devolveu o ID. Ligar na mesma — o sync reporta o erro na conta.
+         * já devolveu o ID. Connect na mesma — o sync reporta o erro na conta.
          */
         const local = resolveGoogleCustomerIdLocal(externalAccountId);
         let loginCustomerId = googleLoginCustomerId?.trim() || undefined;
@@ -169,7 +169,7 @@ async function verifyPlatformAccount(
     case "tiktok":
       return verifyTiktokAdvertiserAccess(accessToken!, externalAccountId);
     default:
-      throw new Error("Plataforma inválida.");
+      throw new Error("Invalid platform.");
   }
 }
 
@@ -178,14 +178,14 @@ export async function addAdAccountAction(
   formData: FormData,
 ): Promise<AdAccountActionState> {
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar." };
+    return { error: "You don’t have permission to edit." };
   }
 
   const storeId = String(formData.get("storeId") ?? "").trim();
   if (!mongoose.isValidObjectId(storeId)) {
-    return { error: "Loja inválida." };
+    return { error: "Invalid store." };
   }
   assertStoreAccess(user.storeAccess, storeId);
 
@@ -204,17 +204,17 @@ export async function addAdAccountAction(
     metaOAuthPending: formData.get("metaOAuthPending") === "1",
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   if (parsed.data.platform === "google" && !GOOGLE_ADS_API_ENABLED) {
     return {
-      error: "A ligação Google Ads está desligada — o gasto em ads é manual.",
+      error: "The Google Ads connection is off — ad spend is manual.",
     };
   }
 
   await connectToDatabase();
   const store = await findStoreForUser(user, storeId, "_id");
-  if (!store) return { error: "Loja não encontrada." };
+  if (!store) return { error: "Store not found." };
 
   const {
     platform,
@@ -238,7 +238,7 @@ export async function addAdAccountAction(
   if (platform === "meta" && metaOAuthPending) {
     const pending = await peekOAuthToken("meta", storeId);
     if (!pending?.token) {
-      return { error: "Sessão OAuth Meta expirada — autoriza outra vez." };
+      return { error: "Meta OAuth session expired — authorize again." };
     }
     accessTokenResolved = pending.token;
     if (pending.loginEmail) linkedEmailResolved = pending.loginEmail;
@@ -250,7 +250,7 @@ export async function addAdAccountAction(
       googleCredentialId,
     );
     if (!cred) {
-      return { error: "Login Google do workspace não encontrado." };
+      return { error: "Workspace Google login not found." };
     }
     refreshTokenResolved = cred.refreshToken;
     if (!linkedEmailResolved) linkedEmailResolved = cred.loginEmail;
@@ -310,7 +310,7 @@ export async function addAdAccountAction(
         batchSize: 5,
       });
     } catch {
-      /* o cron continua os dias em falta */
+      /* o cron continua os missing days */
     }
     revalidatePath("/anuncios");
     revalidatePath("/definicoes");
@@ -323,9 +323,9 @@ export async function addAdAccountAction(
         ? e.message
         : e instanceof Error
           ? e.message
-          : "Não foi possível guardar.";
+          : "Couldn’t save.";
     if (msg.includes("duplicate key")) {
-      return { error: "Esta conta já está ligada a esta loja." };
+      return { error: "This account is already linked to this store." };
     }
     return { error: msg };
   }
@@ -338,25 +338,25 @@ export async function discoverGoogleCredentialAction(
 ): Promise<AdAccountsDiscoverState> {
   if (!GOOGLE_ADS_API_ENABLED) {
     return {
-      error: "A ligação Google Ads está desligada — o gasto em ads é manual.",
+      error: "The Google Ads connection is off — ad spend is manual.",
     };
   }
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
   const cred = await getWorkspaceGoogleRefreshToken(
     user.workspaceId,
     credentialId,
   );
-  if (!cred) return { error: "Login Google não encontrado." };
+  if (!cred) return { error: "Google login not found." };
 
   try {
     if (!googleAdsServerConfigStatus().apiReady) {
       return {
         error:
-          "Pesquisa automática indisponível — falta GOOGLE_ADS_DEVELOPER_TOKEN na Vercel. Usa «Customer ID manual» com o ID da conta (ex: 962-828-5107).",
+          "Automatic search unavailable — GOOGLE_ADS_DEVELOPER_TOKEN is missing on Vercel. Use “Manual Customer ID” with the account ID (e.g. 962-828-5107).",
       };
     }
     const discovered = await discoverGoogleAdAccounts(cred.refreshToken, {
@@ -365,7 +365,7 @@ export async function discoverGoogleCredentialAction(
     if (!discovered.accounts.length) {
       return {
         error:
-          "Nenhuma conta Google Ads listada com este Gmail — confirma que é o mesmo que aceitou o convite, ou usa Customer ID manual.",
+          "No Google Ads accounts listed for this Gmail — confirm it is the one that accepted the invite, or use a manual Customer ID.",
       };
     }
     return {
@@ -379,7 +379,7 @@ export async function discoverGoogleCredentialAction(
         ? e.message
         : e instanceof Error
           ? e.message
-          : "Não foi possível listar contas.";
+          : "Couldn’t list accounts.";
     const withEmail = cred.loginEmail ? `${msg} (Gmail usado: ${cred.loginEmail})` : msg;
     return { error: withEmail };
   }
@@ -390,15 +390,15 @@ export async function saveWorkspaceGoogleLoginAction(
   formData: FormData,
 ): Promise<AdAccountActionState> {
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
 
   const loginEmail = String(formData.get("loginEmail") ?? "").trim();
   const refreshToken = String(formData.get("refreshToken") ?? "").trim();
   if (!loginEmail || !refreshToken) {
-    return { error: "Email e refresh token são obrigatórios." };
+    return { error: "Email and refresh token are required." };
   }
 
   try {
@@ -412,7 +412,7 @@ export async function saveWorkspaceGoogleLoginAction(
     return { ok: true };
   } catch (e) {
     return {
-      error: e instanceof Error ? e.message : "Não foi possível guardar.",
+      error: e instanceof Error ? e.message : "Couldn’t save.",
     };
   }
 }
@@ -423,14 +423,14 @@ export async function discoverAdAccountsAction(
   token: string,
 ): Promise<AdAccountsDiscoverState> {
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
 
   const trimmed = token.trim();
   if (trimmed.length < 10) {
-    return { error: "Indica um token válido." };
+    return { error: "Enter a valid token." };
   }
 
   try {
@@ -439,7 +439,7 @@ export async function discoverAdAccountsAction(
       if (!accounts.length) {
         return {
           error:
-            "Nenhuma ad account Meta encontrada. Confirma ads_read, que o convite foi aceite, e que o token é do utilizador que recebeu o acesso (ou System User com permissão).",
+            "No Meta ad account found. Confirm ads_read, that the invite was accepted, and that the token belongs to the user who received access (or a System User with permission).",
         };
       }
       return { platform, meta: accounts };
@@ -448,14 +448,14 @@ export async function discoverAdAccountsAction(
       if (!googleAdsServerConfigStatus().apiReady) {
         return {
           error:
-            "Pesquisa automática indisponível — falta GOOGLE_ADS_DEVELOPER_TOKEN na Vercel. Usa «Customer ID manual» com o ID da conta (ex: 962-828-5107).",
+            "Automatic search unavailable — GOOGLE_ADS_DEVELOPER_TOKEN is missing on Vercel. Use “Manual Customer ID” with the account ID (e.g. 962-828-5107).",
         };
       }
       const discovered = await discoverGoogleAdAccounts(trimmed);
       if (!discovered.accounts.length) {
         return {
           error:
-            "Nenhuma conta Google Ads listada com este Gmail — confirma que é o mesmo que aceitou o convite, ou usa Customer ID manual.",
+            "No Google Ads accounts listed for this Gmail — confirm it is the one that accepted the invite, or use a manual Customer ID.",
         };
       }
       return {
@@ -466,7 +466,7 @@ export async function discoverAdAccountsAction(
     }
     const accounts = await listTiktokAdvertisers(trimmed);
     if (!accounts.length) {
-      return { error: "Nenhum advertiser TikTok encontrado com este token." };
+      return { error: "No TikTok advertiser found with this token." };
     }
     return { platform: "tiktok", tiktok: accounts };
   } catch (e) {
@@ -477,7 +477,7 @@ export async function discoverAdAccountsAction(
         ? e.message
         : e instanceof Error
           ? e.message
-          : "Não foi possível listar contas.";
+          : "Couldn’t list accounts.";
     return { error: msg };
   }
 }
@@ -495,16 +495,16 @@ export async function deleteAdAccountAction(
   formData: FormData,
 ): Promise<AdAccountActionState> {
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
 
   const accountId = String(formData.get("accountId") ?? "").trim();
-  if (!accountId) return { error: "Conta em falta." };
+  if (!accountId) return { error: "Account is missing." };
 
   const ok = await softDeleteAdAccount(user.workspaceId, accountId);
-  if (!ok) return { error: "Conta não encontrada." };
+  if (!ok) return { error: "Account not found." };
   revalidatePath("/anuncios");
   revalidatePath("/definicoes");
   return { ok: true };
@@ -516,15 +516,15 @@ export async function diagnoseGoogleAdAccountAction(
 ): Promise<{ ok?: boolean; error?: string; summary?: string }> {
   if (!GOOGLE_ADS_API_ENABLED) {
     return {
-      error: "A ligação Google Ads está desligada — o gasto em ads é manual.",
+      error: "The Google Ads connection is off — ad spend is manual.",
     };
   }
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
-  if (!mongoose.isValidObjectId(accountId)) return { error: "Conta inválida." };
+  if (!mongoose.isValidObjectId(accountId)) return { error: "Invalid account." };
 
   await connectToDatabase();
   const { AdAccount } = await import("@/models/AdAccount");
@@ -534,7 +534,7 @@ export async function diagnoseGoogleAdAccountAction(
     deletedAt: null,
     platform: "google",
   }).lean();
-  if (!acc) return { error: "Conta Google Ads não encontrada." };
+  if (!acc) return { error: "Google Ads account not found." };
 
   try {
     const creds = decryptAdCredentials<AdAccountCredentials>(acc.credentials);
@@ -550,7 +550,7 @@ export async function diagnoseGoogleAdAccountAction(
     revalidatePath("/anuncios");
     return { ok: true, summary: diagnosis.summary };
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Falha no diagnóstico.";
+    const msg = e instanceof Error ? e.message : "Diagnosis failed.";
     return { error: msg };
   }
 }
@@ -560,13 +560,13 @@ export async function deleteWorkspaceGoogleLoginAction(
   formData: FormData,
 ): Promise<AdAccountActionState> {
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
 
   const credentialId = String(formData.get("credentialId") ?? "").trim();
-  if (!credentialId) return { error: "Login em falta." };
+  if (!credentialId) return { error: "Login is missing." };
 
   const { softDeleteWorkspaceCredential } = await import(
     "@/lib/ad-platform-credentials"
@@ -576,7 +576,7 @@ export async function deleteWorkspaceGoogleLoginAction(
     credentialId,
     "google",
   );
-  if (!ok) return { error: "Gmail não encontrado." };
+  if (!ok) return { error: "Gmail not found." };
   revalidatePath("/anuncios");
   revalidatePath("/definicoes");
   return { ok: true };
@@ -590,9 +590,9 @@ export async function syncAdAccountsNowAction(
   options?: { fullBackfill?: boolean },
 ): Promise<AdAccountActionState> {
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   const store = await findStoreForUser(user, storeId, "_id");
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
   try {
     if (options?.fullBackfill) {
       const { syncMissingAdMetricsForStore } = await import(
@@ -673,7 +673,7 @@ export async function syncAdAccountsNowAction(
     return { ok: true };
   } catch (e) {
     return {
-      error: e instanceof Error ? e.message : "Falha ao sincronizar ads.",
+      error: e instanceof Error ? e.message : "Failed to sync ads.",
     };
   }
 }
@@ -721,19 +721,19 @@ export async function discoverMetaFromOAuthAction(
   storeId: string,
 ): Promise<AdAccountsDiscoverState & { loginEmail?: string }> {
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
   if (!mongoose.isValidObjectId(storeId)) {
-    return { error: "Loja inválida." };
+    return { error: "Invalid store." };
   }
   const store = await findStoreForUser(user, storeId, "_id");
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const pending = await peekOAuthToken("meta", storeId);
   if (!pending?.token) {
-    return { error: "Sem token OAuth Meta — autoriza outra vez." };
+    return { error: "No Meta OAuth token — authorize again." };
   }
 
   try {
@@ -750,7 +750,7 @@ export async function discoverMetaFromOAuthAction(
           ? e.message
           : e instanceof Error
             ? e.message
-            : "Falha ao listar contas Meta.",
+            : "Failed to list Meta accounts.",
     };
   }
 }
@@ -811,25 +811,25 @@ export async function updateAdAccountFeesAction(
   formData: FormData,
 ): Promise<AdAccountActionState> {
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
 
   const accountId = String(formData.get("accountId") ?? "").trim();
   const apiExtraFeeFixed = Number(formData.get("apiExtraFeeFixed") ?? 0);
   const apiAgencyFeePercent = Number(formData.get("apiAgencyFeePercent") ?? 0);
 
-  if (!accountId) return { error: "Conta em falta." };
+  if (!accountId) return { error: "Account is missing." };
   if (apiExtraFeeFixed < 0 || apiAgencyFeePercent < 0 || apiAgencyFeePercent > 100) {
-    return { error: "Fees inválidas." };
+    return { error: "Invalid fees." };
   }
 
   const ok = await updateAdAccountApiFees(user.workspaceId, accountId, {
     apiExtraFeeFixed,
     apiAgencyFeePercent,
   });
-  if (!ok) return { error: "Conta não encontrada." };
+  if (!ok) return { error: "Account not found." };
 
   revalidatePath("/anuncios");
   return { ok: true };

@@ -14,7 +14,7 @@ const severityMeta: Record<
   critical: {
     icon: AlertTriangle,
     border: "border-negative/40 bg-negative/5",
-    label: "Crítico",
+    label: "Critical",
   },
   warning: {
     icon: AlertCircle,
@@ -32,7 +32,7 @@ export function AlertsList({ alerts }: { alerts: WorkspaceAlert[] }) {
   if (!alerts.length) {
     return (
       <p className="rounded-lg border border-dashed border-border bg-surface p-8 text-center text-sm text-muted-foreground">
-        Sem alertas activos. Tudo em ordem.
+        No active alerts. All good.
       </p>
     );
   }

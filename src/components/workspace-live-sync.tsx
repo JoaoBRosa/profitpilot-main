@@ -10,7 +10,7 @@ const MIN_VISIBILITY_REFRESH_MS = 2_000;
 const SSE_RECONNECT_MS = 4_000;
 
 /**
- * SSE + refresh ao voltar à app (PWA, telemóvel, mudança de janela no desktop).
+ * SSE + refresh ao voltar à app (PWA, mobile, mudança de janela no desktop).
  * SSE só invalida React Query (leve). `router.refresh()` só ao voltar à app.
  */
 export function WorkspaceLiveSync() {
@@ -50,7 +50,7 @@ export function WorkspaceLiveSync() {
           }
           lastRev.current = rev;
         } catch {
-          /* ignorar payloads inválidos */
+          /* ignorar payloads invalids */
         }
       };
 

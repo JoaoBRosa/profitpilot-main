@@ -68,14 +68,14 @@ export function StoresComparisonTable({ stores }: { stores: SummaryStore[] }) {
   return (
     <div className="rounded-lg border border-border bg-surface">
       <div className="border-b border-border p-5">
-        <h2 className="text-lg font-semibold">Lojas</h2>
-        <p className="text-sm text-muted-foreground">Comparação por lucro.</p>
+        <h2 className="text-lg font-semibold">Stores</h2>
+        <p className="text-sm text-muted-foreground">Compare by profit.</p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="text-left text-xs font-medium text-muted-foreground">
-              <th className="px-5 py-3">Loja</th>
+              <th className="px-5 py-3">Store</th>
               <th className="px-5 py-3 text-right">
                 <SortButton
                   label="Revenue"
@@ -87,7 +87,7 @@ export function StoresComparisonTable({ stores }: { stores: SummaryStore[] }) {
               </th>
               <th className="px-5 py-3 text-right">
                 <SortButton
-                  label="Lucro"
+                  label="Profit"
                   active={sortKey === "profit"}
                   dir={sortDir}
                   onClick={() => toggleSort("profit")}
@@ -121,7 +121,7 @@ export function StoresComparisonTable({ stores }: { stores: SummaryStore[] }) {
                   className="ml-auto"
                 />
               </th>
-              <th className="px-5 py-3 text-right">Tendência</th>
+              <th className="px-5 py-3 text-right">Trend</th>
             </tr>
           </thead>
           <tbody>

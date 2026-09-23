@@ -16,7 +16,7 @@ function roundMoney(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-/** BTs sem encomenda ou de sistema (payout/transfer) não entram no fee por order. */
+/** BTs sem order ou de sistema (payout/transfer) não entram no fee por order. */
 export function shouldIncludeBalanceTxForOrderFees(
   node: BalanceTxFeeNode,
 ): boolean {
@@ -27,7 +27,7 @@ export function shouldIncludeBalanceTxForOrderFees(
   return true;
 }
 
-/** Soma taxas Shopify Payments por shopifyId de encomenda (valores brutos da API). */
+/** Soma taxas Shopify Payments por shopifyId de order (valores brutos da API). */
 export function aggregateOrderFeesFromBalanceTx(
   nodes: BalanceTxFeeNode[],
 ): Map<string, number> {

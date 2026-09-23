@@ -25,7 +25,7 @@ export async function GET(request: Request) {
     const format = params.get("format")?.trim() ?? "sheets";
 
     if (!storeId) {
-      return NextResponse.json({ error: "Loja em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Store is missing." }, { status: 400 });
     }
     await requireWorkspaceStore(user, storeId, { activeOnly: true });
 
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
       const data = await buildProfitSheetXlsx(user, storeId);
       if (!data) {
         return NextResponse.json(
-          { error: "Loja não encontrada ou sem dados para exportar." },
+          { error: "Store not found or no data to export." },
           { status: 404 },
         );
       }
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
         headers: {
           ...xlsxResponseHeaders(`profit-sheet-${safeName}.xlsx`),
           "X-Profit-Sheet-Warning":
-            "Fallback Excel — abre no Google Sheets para recuperar fórmulas do template original.",
+            "Excel fallback — open in Google Sheets to restore the original template formulas.",
         },
       });
     }
@@ -51,7 +51,7 @@ export async function GET(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Template em falta. Configura PROFIT_SHEET_TEMPLATE_ID no servidor.",
+            "Template missing. Set PROFIT_SHEET_TEMPLATE_ID on the server.",
         },
         { status: 503 },
       );
@@ -70,7 +70,7 @@ export async function GET(request: Request) {
     const sheet = await buildProfitSheetGoogleSpreadsheet(user, storeId);
     if (!sheet) {
       return NextResponse.json(
-        { error: "Loja não encontrada ou sem dados para exportar." },
+        { error: "Store not found or no data to export." },
         { status: 404 },
       );
     }
@@ -81,7 +81,7 @@ export async function GET(request: Request) {
     if (
       message.includes("Google Drive API") ||
       message.includes("Google Sheets API") ||
-      message.includes("Sem permissão") ||
+      message.includes("You don’t have permission") ||
       message.includes("Google Sheets nativo") ||
       message.includes("Office file") ||
       message.includes("PERMISSION_DENIED")

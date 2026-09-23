@@ -1,4 +1,4 @@
-/** Países UE/EEE onde a Win-Win aplica €3 por encomenda (código ISO 3166-1 alpha-2). */
+/** Países UE/EEE onde a Win-Win aplica €3 por order (código ISO 3166-1 alpha-2). */
 export const EU_SHIPPING_COUNTRY_CODES = [
   "AT",
   "BE",
@@ -47,7 +47,7 @@ export function isEuShippingCountry(code: string | null | undefined): boolean {
   return normalized != null && EU_SET.has(normalized);
 }
 
-/** Como filtrar encomendas sujeitas à taxa Win-Win (sem BD). */
+/** Como filtrar orders sujeitas à taxa Win-Win (sem BD). */
 export type EuCustomsFeeOrderScope =
   | "all_paid_orders"
   | "eu_shipping_only"

@@ -16,7 +16,7 @@ import {
 } from "@/lib/cogs-modes";
 
 /**
- * Há encomenda paga cujo país de envio é um dos países de sessões
+ * Há order paga cujo país de envio é um dos países de sessões
  * que não é o primeiro (mercado «principal» do automático).
  */
 export async function hasOrdersInSecondarySessionCountry(
@@ -36,7 +36,7 @@ export async function hasOrdersInSecondarySessionCountry(
   return Boolean(hit);
 }
 
-/** Data (fuso da loja) da primeira encomenda paga noutro país de sessões. */
+/** Data (fuso da loja) da primeira order paga noutro país de sessões. */
 export async function firstSecondarySessionOrderDateKey(
   storeId: Types.ObjectId | string,
   countries: string[],
@@ -87,7 +87,7 @@ export async function resolveCogsModeForStoreSessionCountries(
 
 /**
  * Após sync: se há order noutro país de sessões, a partir dessa data
- * o COGS passa a `day`. Histórico automático mantém-se (cogsDayFromKey).
+ * o COGS passa a `day`. History automático mantém-se (cogsDayFromKey).
  */
 export async function enforceDayCogsIfSecondarySessionOrders(
   storeId: string,

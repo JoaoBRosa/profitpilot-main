@@ -7,7 +7,7 @@ import {
 } from "../src/lib/cogs-percent.ts";
 
 describe("orderGrossRevenueAmount", () => {
-  it("soma receita líquida com reembolsos da encomenda", () => {
+  it("soma receita líquida com reembolsos da order", () => {
     assert.equal(orderGrossRevenueAmount(60, 40), 100);
     assert.equal(orderGrossRevenueAmount(100, 0), 100);
     assert.equal(orderGrossRevenueAmount(null, 10), 10);

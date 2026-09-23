@@ -20,7 +20,7 @@ async function fetchPayouts(
   const separator = base.includes("?") ? "&" : "?";
   const url = periodQs ? `${base}${separator}${periodQs}` : base;
   const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error("Falha ao carregar payouts.");
+  if (!res.ok) throw new Error("Failed to load payouts.");
   return res.json();
 }
 
@@ -65,7 +65,7 @@ export function PayoutsClient() {
   if (isError || !data) {
     return (
       <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-        Não foi possível carregar os payouts.
+        Couldn’t load payouts.
       </p>
     );
   }
@@ -90,7 +90,7 @@ export function PayoutsClient() {
               {data.periodLabel}.
             </>
           ) : (
-            <>Payouts no período seleccionado · {data.periodLabel}.</>
+            <>Payouts in the selected period · {data.periodLabel}.</>
           )}
         </p>
         </div>
@@ -108,14 +108,14 @@ export function PayoutsClient() {
       {data.payoutErrors.length > 0 && (
         <div className="rounded-lg border border-warning/40 bg-warning/10 p-4">
           <p className="text-sm font-medium text-warning">
-            Não foi possível obter os payouts de algumas lojas.
+            Couldn’t load payouts for some stores.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             Confirma na app Shopify (Dev Dashboard → Configuration) os scopes{" "}
             <code className="text-foreground">read_shopify_payments_payouts</code>{" "}
             e{" "}
             <code className="text-foreground">read_shopify_payments_accounts</code>,
-            reinstala a app na loja e sincroniza outra vez.
+            reinstall the app on the store and sync again.
           </p>
           <ul className="mt-2 space-y-1">
             {data.payoutErrors.map((s) => (
@@ -147,7 +147,7 @@ export function PayoutsClient() {
       </div>
 
       <CollapsibleSection
-        title="Histórico de payouts"
+        title="Payout history"
         description={
           data.scopeName
             ? `${data.payouts.length} payouts de ${data.scopeName} · ${data.periodLabel}.`
@@ -166,10 +166,10 @@ export function PayoutsClient() {
           <div className="flex flex-col items-center justify-center p-12 text-center">
             <Banknote className="h-8 w-8 text-muted-foreground" />
             <p className="mt-3 text-sm font-medium">
-              Sem payouts neste período.
+              No payouts in this period.
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Altera o período na barra superior ou sincroniza a loja.
+              Change the period in the top bar or sync the store.
             </p>
           </div>
         ) : (
@@ -177,11 +177,11 @@ export function PayoutsClient() {
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="text-left text-xs font-medium text-muted-foreground">
-                  <th className="px-5 py-3">Loja</th>
+                  <th className="px-5 py-3">Store</th>
                   <th className="px-5 py-3">Data</th>
-                  <th className="px-5 py-3">Estado</th>
-                  <th className="px-5 py-3 text-right">Taxas</th>
-                  <th className="px-5 py-3 text-right">Valor líquido</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">Fees</th>
+                  <th className="px-5 py-3 text-right">Net amount</th>
                 </tr>
               </thead>
               <tbody>

@@ -41,7 +41,7 @@ describe("applyLineUnitCost", () => {
 });
 
 describe("rebuildLineUnitPricesFromShopify", () => {
-  it("atualiza linhas cujo preço difere do original da Shopify", () => {
+  it("updates linhas cujo preço difere do original da Shopify", () => {
     const { lines, linesChanged } = rebuildLineUnitPricesFromShopify(
       [
         { unitPrice: 35, title: "A" },

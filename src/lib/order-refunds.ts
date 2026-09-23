@@ -36,7 +36,7 @@ const zeroAgg = (): DailyOrderAgg => ({
 export { grossRevenueSumBaseExpr };
 
 /**
- * Junta vendas (dia da encomenda, REV bruta) com reembolsos no dia de emissão.
+ * Junta vendas (dia da order, REV bruta) com reembolsos no dia de emissão.
  * O lucro do dia subtrai os reembolsos emitidos nesse dia.
  */
 export function mergeDailyAggWithRefundIssuance(
@@ -55,8 +55,8 @@ export function mergeDailyAggWithRefundIssuance(
 }
 
 /**
- * Reembolsos por dia civil de emissão (Shopify `refund.createdAt`).
- * Encomendas antigas sem `refundLines` mantêm fallback na data da encomenda.
+ * Refunds por dia civil de emissão (Shopify `refund.createdAt`).
+ * Orders antigas sem `refundLines` mantêm fallback na data da order.
  */
 export async function aggregateDailyRefundsIssued(
   wsId: Types.ObjectId,
@@ -152,7 +152,7 @@ export async function aggregateDailyRefundsIssued(
   return map;
 }
 
-/** Reembolsos emitidos por loja + dia (`dateKey:storeId`). */
+/** Refunds emitidos por loja + dia (`dateKey:storeId`). */
 export async function aggregateDailyRefundsIssuedByStore(
   wsId: Types.ObjectId,
   storeOids: Types.ObjectId[],

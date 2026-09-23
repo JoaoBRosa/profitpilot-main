@@ -8,7 +8,7 @@ import { validatePasswordStrength } from "../src/lib/password-policy.ts";
 import { timingSafeStringEqual } from "../src/lib/timing-safe.ts";
 
 describe("store-access fail-closed", () => {
-  it("valores inválidos não abrem all", () => {
+  it("valores invalids não abrem all", () => {
     assert.deepEqual(normalizeStoreAccess(null), []);
     assert.deepEqual(normalizeStoreAccess(undefined), []);
     assert.deepEqual(normalizeStoreAccess("oops"), []);

@@ -12,7 +12,7 @@ export type LiveCampaignRow = {
   spend: number;
   /** Gasto reportado pela plataforma (sem fees da conta API). */
   spendPlatform?: number;
-  /** Moeda original da conta ads (antes de FX). */
+  /** Currency original da conta ads (antes de FX). */
   inputCurrency?: string;
   /** Gasto total na moeda original (com fees). */
   spendInput?: number;
@@ -115,7 +115,7 @@ export function formatCampaignStatusLabel(status: string): string {
     s === "STATUS_ENABLE" ||
     s === "CAMPAIGN_STATUS_ENABLE"
   ) {
-    return "Activa";
+    return "Active";
   }
   if (
     s === "PAUSED" ||
@@ -123,10 +123,10 @@ export function formatCampaignStatusLabel(status: string): string {
     s === "STATUS_DISABLE" ||
     s === "CAMPAIGN_STATUS_DISABLE"
   ) {
-    return "Pausada";
+    return "Paused";
   }
   if (s === "REMOVED" || s === "DELETE" || s === "DELETED") {
-    return "Removida";
+    return "Removed";
   }
   if (s === "UNKNOWN" || s === "UNSPECIFIED" || s === "—") {
     return "—";

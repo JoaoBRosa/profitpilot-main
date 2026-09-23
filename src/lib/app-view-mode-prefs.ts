@@ -34,7 +34,7 @@ export async function saveAppViewModeForUser(
 ): Promise<AppViewMode> {
   const parsed = modeSchema.safeParse(normalizeAppViewMode(mode));
   if (!parsed.success) {
-    throw new Error("Modo de vista inválido.");
+    throw new Error("Invalid view mode.");
   }
 
   await connectToDatabase();
@@ -48,7 +48,7 @@ export async function saveAppViewModeForUser(
   );
 
   if (result.matchedCount === 0) {
-    throw new Error("Sem acesso a este workspace.");
+    throw new Error("No access to this workspace.");
   }
 
   return parsed.data;

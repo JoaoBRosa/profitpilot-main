@@ -62,7 +62,7 @@ export function AdAccountFeesForm({
             htmlFor={`fee-pct-${account.id}`}
             className="mb-1 block text-xs text-muted-foreground"
           >
-            Fee agência (%)
+            Agency fee (%)
           </label>
           <input
             id={`fee-pct-${account.id}`}
@@ -78,7 +78,7 @@ export function AdAccountFeesForm({
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        Soma ao gasto reportado pela plataforma — entra no lucro e no ROAS das
+        Adds to platform-reported spend — it counts in profit and ROAS of the
         campanhas.
       </p>
       {state.error && <p className="text-xs text-negative">{state.error}</p>}
@@ -88,7 +88,7 @@ export function AdAccountFeesForm({
         disabled={pending}
         className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-50"
       >
-        {pending ? "A guardar…" : "Guardar fees"}
+        {pending ? "Saving…" : "Save fees"}
       </button>
     </form>
   );

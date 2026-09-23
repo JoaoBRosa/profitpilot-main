@@ -77,12 +77,12 @@ function HistoryTable({
           <thead>
             <tr className="text-left text-xs font-medium text-muted-foreground">
               <th className="px-5 py-3">{valueLabel}</th>
-              <th className="px-5 py-3">Período</th>
+              <th className="px-5 py-3">Period</th>
               <th className="px-5 py-3 text-right">Dias</th>
               <th className="px-5 py-3 text-right">Unidades</th>
-              <th className="px-5 py-3 text-right">Encomendas</th>
+              <th className="px-5 py-3 text-right">Orders</th>
               <th className="px-5 py-3 text-right">Un./dia</th>
-              <th className="px-5 py-3 text-right">Receita</th>
+              <th className="px-5 py-3 text-right">Revenue</th>
             </tr>
           </thead>
           <tbody>
@@ -92,7 +92,7 @@ function HistoryTable({
                   colSpan={7}
                   className="px-5 py-6 text-center text-muted-foreground"
                 >
-                  Sem histórico registado.
+                  No history recorded.
                 </td>
               </tr>
             )}
@@ -144,7 +144,7 @@ function HistoryTable({
 
       <div className="space-y-3 p-4 lg:hidden">
         {rows.length === 0 && (
-          <p className="text-sm text-muted-foreground">Sem histórico.</p>
+          <p className="text-sm text-muted-foreground">No history.</p>
         )}
         {rows.map((row) => (
           <div
@@ -170,7 +170,7 @@ function HistoryTable({
                 {row.unitsPerDay ?? "—"}
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Receita</p>
+                <p className="text-xs text-muted-foreground">Revenue</p>
                 <Sensitive>{fmtMoney(row.revenue, currency)}</Sensitive>
               </div>
             </div>
@@ -201,7 +201,7 @@ export function PrecosClient({
         `/api/products/variant-pricing?store=${encodeURIComponent(storeId)}`,
         { cache: "no-store" },
       );
-      if (!res.ok) throw new Error("Falha ao carregar variantes.");
+      if (!res.ok) throw new Error("Failed to load variants.");
       return res.json() as Promise<VariantsResponse>;
     },
   });
@@ -214,7 +214,7 @@ export function PrecosClient({
         `/api/products/variant-pricing?store=${encodeURIComponent(storeId)}&variant=${encodeURIComponent(variantId)}`,
         { cache: "no-store" },
       );
-      if (!res.ok) throw new Error("Falha ao carregar histórico.");
+      if (!res.ok) throw new Error("Failed to load history.");
       return res.json() as Promise<SnapshotResponse>;
     },
   });
@@ -273,18 +273,18 @@ export function PrecosClient({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Preço & COGS
+            Price & COGS
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Só variantes com vendas. Histórico de preço e COGS, unidades por
-            período e simulador de BER.
+            Only variants with sales. Selling price and COGS history, units per
+            period, and a BER simulator.
           </p>
         </div>
         <Link
           href={`/produtos?store=${encodeURIComponent(storeId)}`}
           className="text-sm text-accent hover:underline"
         >
-          Voltar a Produtos
+          Voltar a Products
         </Link>
       </div>
 
@@ -297,18 +297,18 @@ export function PrecosClient({
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               className={cn(inputCls, "pl-9")}
-              placeholder="Pesquisar…"
+              placeholder="Search…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <div className="max-h-[420px] space-y-1 overflow-y-auto">
             {listLoading && (
-              <p className="text-sm text-muted-foreground">A carregar…</p>
+              <p className="text-sm text-muted-foreground">Loading…</p>
             )}
             {!listLoading && filtered.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Nenhum produto vendido nesta loja.
+                No product sold on this store.
               </p>
             )}
             {filtered.map((v) => (
@@ -337,13 +337,13 @@ export function PrecosClient({
         <div className="space-y-6">
           {!variantId && (
             <p className="rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted-foreground">
-              Escolhe uma variante à esquerda.
+              Pick a variant on the left.
             </p>
           )}
 
           {variantId && snapError && !snapLoading && (
             <p className="rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted-foreground">
-              Produto sem vendas registadas.
+              No sales recorded for this product.
             </p>
           )}
 
@@ -360,7 +360,7 @@ export function PrecosClient({
                 <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <p className="text-xs text-muted-foreground">
-                      Preço actual
+                      Current price
                     </p>
                     <p className="text-lg font-semibold tabular-nums">
                       <Sensitive>
@@ -391,7 +391,7 @@ export function PrecosClient({
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">
-                      BER histórico (média)
+                      Historical BER (average)
                     </p>
                     <p className="text-lg font-semibold tabular-nums">
                       {fmtBer(snap.actualBer)}
@@ -399,7 +399,7 @@ export function PrecosClient({
                   </div>
                 </div>
                 <p className="mt-3 text-xs text-muted-foreground">
-                  Médias por unidade (histórico): envio{" "}
+                  Averages per unit (history): shipping{" "}
                   {fmtMoney(snap.avgShippingPerUnit, currency)} · taxas{" "}
                   {fmtMoney(snap.avgFeesPerUnit, currency)}
                 </p>
@@ -408,13 +408,13 @@ export function PrecosClient({
               <div className="rounded-lg border border-border bg-surface p-4 sm:p-5">
                 <h2 className="text-sm font-semibold">Simulador de BER</h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Preço de venda expectável vs COGS — usa envio e taxas médios
-                  reais desta variante.
+                  Expected selling price vs COGS — uses this variant’s average shipping
+                  and fees.
                 </p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                      Preço simulado
+                      Simulated price
                     </label>
                     <input
                       className={cn(inputCls, "tabular-nums")}
@@ -438,7 +438,7 @@ export function PrecosClient({
                   </div>
                   <div>
                     <p className="mb-1 text-xs font-medium text-muted-foreground">
-                      BER expectável
+                      Expected BER
                     </p>
                     <p
                       className={cn(
@@ -477,14 +477,14 @@ export function PrecosClient({
               </div>
 
               <HistoryTable
-                title="Histórico de preço de venda"
+                title="Selling price history"
                 rows={snap.pricePeriods}
-                valueLabel="Preço"
+                valueLabel="Price"
                 currency={currency}
               />
 
               <HistoryTable
-                title="Histórico de COGS"
+                title="COGS history"
                 rows={snap.costPeriods}
                 valueLabel="COGS"
                 currency={currency}

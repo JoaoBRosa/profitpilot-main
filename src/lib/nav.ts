@@ -41,44 +41,44 @@ export type NavGroup = {
 /** Visão consolidada (todas as lojas). */
 export const workspaceNavItems: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Lojas", href: "/lojas", icon: Store },
-  { label: "Pesquisa PR", href: "/pesquisa", icon: Search },
-  { label: "Lucro & Finanças", href: "/financas", icon: LineChart },
+  { label: "Stores", href: "/lojas", icon: Store },
+  { label: "Product research", href: "/pesquisa", icon: Search },
+  { label: "Profit & Finance", href: "/financas", icon: LineChart },
   { label: "Payouts", href: "/payouts", icon: Banknote },
-  { label: "Notas", href: "/notas", icon: NotebookPen },
-  { label: "Anúncios", href: "/anuncios", icon: Megaphone },
-  { label: "Definições", href: "/definicoes", icon: Settings },
+  { label: "Notes", href: "/notas", icon: NotebookPen },
+  { label: "Ads", href: "/anuncios", icon: Megaphone },
+  { label: "Settings", href: "/definicoes", icon: Settings },
 ];
 
 /** Vista por loja — mesmos nomes que no consolidado quando a rota é igual. */
 export const storeNavItems: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Métricas", href: "/metricas", icon: BarChart3 },
-  { label: "Lucro & Finanças", href: "/financas", icon: LineChart },
-  { label: "Decisão", href: "/decisao", icon: Scale },
-  { label: "Pesquisa PR", href: "/pesquisa", icon: Search },
-  { label: "Produtos", href: "/produtos", icon: Package },
-  { label: "Vendas por coleção", href: "/colecoes-vendas", icon: Tags },
-  { label: "ROAS por coleção", href: "/colecoes-roas", icon: Target },
-  { label: "Pedidos", href: "/pedidos", icon: ShoppingBag },
-  { label: "Anúncios", href: "/anuncios", icon: Megaphone },
+  { label: "Metrics", href: "/metricas", icon: BarChart3 },
+  { label: "Profit & Finance", href: "/financas", icon: LineChart },
+  { label: "Decision", href: "/decisao", icon: Scale },
+  { label: "Product research", href: "/pesquisa", icon: Search },
+  { label: "Products", href: "/produtos", icon: Package },
+  { label: "Sales by collection", href: "/colecoes-vendas", icon: Tags },
+  { label: "ROAS by collection", href: "/colecoes-roas", icon: Target },
+  { label: "Orders", href: "/pedidos", icon: ShoppingBag },
+  { label: "Ads", href: "/anuncios", icon: Megaphone },
   { label: "Payouts", href: "/payouts", icon: Banknote },
-  { label: "Reembolsos", href: "/reembolsos", icon: RotateCcw },
+  { label: "Refunds", href: "/reembolsos", icon: RotateCcw },
   { label: "Chargebacks", href: "/chargebacks", icon: ShieldAlert },
-  { label: "Custos", href: "/cogs", icon: Boxes },
-  { label: "Notas", href: "/notas", icon: NotebookPen },
-  { label: "Alertas", href: "/alertas", icon: Bell },
-  { label: "Definições", href: "/definicoes", icon: Settings },
+  { label: "Costs", href: "/cogs", icon: Boxes },
+  { label: "Notes", href: "/notas", icon: NotebookPen },
+  { label: "Alerts", href: "/alertas", icon: Bell },
+  { label: "Settings", href: "/definicoes", icon: Settings },
 ];
 
 export const operationsNavItems: NavItem[] = [
-  { label: "Hoje", href: "/operacao", icon: Kanban },
-  { label: "Tarefas", href: "/operacao/tarefas", icon: ListTodo },
-  { label: "Coleções", href: "/operacao/colecoes", icon: Layers },
-  { label: "Produtos teste", href: "/operacao/produtos", icon: FlaskConical },
-  { label: "Pesquisa PR", href: "/pesquisa", icon: Search },
-  { label: "Lojas", href: "/lojas", icon: Store },
-  { label: "Definições", href: "/definicoes", icon: Settings },
+  { label: "Today", href: "/operacao", icon: Kanban },
+  { label: "Tasks", href: "/operacao/tarefas", icon: ListTodo },
+  { label: "Collections", href: "/operacao/colecoes", icon: Layers },
+  { label: "Test products", href: "/operacao/produtos", icon: FlaskConical },
+  { label: "Product research", href: "/pesquisa", icon: Search },
+  { label: "Stores", href: "/lojas", icon: Store },
+  { label: "Settings", href: "/definicoes", icon: Settings },
 ];
 
 /** Rotas só com «Todas as lojas» (consolidado). */
@@ -120,11 +120,11 @@ export function navGroupsForStoreScope(
     storeNavItems.filter((i) => hrefs.includes(i.href));
   return [
     {
-      label: "Resumo",
+      label: "Overview",
       items: pick("/dashboard", "/metricas", "/financas", "/decisao"),
     },
     {
-      label: "Operação",
+      label: "Operations",
       items: pick(
         "/pesquisa",
         "/produtos",
@@ -139,11 +139,11 @@ export function navGroupsForStoreScope(
       ),
     },
     {
-      label: "Relatórios",
+      label: "Reports",
       items: pick("/notas", "/alertas"),
     },
     {
-      label: "Conta",
+      label: "Account",
       items: pick("/definicoes"),
     },
   ].filter((g) => g.items.length > 0);
@@ -171,7 +171,7 @@ export function pathAllowedForStoreScope(
 export const MOBILE_MORE_HREF = "__more__";
 
 export const mobileMoreNavItem: NavItem = {
-  label: "Mais",
+  label: "More",
   href: MOBILE_MORE_HREF,
   icon: MoreHorizontal,
 };
@@ -187,24 +187,24 @@ export function mobilePrimaryNavItems(
 ): NavItem[] {
   if (viewMode === "operations") {
     return [
-      { label: "Hoje", href: "/operacao", icon: Kanban },
-      { label: "Tarefas", href: "/operacao/tarefas", icon: ListTodo },
-      { label: "Coleções", href: "/operacao/colecoes", icon: Layers },
+      { label: "Today", href: "/operacao", icon: Kanban },
+      { label: "Tasks", href: "/operacao/tarefas", icon: ListTodo },
+      { label: "Collections", href: "/operacao/colecoes", icon: Layers },
       mobileMoreNavItem,
     ];
   }
   if (storeId) {
     return [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { label: "Anúncios", href: "/anuncios", icon: Megaphone },
-      { label: "Decisão", href: "/decisao", icon: Scale },
+      { label: "Ads", href: "/anuncios", icon: Megaphone },
+      { label: "Decision", href: "/decisao", icon: Scale },
       mobileMoreNavItem,
     ];
   }
   return [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { label: "Lojas", href: "/lojas", icon: Store },
-    { label: "Finanças", href: "/financas", icon: LineChart },
+    { label: "Stores", href: "/lojas", icon: Store },
+    { label: "Finance", href: "/financas", icon: LineChart },
     mobileMoreNavItem,
   ];
 }

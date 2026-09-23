@@ -14,7 +14,7 @@ async function fetchEuCustomsSummary(
   const res = await fetch(`/api/eu-category-fees?store=${storeId}`, {
     cache: "no-store",
   });
-  if (!res.ok) throw new Error("Falha ao carregar taxa EU.");
+  if (!res.ok) throw new Error("Failed to load EU fee.");
   return res.json() as Promise<EuCustomsFeeApiResponse>;
 }
 
@@ -28,7 +28,7 @@ export function ShopifyExtraFeesLoader({ storeId }: { storeId: string }) {
   if (isLoading) {
     return (
       <div className="rounded-lg border border-border bg-surface p-4 text-sm text-muted-foreground">
-        A carregar taxa EU…
+        Loading EU fee…
       </div>
     );
   }

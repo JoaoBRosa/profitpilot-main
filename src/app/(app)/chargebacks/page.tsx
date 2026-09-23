@@ -37,7 +37,7 @@ export default async function ChargebacksPage({
   const kpis = [
     { label: "Chargeback rate", value: stats.chargebackRateFmt },
     { label: "Total disputado", value: stats.totalAmountFmt },
-    { label: "Encomendas no período", value: String(stats.ordersInPeriod) },
+    { label: "Orders in the period", value: String(stats.ordersInPeriod) },
     { label: "Disputas", value: String(stats.count) },
   ];
 
@@ -57,7 +57,7 @@ export default async function ChargebacksPage({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Chargebacks · <span data-sensitive>{storeName || "Loja"}</span>
+            Chargebacks · <span data-sensitive>{storeName || "Store"}</span>
           </h1>
           <p className="text-sm text-muted-foreground">
             Disputas Shopify Payments · {periodLabel}
@@ -87,15 +87,15 @@ export default async function ChargebacksPage({
       {rows.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-surface p-12 text-center">
           <ShieldAlert className="h-8 w-8 text-muted-foreground" />
-          <p className="mt-3 text-sm font-medium">Sem chargebacks no período.</p>
+          <p className="mt-3 text-sm font-medium">No chargebacks in the period.</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Sincroniza a loja para importar disputas do Shopify Payments.
+            Sync the store to import Shopify Payments disputes.
           </p>
         </div>
       ) : (
         <CollapsibleSection
-          title="Lista de disputas"
-          description={`${rows.length} chargebacks no período.`}
+          title="Dispute list"
+          description={`${rows.length} chargebacks in the period.`}
           badge={
             <span className="rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
               {rows.length}
@@ -110,7 +110,7 @@ export default async function ChargebacksPage({
                 <tr className="text-left text-xs font-medium text-muted-foreground">
                   <th className="px-5 py-3">Pedido</th>
                   <th className="px-5 py-3">Data</th>
-                  <th className="px-5 py-3">Estado</th>
+                  <th className="px-5 py-3">Status</th>
                   <th className="px-5 py-3">Motivo</th>
                   <th className="px-5 py-3 text-right">Valor</th>
                 </tr>

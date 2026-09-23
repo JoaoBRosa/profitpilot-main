@@ -8,9 +8,9 @@ export function rewriteStaleGoogleAdsSyncError(
   if (!message) return null;
   if (!message.includes(STALE_GOOGLE_ADS_ADMIN_ADVICE)) return message;
   return (
-    "A API recusou o Search desta conta. Standard em Users chega — não mudes para Admin. " +
-    "Se o Search disser ACTION_NOT_PERMITTED / contas de teste, pede Explorer no Google Ads API Center. " +
-    "Clica Diagnosticar API para o estado actual."
+    "The API refused Search on this account. Standard in Users is enough — don’t switch to Admin. " +
+    "If Search says ACTION_NOT_PERMITTED / test accounts, request Explorer in the Google Ads API Center. " +
+    "Click Diagnose API for the current status."
   );
 }
 
@@ -21,10 +21,9 @@ export function preferGoogleAdsDiagnosis(
 ): string {
   const next = rewriteStaleGoogleAdsSyncError(incoming) ?? incoming;
   const prev = existing ?? "";
-  if (
-    prev.startsWith("Diagnóstico Google Ads") &&
-    !next.startsWith("Diagnóstico Google Ads")
-  ) {
+  const isDiagnosis = (s: string) =>
+    s.startsWith("Google Ads diagnosis") || s.startsWith("Diagnóstico Google Ads");
+  if (isDiagnosis(prev) && !isDiagnosis(next)) {
     return prev;
   }
   return next;

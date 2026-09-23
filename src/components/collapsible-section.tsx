@@ -55,12 +55,12 @@ export function CollapsibleSection({
           {open ? (
             <>
               <ChevronUp className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Fechar</span>
+              <span className="hidden sm:inline">Close</span>
             </>
           ) : (
             <>
               <ChevronDown className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Abrir</span>
+              <span className="hidden sm:inline">Open</span>
             </>
           )}
         </span>

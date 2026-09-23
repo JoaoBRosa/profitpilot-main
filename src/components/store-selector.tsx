@@ -114,7 +114,7 @@ export function StoreSelector({
     };
   }, [open]);
 
-  // Limpa ?store= inválido (ex. após trocar de workspace).
+  // Limpa ?store= invalid (ex. após trocar de workspace).
   useEffect(() => {
     if (validStore && workspaceId) {
       persistActiveStore(workspaceId, validStore);
@@ -131,14 +131,14 @@ export function StoreSelector({
   const currentName = portfolioActive
     ? "Multi-workspace"
     : validStore
-      ? (visibleStores.find((s) => s.id === validStore)?.name ?? "Loja")
-      : "Todas as lojas";
+      ? (visibleStores.find((s) => s.id === validStore)?.name ?? "Store")
+      : "All stores";
 
   if (portfolioActive) {
     return (
       <div
         className={cn("relative", className)}
-        title="Métricas de vários workspaces — filtro por loja indisponível"
+        title="Metrics across workspaces — store filter unavailable"
       >
         <div className="flex w-full min-w-0 cursor-not-allowed items-center gap-1.5 rounded-lg border border-dashed border-border px-2.5 py-1.5 text-sm text-muted-foreground sm:gap-2 sm:px-3 sm:py-2">
           <StoreIcon className="h-4 w-4 shrink-0 opacity-60" />
@@ -186,7 +186,7 @@ export function StoreSelector({
       </button>
       {visibleStores.length === 0 && (
         <p className="px-2.5 py-2 text-xs text-muted-foreground">
-          Nenhuma loja com dados neste período.
+          No store has data in this period.
         </p>
       )}
       {visibleStores.map((s) => (
@@ -211,7 +211,7 @@ export function StoreSelector({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label={`Loja: ${currentName}`}
+        aria-label={`Store: ${currentName}`}
         className={cn(
           TAP_PRESS,
           "flex w-full min-w-0 items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-sm text-foreground hover:bg-muted sm:gap-2 sm:px-3",

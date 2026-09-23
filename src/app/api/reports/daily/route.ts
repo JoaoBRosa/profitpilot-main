@@ -42,7 +42,7 @@ export async function GET(req: Request) {
     const format = dailyReportFormatFromParams(url.searchParams);
     const dateKey = resolveDateKey(url.searchParams.get("date")?.trim());
     const isWeekly = url.searchParams.get("period")?.toLowerCase() === "week";
-    const periodTitle = isWeekly ? "Resumo semanal" : "Relatório diário";
+    const periodTitle = isWeekly ? "Resumo semanal" : "Daily report";
     const filePrefix = isWeekly ? "resumo-semanal" : "relatorio";
 
     if (allStores) {
@@ -54,7 +54,7 @@ export async function GET(req: Request) {
         });
         if (!report) {
           return NextResponse.json(
-            { error: "Resumo indisponível." },
+            { error: "Summary unavailable." },
             { status: 404 },
           );
         }
@@ -92,7 +92,7 @@ export async function GET(req: Request) {
 
       if (!report) {
         return NextResponse.json(
-          { error: "Relatório indisponível." },
+          { error: "Report unavailable." },
           { status: 404 },
         );
       }
@@ -108,7 +108,7 @@ export async function GET(req: Request) {
 
       if (format === "pdf") {
         return buildTextPdfResponse({
-          title: `Relatório diário · ${report.dateLabel}`,
+          title: `Daily report · ${report.dateLabel}`,
           body: report.text,
           filename: `relatorio-${report.dateKey}`,
         });
@@ -126,7 +126,7 @@ export async function GET(req: Request) {
     }
 
     if (!storeId) {
-      return NextResponse.json({ error: "Loja em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Store is missing." }, { status: 400 });
     }
     await requireWorkspaceStore(user, storeId, { activeOnly: true });
 
@@ -139,7 +139,7 @@ export async function GET(req: Request) {
       });
       if (!report) {
         return NextResponse.json(
-          { error: "Resumo indisponível." },
+          { error: "Summary unavailable." },
           { status: 404 },
         );
       }
@@ -178,7 +178,7 @@ export async function GET(req: Request) {
 
     if (!report) {
       return NextResponse.json(
-        { error: "Relatório indisponível." },
+        { error: "Report unavailable." },
         { status: 404 },
       );
     }
@@ -197,7 +197,7 @@ export async function GET(req: Request) {
 
     if (format === "pdf") {
       return buildTextPdfResponse({
-        title: `Relatório diário · ${report.storeName}`,
+        title: `Daily report · ${report.storeName}`,
         body: report.text,
         filename: `relatorio-${safeName}-${report.dateKey}`,
       });

@@ -25,7 +25,7 @@ async function fetchProducts(
   const q = new URLSearchParams(periodQueryFromSearchParams(params));
   q.set("store", storeId);
   const res = await fetch(`/api/products/ranking?${q}`, { cache: "no-store" });
-  if (!res.ok) throw new Error("Falha ao carregar produtos.");
+  if (!res.ok) throw new Error("Failed to load products.");
   return res.json();
 }
 
@@ -35,7 +35,7 @@ function productsExportUrl(storeId: string, params: URLSearchParams): string {
   return `/api/products/ranking?${q}`;
 }
 
-function ProdutosSkeleton() {
+function ProductsSkeleton() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="h-14 w-56 animate-pulse rounded-lg bg-muted" />
@@ -44,7 +44,7 @@ function ProdutosSkeleton() {
   );
 }
 
-export function ProdutosClient({ storeId }: { storeId: string }) {
+export function ProductsClient({ storeId }: { storeId: string }) {
   const { workspaceId } = useWorkspace();
   const searchParams = useSearchParams();
   const periodKey = periodQueryFromSearchParams(searchParams);
@@ -55,12 +55,12 @@ export function ProdutosClient({ storeId }: { storeId: string }) {
     staleTime: 30_000,
   });
 
-  if (isLoading && !data) return <ProdutosSkeleton />;
+  if (isLoading && !data) return <ProductsSkeleton />;
 
   if (isError || !data) {
     return (
       <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-        Não foi possível carregar os produtos.
+        Couldn’t load products.
       </p>
     );
   }
@@ -70,13 +70,13 @@ export function ProdutosClient({ storeId }: { storeId: string }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Produtos ·{" "}
-            <Sensitive as="span">{data.storeName || "Loja"}</Sensitive>
+            Products ·{" "}
+            <Sensitive as="span">{data.storeName || "Store"}</Sensitive>
           </h1>
           <p className="text-sm text-muted-foreground">
             {data.mode === "units"
-              ? `Top produtos por unidades · ${data.periodLabel}`
-              : `Top produtos por lucro · ${data.periodLabel}`}
+              ? `Top products by units · ${data.periodLabel}`
+              : `Top products by profit · ${data.periodLabel}`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -84,15 +84,15 @@ export function ProdutosClient({ storeId }: { storeId: string }) {
             href={`/produtos/precos?store=${encodeURIComponent(storeId)}`}
             className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
           >
-            Preço & COGS
+            Price & COGS
           </Link>
           <ExportFormatLinks href={productsExportUrl(storeId, searchParams)} />
         </div>
       </div>
 
       <CollapsibleSection
-        title="Ranking de produtos"
-        description={`${data.products.length} produtos no período.`}
+        title="Product ranking"
+        description={`${data.products.length} products in the period.`}
         badge={
           <span className="rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
             {data.products.length}

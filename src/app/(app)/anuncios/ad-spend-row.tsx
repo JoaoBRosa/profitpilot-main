@@ -97,12 +97,12 @@ export function AdSpendRow({
         <td className="px-4 py-3">
           <p className="font-medium tabular-nums">{row.label}</p>
           {row.isYesterday && (
-            <span className="text-xs text-muted-foreground">Ontem</span>
+            <span className="text-xs text-muted-foreground">Yesterday</span>
           )}
         </td>
         <td className="px-4 py-3">
           {missing ? (
-            <span className="text-xs font-medium text-warning">Em falta</span>
+            <span className="text-xs font-medium text-warning">Missing</span>
           ) : isZero ? (
             <span className="text-xs text-muted-foreground">0€ confirmado</span>
           ) : row.isPartialApi ? (
@@ -111,7 +111,7 @@ export function AdSpendRow({
             <span className="text-xs text-muted-foreground">Fechado</span>
           )}
           {row.hasOrders && (
-            <span className="ml-2 text-xs text-muted-foreground">· com vendas</span>
+            <span className="ml-2 text-xs text-muted-foreground">· with sales</span>
           )}
           {!missing && row.source && (
             <span className="ml-2 text-xs text-muted-foreground">
@@ -187,12 +187,12 @@ export function AdSpendRow({
                 {open ? (
                   <>
                     <ChevronUp className="h-3.5 w-3.5" />
-                    Fechar
+                    Close
                   </>
                 ) : (
                   <>
                     <ChevronDown className="h-3.5 w-3.5" />
-                    {missing ? "Preencher" : "Editar"}
+                    {missing ? "Fill in" : "Edit"}
                   </>
                 )}
               </button>
@@ -217,7 +217,7 @@ export function AdSpendRow({
               <button
                 type="submit"
                 disabled={deleting}
-                aria-label="Apagar registo"
+                aria-label="Delete record"
                 className="rounded-lg border border-border p-1.5 text-muted-foreground hover:bg-muted hover:text-negative disabled:opacity-60"
               >
                 <Trash2 className="h-4 w-4" />
@@ -261,7 +261,7 @@ export function AdSpendRow({
                   disabled={saving}
                   className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
                 >
-                  {saving ? "A guardar…" : "Guardar"}
+                  {saving ? "Saving…" : "Save"}
                 </button>
                 {saveState.ok && <Check className="h-4 w-4 text-positive" />}
               </div>

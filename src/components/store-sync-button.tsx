@@ -65,7 +65,7 @@ export function StoreSyncButton({
   storeId: string;
   className?: string;
   onDone?: () => void;
-  /** `orders_resync` — reimporta encomendas desde importStartDate (mantém COGS/ads). */
+  /** `orders_resync` — reimporta orders desde importStartDate (mantém COGS/ads). */
   mode?: "sync" | "orders_resync";
   disabled?: boolean;
 }) {
@@ -220,7 +220,7 @@ export function StoreSyncButton({
           setIncremental(Boolean(data.incremental));
         }
       } catch {
-        /* ignorar — utilizador pode iniciar manualmente */
+        /* ignorar — user pode iniciar manualmente */
       } finally {
         if (!cancelled) {
           setPending(false);

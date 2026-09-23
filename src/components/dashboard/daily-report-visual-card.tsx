@@ -19,7 +19,7 @@ const KPI_ORDER = [
   "REV",
   "REFUNDS",
   "ADSPEND",
-  "DESPESAS",
+  "EXPENSES",
   "PROFIT",
   "CPC",
   "CTR",
@@ -41,8 +41,8 @@ export function DailyReportVisualCard({
   reportPdfHref?: string;
 }) {
   const fields = parseReportLines(reportText);
-  const dayLabel = fields.get("DIA") ?? fields.get("SEMANA") ?? dateLabel;
-  const loja = fields.get("LOJA") ?? storeName;
+  const dayLabel = fields.get("DAY") ?? fields.get("WEEK") ?? fields.get("DIA") ?? fields.get("SEMANA") ?? dateLabel;
+  const loja = fields.get("STORE") ?? fields.get("LOJA") ?? storeName;
 
   const kpis = KPI_ORDER.filter((k) => fields.has(k)).map((k) => ({
     label: k,
@@ -59,14 +59,14 @@ export function DailyReportVisualCard({
       className="rounded-lg border border-border bg-surface p-5 print:border-0 print:shadow-none"
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3 print:hidden">
-        <p className="text-sm text-muted-foreground">Vista para print / partilha</p>
+        <p className="text-sm text-muted-foreground">View for print / sharing</p>
         <button
           type="button"
           onClick={printCard}
           className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
         >
           <Printer className="h-4 w-4" />
-          Imprimir
+          Print
         </button>
         {reportPdfHref && (
           <a
@@ -107,7 +107,7 @@ export function DailyReportVisualCard({
         </div>
       ) : (
         <p className="mt-4 text-sm text-muted-foreground">
-          Sem métricas automáticas neste dia.
+          No automatic metrics on this day.
         </p>
       )}
 

@@ -294,7 +294,7 @@ export async function buildDailyReportText(opts: {
 
   const profitLine =
     financials.missingCogs > 0
-      ? `${fmtReportNumber(financials.profit)}   (COGS em falta neste dia)`
+      ? `${fmtReportNumber(financials.profit)}   (COGS missing on this day)`
       : fmtReportNumber(financials.profit);
 
   function resolveObs(
@@ -312,8 +312,8 @@ export async function buildDailyReportText(opts: {
   const obs = resolveObs(storeNote);
 
   const lines: string[] = [];
-  pushLine(lines, `DIA: ${dayLabel}`);
-  pushLine(lines, `LOJA: ${displayUrl}`);
+  pushLine(lines, `DAY: ${dayLabel}`);
+  pushLine(lines, `STORE: ${displayUrl}`);
 
   pushIf(lines, financials.revenue > 0, `REV: ${fmtReportNumber(financials.revenue)}`);
   pushIf(
@@ -331,12 +331,12 @@ export async function buildDailyReportText(opts: {
   pushIf(
     lines,
     financials.operatingExpenses > 0,
-    `DESPESAS: ${fmtReportNumber(financials.operatingExpenses)}`,
+    `EXPENSES: ${fmtReportNumber(financials.operatingExpenses)}`,
   );
   pushIf(
     lines,
     financials.otherIncome > 0,
-    `OUTRAS RECEITAS: ${fmtReportNumber(financials.otherIncome)}`,
+    `OTHER INCOME: ${fmtReportNumber(financials.otherIncome)}`,
   );
   pushIf(
     lines,
@@ -361,7 +361,7 @@ export async function buildDailyReportText(opts: {
   }
 
   if (apiSnap?.bestCampaign?.trim()) {
-    pushLine(lines, `MELHOR CAMPANHA: ${apiSnap.bestCampaign.trim()}`);
+    pushLine(lines, `BEST CAMPAIGN: ${apiSnap.bestCampaign.trim()}`);
   }
 
   const productRanking = await buildStoreProductRanking(
@@ -372,15 +372,15 @@ export async function buildDailyReportText(opts: {
   );
   const autoBestSeller = productRanking.products[0]?.title?.trim();
   if (autoBestSeller) {
-    pushLine(lines, `PRODUTO BEST-SELLER: ${autoBestSeller}`);
+    pushLine(lines, `BEST-SELLER PRODUCT: ${autoBestSeller}`);
   } else {
-    pushManualField(lines, "PRODUTO BEST-SELLER", rf?.bestSellerCollection);
+    pushManualField(lines, "BEST-SELLER PRODUCT", rf?.bestSellerCollection);
   }
 
-  pushManualField(lines, "Produtos testados", rf?.productsTested);
-  pushManualField(lines, "Coleções testadas", rf?.collectionsTested);
-  pushManualField(lines, "Quais coleções já testadas", rf?.collectionsTestedList);
-  pushManualField(lines, "Qual a próxima coleção a testar", rf?.nextCollection);
+  pushManualField(lines, "Tested products", rf?.productsTested);
+  pushManualField(lines, "Tested collections", rf?.collectionsTested);
+  pushManualField(lines, "Which collections were already tested", rf?.collectionsTestedList);
+  pushManualField(lines, "Which collection to test next", rf?.nextCollection);
 
   const collectionBlock = await buildCollectionReportBlock(
     opts.workspaceId,
@@ -389,25 +389,25 @@ export async function buildDailyReportText(opts: {
   );
   if (collectionBlock.lines.length) {
     pushLine(lines, "");
-    pushLine(lines, "--- Operação (coleções) ---");
+    pushLine(lines, "--- Operations (collections) ---");
     for (const line of collectionBlock.lines) {
       pushLine(lines, line);
     }
   } else if (!rf?.collectionsTested && !rf?.nextCollection) {
     if (collectionBlock.testingNow) {
-      pushLine(lines, `COLEÇÃO A TESTAR: ${collectionBlock.testingNow}`);
+      pushLine(lines, `COLLECTION IN TEST: ${collectionBlock.testingNow}`);
     }
     if (collectionBlock.nextCollection) {
-      pushLine(lines, `PRÓXIMA COLEÇÃO: ${collectionBlock.nextCollection}`);
+      pushLine(lines, `NEXT COLLECTION: ${collectionBlock.nextCollection}`);
     }
     if (collectionBlock.testedList) {
-      pushLine(lines, `COLEÇÕES JÁ TESTADAS: ${collectionBlock.testedList}`);
+      pushLine(lines, `TESTED COLLECTIONS: ${collectionBlock.testedList}`);
     }
     if (collectionBlock.skippedList) {
-      pushLine(lines, `NÃO VAI TESTAR: ${collectionBlock.skippedList}`);
+      pushLine(lines, `WON’T TEST: ${collectionBlock.skippedList}`);
     }
     if (collectionBlock.reminder) {
-      pushLine(lines, `LEMBRETE: ${collectionBlock.reminder}`);
+      pushLine(lines, `REMINDER: ${collectionBlock.reminder}`);
     }
   }
 
@@ -417,19 +417,19 @@ export async function buildDailyReportText(opts: {
   );
   if (productBlock.lines.length) {
     pushLine(lines, "");
-    pushLine(lines, "--- Operação (produtos) ---");
+    pushLine(lines, "--- Operations (products) ---");
     for (const line of productBlock.lines) {
       pushLine(lines, line);
     }
   } else if (!rf?.productsTested && productBlock.testingNow) {
-    pushLine(lines, `PRODUTOS A TESTAR: ${productBlock.testingNow}`);
+    pushLine(lines, `PRODUCTS IN TEST: ${productBlock.testingNow}`);
     if (productBlock.testedList) {
-      pushLine(lines, `PRODUTOS JÁ TESTADOS: ${productBlock.testedList}`);
+      pushLine(lines, `TESTED PRODUCTS: ${productBlock.testedList}`);
     }
   }
   pushIf(lines, obs != null, `OBS: ${obs}`);
   pushIf(lines, storeNote?.didScale === true, "Scale hoje: Sim");
-  pushManualField(lines, "Principais dificuldades", rf?.difficulties);
+  pushManualField(lines, "Main issues", rf?.difficulties);
 
   return {
     text: lines.join("\n"),
@@ -445,7 +445,7 @@ export type MultiDailyReportResult = {
   dateLabel: string;
 };
 
-/** Relatório diário em texto — um bloco por loja acessível, separados por linha em branco. */
+/** Daily report em texto — um bloco por loja acessível, separados por linha em branco. */
 export async function buildMultiStoreDailyReportText(opts: {
   workspaceId: string;
   dateKey: string;
@@ -550,12 +550,12 @@ export async function buildWeeklyReportText(opts: {
 
   const profitLine =
     financials.missingCogs > 0
-      ? `${fmtReportNumber(financials.profit)}   (COGS em falta em ${financials.missingCogs} dia(s))`
+      ? `${fmtReportNumber(financials.profit)}   (COGS missing on ${financials.missingCogs} day(s))`
       : fmtReportNumber(financials.profit);
 
   const lines: string[] = [];
-  pushLine(lines, `SEMANA: ${rangeLabel}`);
-  pushLine(lines, `LOJA: ${displayUrl}`);
+  pushLine(lines, `WEEK: ${rangeLabel}`);
+  pushLine(lines, `STORE: ${displayUrl}`);
 
   pushIf(lines, financials.revenue > 0, `REV: ${fmtReportNumber(financials.revenue)}`);
   pushIf(
@@ -573,12 +573,12 @@ export async function buildWeeklyReportText(opts: {
   pushIf(
     lines,
     financials.operatingExpenses > 0,
-    `DESPESAS: ${fmtReportNumber(financials.operatingExpenses)}`,
+    `EXPENSES: ${fmtReportNumber(financials.operatingExpenses)}`,
   );
   pushIf(
     lines,
     financials.otherIncome > 0,
-    `OUTRAS RECEITAS: ${fmtReportNumber(financials.otherIncome)}`,
+    `OTHER INCOME: ${fmtReportNumber(financials.otherIncome)}`,
   );
   pushIf(
     lines,

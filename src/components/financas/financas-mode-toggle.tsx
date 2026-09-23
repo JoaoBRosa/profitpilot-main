@@ -28,7 +28,7 @@ export function FinancasModeToggle() {
             : "text-muted-foreground hover:bg-muted",
         )}
       >
-        Modo loja
+        Store mode
       </Link>
       <Link
         href={hrefFor("business")}

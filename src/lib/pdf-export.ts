@@ -28,7 +28,7 @@ async function loadInterBytes(): Promise<Uint8Array> {
   if (cachedInterBytes) return cachedInterBytes;
   const res = await fetch(INTER_TTF_URL, { cache: "force-cache" });
   if (!res.ok) {
-    throw new Error(`Fonte Inter indisponível (${res.status}).`);
+    throw new Error(`Inter font unavailable (${res.status}).`);
   }
   cachedInterBytes = new Uint8Array(await res.arrayBuffer());
   return cachedInterBytes;

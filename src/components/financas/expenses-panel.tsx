@@ -105,7 +105,7 @@ export function ExpensesPanel({
           action={addAction}
           className="space-y-4 rounded-lg border border-border bg-background p-4"
         >
-          <p className="text-sm font-medium">Nova despesa</p>
+          <p className="text-sm font-medium">New expense</p>
 
           {addState.error && (
             <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
@@ -114,7 +114,7 @@ export function ExpensesPanel({
           )}
           {addState.ok && (
             <p className="rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-sm text-positive">
-              Despesa registada.
+              Expense recorded.
             </p>
           )}
 
@@ -126,8 +126,8 @@ export function ExpensesPanel({
           />
 
           <ExpenseSubmitButton
-            idleLabel="Adicionar despesa"
-            pendingLabel="A guardar…"
+            idleLabel="Add expense"
+            pendingLabel="Saving…"
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
           />
         </form>
@@ -135,13 +135,13 @@ export function ExpensesPanel({
 
       {expenses.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Ainda não há despesas registadas. O lucro só inclui COGS, envio, taxas e
-          ads até adicionares apps ou subscrições aqui.
+          No expenses recorded yet. Profit only includes COGS, shipping, fees and
+          ads until you add apps or subscriptions here.
         </p>
       ) : filteredExpenses.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nenhuma despesa corresponde ao período ({periodFilter.label}) ou ao
-          filtro seleccionado.
+          No expense matches the period ({periodFilter.label}) ou ao
+          filtro selected.
         </p>
       ) : (
         <>
@@ -149,12 +149,12 @@ export function ExpensesPanel({
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="text-left text-xs font-medium text-muted-foreground">
-                  <th className="pb-2 pr-3">Nome</th>
+                  <th className="pb-2 pr-3">Name</th>
                   <th className="pb-2 pr-3">Categoria</th>
-                  <th className="pb-2 pr-3">Âmbito</th>
+                  <th className="pb-2 pr-3">Scope</th>
                   <th className="pb-2 pr-3 text-right">Valor</th>
-                  <th className="pb-2 pr-3">Frequência</th>
-                  <th className="pb-2 pr-3">Vigência</th>
+                  <th className="pb-2 pr-3">Frequency</th>
+                  <th className="pb-2 pr-3">Validity</th>
                   {canEdit && <th className="pb-2" />}
                 </tr>
               </thead>
@@ -192,10 +192,10 @@ export function ExpensesPanel({
     return (
       <div className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold">Apps, subscrições e fixos</h2>
+          <h2 className="text-lg font-semibold">Apps, subscriptions and fixed costs</h2>
           <p className="text-sm text-muted-foreground">
-            Custos fora de COGS e ads — pontual só no dia; mensal/anual na data de
-            cobrança.
+            Costs outside COGS and ads — one-off on that day; monthly/yearly on the
+            billing date.
           </p>
         </div>
         {body}
@@ -206,8 +206,8 @@ export function ExpensesPanel({
   return (
     <CollapsibleSection
       id="despesas-fixos"
-      title="Apps, subscrições e fixos"
-      description="Custos fora de COGS e ads — pontual só no dia; mensal/anual na data de cobrança."
+      title="Apps, subscriptions and fixed costs"
+      description="Costs outside COGS and ads — one-off on that day; monthly/yearly on the billing date."
       badge={
         filteredExpenses.length > 0 ? (
           <span className="rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
@@ -374,7 +374,7 @@ function ExpenseEditForm({
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="expenseId" value={expense.id} />
-      <p className="text-sm font-medium">Editar despesa</p>
+      <p className="text-sm font-medium">Edit expense</p>
 
       {state.error && (
         <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
@@ -391,8 +391,8 @@ function ExpenseEditForm({
 
       <div className="flex flex-wrap gap-2">
         <ExpenseSubmitButton
-          idleLabel="Guardar alterações"
-          pendingLabel="A guardar…"
+          idleLabel="Save changes"
+          pendingLabel="Saving…"
           className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
         />
         <button
@@ -400,7 +400,7 @@ function ExpenseEditForm({
           onClick={onDone}
           className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
         >
-          Cancelar
+          Cancel
         </button>
       </div>
     </form>
@@ -422,9 +422,9 @@ function ExpenseFilterBar({
 }) {
   const chips: { id: FrequencyFilter; label: string }[] = [
     { id: "all", label: "Todas" },
-    { id: "one-time", label: "Pontual" },
-    { id: "monthly", label: "Mensal" },
-    { id: "yearly", label: "Anual" },
+    { id: "one-time", label: "One-off" },
+    { id: "monthly", label: "Monthly" },
+    { id: "yearly", label: "Yearly" },
   ];
 
   return (
@@ -490,7 +490,7 @@ function ExpenseFormFields({
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
         <label className={labelCls} htmlFor={`${idPrefix}-name`}>
-          Nome
+          Name
         </label>
         <input
           id={`${idPrefix}-name`}
@@ -521,7 +521,7 @@ function ExpenseFormFields({
       </div>
       <div>
         <label className={labelCls} htmlFor={`${idPrefix}-store`}>
-          Âmbito
+          Scope
         </label>
         <select
           id={`${idPrefix}-store`}
@@ -555,7 +555,7 @@ function ExpenseFormFields({
       </div>
       <div>
         <label className={labelCls} htmlFor={`${idPrefix}-currency`}>
-          Moeda
+          Currency
         </label>
         <select
           id={`${idPrefix}-currency`}
@@ -573,7 +573,7 @@ function ExpenseFormFields({
       </div>
       <div>
         <label className={labelCls} htmlFor={`${idPrefix}-frequency`}>
-          Frequência
+          Frequency
         </label>
         <select
           id={`${idPrefix}-frequency`}
@@ -590,7 +590,7 @@ function ExpenseFormFields({
       </div>
       <div>
         <label className={labelCls} htmlFor={`${idPrefix}-start`}>
-          Desde
+          From
         </label>
         <input
           id={`${idPrefix}-start`}
@@ -603,7 +603,7 @@ function ExpenseFormFields({
       </div>
       <div>
         <label className={labelCls} htmlFor={`${idPrefix}-end`}>
-          Até (opcional)
+          Until (optional)
         </label>
         <input
           id={`${idPrefix}-end`}
@@ -635,7 +635,7 @@ function ExpenseRowActions({
           type="button"
           onClick={onCancelEdit}
           className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
-          title="Fechar edição"
+          title="Close editing"
         >
           <X className="h-4 w-4" />
         </button>
@@ -644,7 +644,7 @@ function ExpenseRowActions({
           type="button"
           onClick={onEdit}
           className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-          title="Editar despesa"
+          title="Edit expense"
         >
           <Pencil className="h-4 w-4" />
         </button>
@@ -675,7 +675,7 @@ function DeleteSubmitButton() {
       type="submit"
       disabled={pending}
       className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-negative disabled:opacity-50"
-      title="Remover despesa"
+      title="Remove expense"
     >
       <Trash2 className="h-4 w-4" />
     </button>

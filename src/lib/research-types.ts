@@ -20,7 +20,7 @@ export type ResearchStatus = (typeof RESEARCH_STATUSES)[number];
 
 export const RESEARCH_KIND_LABEL: Record<ResearchKind, string> = {
   product: "Produto",
-  collection: "Coleção",
+  collection: "Collection",
 };
 
 export const RESEARCH_GENDER_LABEL: Record<ResearchGender, string> = {
@@ -33,7 +33,7 @@ export const RESEARCH_GENDER_LABEL: Record<ResearchGender, string> = {
 export const RESEARCH_STATUS_LABEL: Record<ResearchStatus, string> = {
   new: "Novo",
   shortlist: "Shortlist",
-  testing: "A testar",
+  testing: "In test",
   winner: "Winner",
   rejected: "Descartado",
 };

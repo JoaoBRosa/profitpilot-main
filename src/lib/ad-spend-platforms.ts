@@ -14,7 +14,7 @@ export type AdSpendLineInput = {
   spend: number;
   extraFeeFixed: number;
   agencyFeePercent: number;
-  /** Moeda do gasto desta linha (ex. USD na Google). */
+  /** Spend currency desta linha (ex. USD na Google). */
   inputCurrency?: string;
 };
 
@@ -54,7 +54,7 @@ export function parsePlatformInputs(
   return out;
 }
 
-/** Valores por defeito para o formulário a partir de linhas guardadas. */
+/** Valores by default para o formulário a partir de linhas guardadas. */
 export function platformDefaultsFromLines(
   lines: AdSpendLineStored[],
 ): {

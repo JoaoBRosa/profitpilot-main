@@ -20,13 +20,13 @@ export async function GET(request: Request) {
     const format = exportFormatFromParams(params);
     const storeId = params.get("store")?.trim();
     if (!storeId) {
-      return NextResponse.json({ error: "Loja em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Store is missing." }, { status: 400 });
     }
     await requireWorkspaceStore(user, storeId, { activeOnly: true });
 
     const data = await listAdSpendForExport(user, storeId);
     if (!data) {
-      return NextResponse.json({ error: "Loja não encontrada." }, { status: 404 });
+      return NextResponse.json({ error: "Store not found." }, { status: 404 });
     }
 
     const headers = [
@@ -38,7 +38,7 @@ export async function GET(request: Request) {
       "Fees",
       "Total",
       "Fonte",
-      "Nota",
+      "Note",
     ];
     const fmt = (n: number | null) => (n != null ? n.toFixed(2) : "");
     const rows = data.rows.map((r) => [

@@ -294,7 +294,7 @@ function specificDatesRangeInTimezone(
   };
 }
 
-/** Período da topbar no fuso da loja (ontem/hoje = dia civil Shopify). */
+/** Period da topbar no fuso da loja (ontem/hoje = dia civil Shopify). */
 export function resolvePeriodForStore(
   input: PeriodInput = {},
   timeZone: string,

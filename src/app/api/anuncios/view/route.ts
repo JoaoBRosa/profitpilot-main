@@ -29,7 +29,7 @@ export async function GET(request: Request) {
     );
     if (!view) {
       return NextResponse.json(
-        { error: "Sem acesso a esta loja." },
+        { error: "No access to this store." },
         { status: 403 },
       );
     }

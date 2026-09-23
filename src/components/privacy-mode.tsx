@@ -87,13 +87,13 @@ export function PrivacyToggle() {
       type="button"
       aria-label={
         enabled
-          ? "Mostrar valores e nomes sensíveis"
-          : "Ocultar valores e nomes sensíveis"
+          ? "Show sensitive amounts and names"
+          : "Hide sensitive amounts and names"
       }
       title={
         enabled
-          ? "Modo apresentação ativo — clicar para mostrar dados"
-          : "Modo apresentação — ocultar valores, lojas, países e credenciais"
+          ? "Presentation mode on — click to show data"
+          : "Presentation mode — hide amounts, stores, countries and credentials"
       }
       aria-pressed={enabled}
       onClick={toggle}

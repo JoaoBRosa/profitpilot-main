@@ -13,7 +13,7 @@ import {
 import { isGoogleOAuthConfigured } from "@/lib/google-oauth";
 import { hasWorkspaceGoogleSheetsCredential } from "@/lib/ad-platform-credentials";
 
-export const metadata: Metadata = { title: "Métricas" };
+export const metadata: Metadata = { title: "Metrics" };
 
 function OverviewSection({ storeId }: { storeId: string }) {
   return (

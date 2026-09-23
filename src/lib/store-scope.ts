@@ -11,7 +11,7 @@ import {
 
 type StoreQueryUser = Pick<CurrentUser, "workspaceId" | "storeAccess">;
 
-/** Lojas visíveis em seletores, dashboard e métricas (exclui arquivadas). */
+/** Stores visíveis em seletores, dashboard e métricas (exclui arquivadas). */
 export const NON_ARCHIVED_STORE_FILTER = {
   status: { $ne: "archived" as const },
 };
@@ -20,7 +20,7 @@ export function isArchivedStoreStatus(status: string | null | undefined): boolea
   return status === "archived";
 }
 
-/** Query base para `Store.find` respeitando o acesso do utilizador. */
+/** Query base para `Store.find` respeitando o acesso do user. */
 export function storeQueryForUser(
   user: StoreQueryUser,
   extra: Record<string, unknown> = {},
@@ -48,13 +48,13 @@ export function assertStoreAccess(
   storeId: string,
 ): void {
   if (!canAccessStore(storeAccess, storeId)) {
-    throw new Error("Sem acesso a esta loja.");
+    throw new Error("No access to this store.");
   }
 }
 
 /**
- * Loja no workspace activo da sessão, só se o utilizador tiver acesso.
- * Devolve null se o id for inválido, a loja for de outro workspace ou estiver fora do scope.
+ * Store no workspace activo da sessão, só se o user tiver acesso.
+ * Devolve null se o id for invalid, a loja for de outro workspace ou estiver fora do scope.
  */
 export async function findStoreForUser(
   user: StoreQueryUser,
@@ -84,7 +84,7 @@ export async function requireStoreForUser(
 ) {
   const store = await findStoreForUser(user, storeId, select);
   if (!store) {
-    throw new Error("Loja não encontrada ou sem acesso.");
+    throw new Error("Store not found or no access.");
   }
   return store;
 }

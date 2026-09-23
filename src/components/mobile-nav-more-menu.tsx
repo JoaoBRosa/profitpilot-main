@@ -93,7 +93,7 @@ export function MobileNavMoreMenu({
   open,
   onClose,
   items,
-  title = "Mais secções",
+  title = "More sections",
 }: {
   open: boolean;
   onClose: () => void;
@@ -127,7 +127,7 @@ export function MobileNavMoreMenu({
     <>
       <button
         type="button"
-        aria-label="Fechar menu"
+        aria-label="Close menu"
         className="fixed inset-0 z-50 bg-black/40 lg:hidden"
         onClick={onClose}
       />
@@ -142,7 +142,7 @@ export function MobileNavMoreMenu({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label="Close"
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted"
           >
             <X className="h-4 w-4" />

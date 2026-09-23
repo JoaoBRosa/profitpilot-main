@@ -10,7 +10,7 @@ describe("rewriteStaleGoogleAdsSyncError", () => {
     const stale =
       "A API recusou ler a conta (2277291786) com este Gmail (USER_PERMISSION_DENIED). O Gmail já pode estar em Users: muda o acesso de Standard para Admin, depois em ProfitPilot clica «Autorizar outro Gmail».";
     const out = rewriteStaleGoogleAdsSyncError(stale) ?? "";
-    assert.match(out, /não mudes para Admin/);
+    assert.match(out, /don’t switch to Admin/);
     assert.match(out, /Explorer/);
   });
 });

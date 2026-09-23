@@ -89,18 +89,18 @@ export function ColecoesClient({
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Coleções</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Collections</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Ciclo de teste (ex. 5 dias) com lembretes 1–2 dias antes. O relatório
-          diário da loja inclui o que está a testar, o que falta e próximos
-          passos.
+          Test cycle (e.g. 5 days) with reminders 1–2 days before. The store
+          daily report includes what’s in test, what’s missing, and next
+          steps.
         </p>
         </div>
         <Link
           href="/operacao"
           className="text-sm text-accent hover:underline"
         >
-          Voltar a Hoje
+          Voltar a Today
         </Link>
       </div>
 
@@ -112,7 +112,7 @@ export function ColecoesClient({
 
       {upcomingReminders.length > 0 && (
         <div className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
-          <p className="font-medium text-warning">Lembretes activos</p>
+          <p className="font-medium text-warning">Active reminders</p>
           <ul className="mt-2 space-y-1 text-muted-foreground">
             {upcomingReminders.map((r) => (
               <li key={r.id}>
@@ -130,8 +130,8 @@ export function ColecoesClient({
             Ciclo de teste — {activeStore.name}
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Por defeito cada coleção testa-se {cycleDays} dias; aviso{" "}
-            {reminderDays} dia(s) antes do fim ou do início agendado.
+            By default each collection tests for {cycleDays} dias; aviso{" "}
+            {reminderDays} day(s) before the end or the scheduled start.
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <label className="block text-sm">
@@ -167,7 +167,7 @@ export function ColecoesClient({
                 onClick={saveCycleSettings}
                 className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-60"
               >
-                Guardar ciclo
+                Save cycle
               </button>
             </div>
           </div>
@@ -190,10 +190,10 @@ export function ColecoesClient({
             );
           }}
         >
-          <h2 className="text-sm font-semibold">Nova coleção</h2>
+          <h2 className="text-sm font-semibold">New collection</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Loja</span>
+              <span className="mb-1 block text-muted-foreground">Store</span>
               <select
                 value={newStoreId}
                 onChange={(e) => setNewStoreId(e.target.value)}
@@ -208,18 +208,18 @@ export function ColecoesClient({
               </select>
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Nome</span>
+              <span className="mb-1 block text-muted-foreground">Name</span>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2"
-                placeholder="Ex. Perfumes verão"
+                placeholder="e.g. Summer perfumes"
                 required
               />
             </label>
             <label className="block text-sm">
               <span className="mb-1 block text-muted-foreground">
-                Início planeado
+                Planned start
               </span>
               <input
                 type="date"
@@ -229,7 +229,7 @@ export function ColecoesClient({
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Estado</span>
+              <span className="mb-1 block text-muted-foreground">Status</span>
               <select
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value)}
@@ -243,7 +243,7 @@ export function ColecoesClient({
               </select>
             </label>
             <label className="block text-sm sm:col-span-2">
-              <span className="mb-1 block text-muted-foreground">Notas</span>
+              <span className="mb-1 block text-muted-foreground">Notes</span>
               <input
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -257,14 +257,14 @@ export function ColecoesClient({
             disabled={pending || !name.trim()}
             className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground disabled:opacity-60"
           >
-            Adicionar
+            Add
           </button>
         </form>
       )}
 
       {testingRows.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          A testar agora:{" "}
+          In test agora:{" "}
           {testingRows
             .map((r) =>
               r.cycleProgress
@@ -278,7 +278,7 @@ export function ColecoesClient({
       <div className="space-y-3 lg:hidden">
         {rows.length === 0 ? (
           <p className="rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted-foreground">
-            Sem coleções. Adiciona a primeira acima.
+            No collections. Add the first one above.
           </p>
         ) : (
           rows.map((row) => (
@@ -346,7 +346,7 @@ export function ColecoesClient({
                     {row.cycleProgress ??
                       (row.cycleDays ? `${row.cycleDays}d` : "—")}
                     {row.testEndsLabel && (
-                      <span className="block text-xs">até {row.testEndsLabel}</span>
+                      <span className="block text-xs">until {row.testEndsLabel}</span>
                     )}
                   </p>
                 </div>
@@ -389,9 +389,9 @@ export function ColecoesClient({
         <table className="w-full min-w-[880px] text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/30 text-left text-xs text-muted-foreground">
-              <th className="px-3 py-2 font-medium">Coleção</th>
-              <th className="px-3 py-2 font-medium">Loja</th>
-              <th className="px-3 py-2 font-medium">Estado</th>
+              <th className="px-3 py-2 font-medium">Collection</th>
+              <th className="px-3 py-2 font-medium">Store</th>
+              <th className="px-3 py-2 font-medium">Status</th>
               <th className="px-3 py-2 font-medium">Ciclo</th>
               <th className="px-3 py-2 font-medium">Agendamento</th>
               <th className="px-3 py-2 font-medium">Lembrete</th>
@@ -405,7 +405,7 @@ export function ColecoesClient({
                   colSpan={canEdit ? 7 : 6}
                   className="px-3 py-8 text-center text-muted-foreground"
                 >
-                  Sem coleções. Adiciona a primeira acima.
+                  No collections. Add the first one above.
                 </td>
               </tr>
             ) : (
@@ -446,7 +446,7 @@ export function ColecoesClient({
                   <td className="px-3 py-2.5 text-muted-foreground">
                     {row.cycleProgress ?? (row.cycleDays ? `${row.cycleDays}d` : "—")}
                     {row.testEndsLabel && (
-                      <span className="block text-xs">até {row.testEndsLabel}</span>
+                      <span className="block text-xs">until {row.testEndsLabel}</span>
                     )}
                   </td>
                   <td className="px-3 py-2.5 text-muted-foreground">

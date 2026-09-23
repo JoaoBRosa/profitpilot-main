@@ -6,7 +6,7 @@ import { modeInferredFromPath } from "@/lib/app-view-mode";
 import { useAppViewModeContext } from "@/components/app-view-mode-provider";
 
 /**
- * Alinha o modo com a rota quando o utilizador navega (sidebar, URL, etc.).
+ * Alinha o modo com a rota quando o user navega (sidebar, URL, etc.).
  * Só reage a mudanças de pathname — não interfere com o toggle em curso.
  */
 export function AppViewModePathSync() {

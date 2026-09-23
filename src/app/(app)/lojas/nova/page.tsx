@@ -6,7 +6,7 @@ import { AddStoreForm } from "../add-store-form";
 
 export const metadata: Metadata = { title: "Add store" };
 
-export default async function NovaLojaPage() {
+export default async function NovaStorePage() {
   const user = await getCurrentUser();
   const workspaces = user
     ? await listStoreWritableWorkspaces(user.id)

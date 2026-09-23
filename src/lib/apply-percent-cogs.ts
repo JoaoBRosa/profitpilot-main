@@ -10,9 +10,9 @@ function storeObjectId(storeId: Types.ObjectId | string): Types.ObjectId {
 }
 
 /**
- * Aplica COGS = % da receita bruta (net + reembolsos) às encomendas da loja.
+ * Aplica COGS = % da receita bruta (net + reembolsos) às orders da loja.
  * Usa o driver nativo (aggregation pipeline); Mongoose updateMany ignora o pipeline.
- * Encomendas com COGS manual por encomenda ficam de fora.
+ * Orders com COGS manual por order ficam de fora.
  */
 export async function applyRevenuePercentCogsToStoreOrders(
   storeId: Types.ObjectId | string,

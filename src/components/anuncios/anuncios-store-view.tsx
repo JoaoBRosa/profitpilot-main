@@ -16,9 +16,9 @@ import { cn } from "@/lib/utils";
 type TabId = "performance" | "pnl" | "colecoes" | "gasto";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "performance", label: "Performance diária" },
+  { id: "performance", label: "Daily performance" },
   { id: "pnl", label: "P&L" },
-  { id: "colecoes", label: "Coleções testadas" },
+  { id: "colecoes", label: "Tested collections" },
   { id: "gasto", label: "Gasto detalhado" },
 ];
 
@@ -40,10 +40,10 @@ export function AnunciosStoreView({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Anúncios · <span data-sensitive>{s.storeName}</span>
+            Ads · <span data-sensitive>{s.storeName}</span>
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ad spend e CTR à mão. ATC, checkout e CVR vêm da Shopify.
+            Ad spend and CTR by hand. ATC, checkout and CVR come from Shopify.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -56,24 +56,24 @@ export function AnunciosStoreView({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryCard
-          label="Dias em falta"
+          label="Missing days"
           value={String(s.missingCount)}
           tone={s.missingCount > 0 ? "warning" : "ok"}
           onClick={() => setTab("gasto")}
         />
         <SummaryCard
-          label="Ontem"
-          value={s.yesterdayMissing ? "Em falta" : "OK"}
+          label="Yesterday"
+          value={s.yesterdayMissing ? "Missing" : "OK"}
           tone={s.yesterdayMissing ? "warning" : "ok"}
           onClick={() => setTab("gasto")}
         />
         <SummaryCard
-          label="Coleções"
+          label="Collections"
           value={String(s.collections.length)}
           tone={s.collections.length > 0 ? "ok" : "muted"}
           onClick={() => setTab("colecoes")}
         />
-        <SummaryCard label="Moeda base" value={s.baseCurrency} tone="muted" />
+        <SummaryCard label="Currency base" value={s.baseCurrency} tone="muted" />
       </div>
 
       {s.missingCount > 0 && tab !== "gasto" && tab !== "performance" && tab !== "pnl" && (
@@ -85,7 +85,7 @@ export function AnunciosStoreView({
           <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
           <span>
             <strong>{s.missingCount}</strong>{" "}
-            {s.missingCount === 1 ? "dia em falta" : "dias em falta"}
+            {s.missingCount === 1 ? "missing day" : "missing days"}
             {s.yesterdayMissing ? " — incluindo ontem" : ""}. Preenche o ad spend
             na performance ou no P&L.
           </span>
@@ -96,7 +96,7 @@ export function AnunciosStoreView({
         tabs={TABS}
         active={tab}
         onChange={(id) => setTab(id as TabId)}
-        ariaLabel="Secções de anúncios"
+        ariaLabel="Ads sections"
       />
 
       <PageTabCard>
@@ -133,7 +133,7 @@ export function AnunciosStoreView({
               <div>
                 <h2 className="text-lg font-semibold">Gasto por plataforma</h2>
                 <p className="text-sm text-muted-foreground">
-                  Meta, Google e TikTok por dia, na moeda que usaste. Sugestão:
+                  Meta, Google e TikTok por dia, na moeda que usaste. Suggestion:
                   ontem ({s.yesterday}).
                 </p>
               </div>
@@ -152,22 +152,21 @@ export function AnunciosStoreView({
 
             <div className="space-y-4 border-t border-border pt-6">
               <div>
-                <h2 className="text-lg font-semibold">Histórico diário</h2>
+                <h2 className="text-lg font-semibold">Daily history</h2>
                 <p className="text-sm text-muted-foreground">
-                  {s.calendar.length} dias desde importação · {s.missingCount} em
-                  falta
+                  {s.calendar.length} days since import · {s.missingCount} missing
                 </p>
               </div>
               <div className="overflow-x-auto -mx-4 sm:-mx-5">
                 <table className="w-full min-w-[640px] text-sm">
                   <thead>
                     <tr className="text-left text-xs font-medium text-muted-foreground">
-                      <th className="px-4 py-3 sm:px-5">Dia</th>
-                      <th className="px-4 py-3">Estado</th>
+                      <th className="px-4 py-3 sm:px-5">Day</th>
+                      <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3 text-right">
                         Total ({s.baseCurrency})
                       </th>
-                      <th className="px-4 py-3 w-28">Ação</th>
+                      <th className="px-4 py-3 w-28">Action</th>
                       <th className="px-4 py-3 w-10" />
                     </tr>
                   </thead>

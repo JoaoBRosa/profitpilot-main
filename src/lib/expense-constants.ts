@@ -17,20 +17,20 @@ export type ExpenseFrequency = (typeof EXPENSE_FREQUENCIES)[number];
 
 const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
   app: "App Shopify",
-  tool: "Ferramenta",
+  tool: "Tool",
   ia: "IA / Criativos",
-  domain: "Domínio",
-  salary: "Salário",
+  domain: "Domain",
+  salary: "Salary",
   freelancer: "Freelancer",
-  "chargeback-fee": "Taxa chargeback",
-  credit: "Crédito / receita extra (ex: Google Ads)",
-  other: "Outro",
+  "chargeback-fee": "Chargeback fee",
+  credit: "Credit / extra income (e.g. Google Ads)",
+  other: "Other",
 };
 
 const FREQUENCY_LABELS: Record<ExpenseFrequency, string> = {
-  "one-time": "Pontual",
-  monthly: "Mensal",
-  yearly: "Anual",
+  "one-time": "One-off",
+  monthly: "Monthly",
+  yearly: "Yearly",
 };
 
 export function expenseCategoryLabel(c: ExpenseCategory): string {

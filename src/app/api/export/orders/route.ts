@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     const format = exportFormatFromParams(params);
     const storeId = params.get("store")?.trim();
     if (!storeId) {
-      return NextResponse.json({ error: "Loja em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Store is missing." }, { status: 400 });
     }
     await requireWorkspaceStore(user, storeId, { activeOnly: true });
 
@@ -39,11 +39,11 @@ export async function GET(request: Request) {
       "Pedido",
       "Data",
       "Estado",
-      "Receita",
+      "Revenue",
       "COGS",
-      "Envio",
-      "Taxas",
-      "Lucro",
+      "Shipping",
+      "Fees",
+      "Profit",
       "Reembolsado",
     ];
     const fmt = (n: number) => n.toFixed(2);
@@ -65,8 +65,8 @@ export async function GET(request: Request) {
       headers,
       rows,
       filename: `pedidos-${safeName}`,
-      sheetName: "Pedidos",
-      pdfTitle: `Pedidos · ${data.storeName}`,
+      sheetName: "Orders",
+      pdfTitle: `Orders · ${data.storeName}`,
     });
   } catch (e) {
     return authErrorResponse(e);

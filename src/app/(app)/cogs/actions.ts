@@ -43,7 +43,7 @@ const ROLES_EDIT = ["owner", "admin", "editor"];
 const schema = z.object({
   storeId: z.string().trim().min(1),
   variantId: z.string().trim().min(1),
-  manualCost: z.number().min(0, "Custo inválido."),
+  manualCost: z.number().min(0, "Invalid cost."),
   effectiveFrom: z.string().trim().optional(),
 });
 
@@ -54,7 +54,7 @@ export async function setManualCostAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar custos." };
+    return { error: "You don’t have permission to edit costs." };
   }
 
   const parsed = schema.safeParse({
@@ -64,7 +64,7 @@ export async function setManualCostAction(
     effectiveFrom: formData.get("effectiveFrom") ?? "",
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const { storeId, variantId, manualCost, effectiveFrom } = parsed.data;
 
@@ -74,7 +74,7 @@ export async function setManualCostAction(
     storeId,
     "currency cogsInputCurrency ianaTimezone importStartDate createdAt",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const from = effectiveFrom ? new Date(effectiveFrom) : new Date(0);
   const inputCurrency = (store.cogsInputCurrency ?? "EUR").toUpperCase();
@@ -93,7 +93,7 @@ export async function setManualCostAction(
       );
     } catch (e) {
       return {
-        error: e instanceof Error ? e.message : "Falha na conversão de moeda.",
+        error: e instanceof Error ? e.message : "Currency conversion failed.",
       };
     }
   }
@@ -139,12 +139,12 @@ export async function clearManualCostAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar custos." };
+    return { error: "You don’t have permission to edit costs." };
   }
 
   const storeId = String(formData.get("storeId") ?? "");
   const variantId = String(formData.get("variantId") ?? "");
-  if (!storeId || !variantId) return { error: "Dados inválidos." };
+  if (!storeId || !variantId) return { error: "Invalid data." };
 
   await connectToDatabase();
   const store = await findStoreForUser(
@@ -152,7 +152,7 @@ export async function clearManualCostAction(
     storeId,
     "currency cogsInputCurrency ianaTimezone importStartDate createdAt",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   await ProductCost.updateOne(
     { storeId: store._id, variantId },
@@ -176,20 +176,20 @@ export async function importCogsCsvAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar custos." };
+    return { error: "You don’t have permission to edit costs." };
   }
 
   const storeId = String(formData.get("storeId") ?? "").trim();
   const file = formData.get("file");
   if (!storeId || !(file instanceof File)) {
-    return { error: "Loja e ficheiro CSV são obrigatórios." };
+    return { error: "Store and CSV file are required." };
   }
 
   const text = await file.text();
   const parsed = parseCogsCsv(text);
   if (parsed.rows.length === 0) {
     return {
-      error: parsed.errors[0] ?? "CSV sem linhas válidas.",
+      error: parsed.errors[0] ?? "CSV has no valid rows.",
       warnings: parsed.errors.slice(1),
     };
   }
@@ -200,7 +200,7 @@ export async function importCogsCsvAction(
     storeId,
     "currency cogsInputCurrency ianaTimezone importStartDate createdAt",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const effectiveFrom = new Date();
   let imported = 0;
@@ -258,7 +258,7 @@ export async function importCogsCsvAction(
 const dayCogsSchema = z.object({
   storeId: z.string().trim().min(1),
   date: z.string().trim().min(1),
-  amount: z.number().min(0, "Valor inválido."),
+  amount: z.number().min(0, "Invalid amount."),
   inputCurrency: z.enum(["EUR", "USD"]),
   note: z.string().trim().max(500).optional(),
 });
@@ -266,7 +266,7 @@ const dayCogsSchema = z.object({
 const orderCogsSchema = z.object({
   storeId: z.string().trim().min(1),
   orderId: z.string().trim().min(1),
-  amount: z.number().min(0, "Valor inválido."),
+  amount: z.number().min(0, "Invalid amount."),
   inputCurrency: z.enum(["EUR", "USD"]),
 });
 
@@ -277,7 +277,7 @@ export async function saveManualCogsDayAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar COGS." };
+    return { error: "You don’t have permission to edit COGS." };
   }
 
   const rawCurrency = String(formData.get("inputCurrency") ?? "EUR").toUpperCase();
@@ -291,12 +291,12 @@ export async function saveManualCogsDayAction(
     note: String(formData.get("note") ?? "").trim() || undefined,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const { storeId, date, amount, note } = parsed.data;
   const day = parseDateInput(date);
-  if (!day) return { error: "Data inválida." };
+  if (!day) return { error: "Invalid date." };
 
   await connectToDatabase();
   const store = await findStoreForUser(
@@ -304,11 +304,11 @@ export async function saveManualCogsDayAction(
     storeId,
     "currency cogsInputCurrency ianaTimezone importStartDate createdAt",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const { fromKey } = resolveAdSpendRange(store.importStartDate, store.createdAt);
   if (date < fromKey) {
-    return { error: `Só podes registar COGS a partir de ${fromKey}.` };
+    return { error: `You can only record COGS from ${fromKey}.` };
   }
 
   try {
@@ -322,7 +322,7 @@ export async function saveManualCogsDayAction(
       note,
     );
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Falha ao guardar COGS." };
+    return { error: e instanceof Error ? e.message : "Failed to save COGS." };
   }
 
   revalidatePath("/cogs");
@@ -340,7 +340,7 @@ export async function saveManualOrderCogsAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar COGS." };
+    return { error: "You don’t have permission to edit COGS." };
   }
 
   const rawCurrency = String(formData.get("inputCurrency") ?? "EUR").toUpperCase();
@@ -353,7 +353,7 @@ export async function saveManualOrderCogsAction(
     inputCurrency,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const { storeId, orderId, amount } = parsed.data;
@@ -364,14 +364,14 @@ export async function saveManualOrderCogsAction(
     storeId,
     "currency cogsInputCurrency ianaTimezone importStartDate createdAt",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const order = await Order.findOne({
     _id: orderId,
     storeId: store._id,
     workspaceId: user.workspaceId,
   }).select("_id");
-  if (!order) return { error: "Encomenda não encontrada." };
+  if (!order) return { error: "Order not found." };
 
   try {
     await saveManualOrderCogs(
@@ -381,7 +381,7 @@ export async function saveManualOrderCogsAction(
       inputCurrency,
     );
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Falha ao guardar COGS." };
+    return { error: e instanceof Error ? e.message : "Failed to save COGS." };
   }
 
   revalidatePath("/cogs");
@@ -399,12 +399,12 @@ export async function clearManualOrderCogsAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar COGS." };
+    return { error: "You don’t have permission to edit COGS." };
   }
 
   const storeId = String(formData.get("storeId") ?? "");
   const orderId = String(formData.get("orderId") ?? "");
-  if (!storeId || !orderId) return { error: "Dados inválidos." };
+  if (!storeId || !orderId) return { error: "Invalid data." };
 
   await connectToDatabase();
   const store = await findStoreForUser(
@@ -412,7 +412,7 @@ export async function clearManualOrderCogsAction(
     storeId,
     "currency cogsInputCurrency ianaTimezone importStartDate createdAt",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   await clearManualOrderCogs(
     new mongoose.Types.ObjectId(user.workspaceId),

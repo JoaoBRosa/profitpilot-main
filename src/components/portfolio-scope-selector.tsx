@@ -56,7 +56,7 @@ export function PortfolioScopeSelector({
   }, [portfolioParsed, workspaces]);
 
   const label = !isPortfolio
-    ? "Só este workspace"
+    ? "This workspace only"
     : isAll
       ? "Todos os workspaces"
       : `${picked.size} workspaces`;
@@ -157,7 +157,7 @@ export function PortfolioScopeSelector({
               className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-sm hover:bg-muted"
               onClick={selectActiveOnly}
             >
-              Só este workspace
+              This workspace only
               {!isPortfolio && <Check className="h-4 w-4 shrink-0 text-accent" />}
             </button>
             <button
@@ -171,7 +171,7 @@ export function PortfolioScopeSelector({
 
             <div className="my-1 border-t border-border" />
             <p className="px-2.5 py-1 text-xs text-muted-foreground">
-              Ou escolhe 2+ workspaces
+              Or pick 2+ workspaces
             </p>
             {workspaces.map((w) => (
               <label

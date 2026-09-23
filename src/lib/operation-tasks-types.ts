@@ -7,9 +7,9 @@ export const OPERATION_TASK_STATUSES: OperationTaskStatus[] = [
 ];
 
 export const OPERATION_TASK_STATUS_LABEL: Record<OperationTaskStatus, string> = {
-  todo: "Por fazer",
-  doing: "Em progresso",
-  done: "Concluído",
+  todo: "To do",
+  doing: "In progress",
+  done: "Done",
 };
 
 export type WorkspaceMemberOption = {

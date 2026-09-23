@@ -51,7 +51,7 @@ describe("aggregateCampaignPeriodTotals CPC/CPM", () => {
         adAccountId: "acc",
         adAccountName: "Acc",
         status: "ACTIVE",
-        statusLabel: "Activa",
+        statusLabel: "Active",
         spend: 110,
         spendPlatform: 100,
         impressions: 10_000,

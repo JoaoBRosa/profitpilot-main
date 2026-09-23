@@ -9,11 +9,11 @@ export const OTHER_INCOME_CATEGORIES = [
 export type OtherIncomeCategory = (typeof OTHER_INCOME_CATEGORIES)[number];
 
 const CATEGORY_LABELS: Record<OtherIncomeCategory, string> = {
-  "ads-credit": "Crédito de ads",
-  supplier: "Fornecedor / reembolso",
-  affiliate: "Afiliados",
-  interest: "Juros",
-  other: "Outro",
+  "ads-credit": "Ad credit",
+  supplier: "Supplier / refund",
+  affiliate: "Affiliates",
+  interest: "Interest",
+  other: "Other",
 };
 
 export function otherIncomeCategoryLabel(c: OtherIncomeCategory): string {

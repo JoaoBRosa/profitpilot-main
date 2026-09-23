@@ -10,7 +10,7 @@ import { useActionOkOnce } from "@/lib/use-action-ok-once";
 
 export function DeleteAdAccountButton({
   accountId,
-  label = "Desligar esta conta API? O histórico de campanhas e gastos fica guardado na BD para finanças e relatórios.",
+  label = "Disconnect this API account? Campaign and spend history stays in the database for finance and reports.",
   onDeleted,
 }: {
   accountId: string;
@@ -36,10 +36,10 @@ export function DeleteAdAccountButton({
         type="submit"
         disabled={pending}
         className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-negative disabled:opacity-50"
-        title="Desligar conta"
+        title="Disconnect conta"
       >
         <Trash2 className="h-3.5 w-3.5" />
-        {pending ? "A remover…" : "Desligar"}
+        {pending ? "A remover…" : "Disconnect"}
       </button>
       {state.error && (
         <p className="mt-1 text-xs text-negative">{state.error}</p>

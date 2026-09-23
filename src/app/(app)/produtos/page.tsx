@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { canAccessStore } from "@/lib/store-access";
-import { ProdutosClient } from "./produtos-client";
+import { ProductsClient } from "./produtos-client";
 
-export const metadata: Metadata = { title: "Produtos" };
+export const metadata: Metadata = { title: "Products" };
 
-export default async function ProdutosPage({
+export default async function ProductsPage({
   searchParams,
 }: {
   searchParams: Promise<{ store?: string }>;
@@ -21,7 +21,7 @@ export default async function ProdutosPage({
 
   return (
     <Suspense fallback={null}>
-      <ProdutosClient storeId={storeId} />
+      <ProductsClient storeId={storeId} />
     </Suspense>
   );
 }

@@ -6,7 +6,7 @@ export type ProfitInputs = {
   cogs: number;
   shipping: number;
   fees: number;
-  /** Reembolsos emitidos no período (dia de emissão Shopify). */
+  /** Refunds emitidos no período (dia de emissão Shopify). */
   refunds?: number;
 };
 
@@ -106,25 +106,25 @@ export function formatProfitBreakdown(
     otherIncome,
   );
   const parts = [`REV ${fmtMoney(input.revenue)}`, `COGS −${fmtMoney(productCogs)}`];
-  if (euFee > 0) parts.push(`taxa UE −${fmtMoney(euFee)}`);
-  if ((input.fees ?? 0) > 0) parts.push(`taxas −${fmtMoney(input.fees ?? 0)}`);
+  if (euFee > 0) parts.push(`EU fee −${fmtMoney(euFee)}`);
+  if ((input.fees ?? 0) > 0) parts.push(`fees −${fmtMoney(input.fees ?? 0)}`);
   if ((input.shipping ?? 0) > 0) {
-    parts.push(`envio −${fmtMoney(input.shipping ?? 0)}`);
+    parts.push(`shipping −${fmtMoney(input.shipping ?? 0)}`);
   }
-  if (refunds > 0) parts.push(`reembolsos −${fmtMoney(refunds)}`);
+  if (refunds > 0) parts.push(`refunds −${fmtMoney(refunds)}`);
   if (adSpendKnown && adSpend > 0) parts.push(`ads −${fmtMoney(adSpend)}`);
   if (operatingExpenses > 0) {
-    parts.push(`despesas −${fmtMoney(operatingExpenses)}`);
+    parts.push(`expenses −${fmtMoney(operatingExpenses)}`);
   }
   if (chargebacks > 0) {
     parts.push(`chargebacks −${fmtMoney(chargebacks)}`);
   }
   if (otherIncome > 0) {
-    parts.push(`outras receitas +${fmtMoney(otherIncome)}`);
+    parts.push(`other income +${fmtMoney(otherIncome)}`);
   }
   let note = opts?.note;
   if (!note && !adSpendKnown) {
-    note = "ad spend por preencher — lucro sem ads";
+    note = "ad spend not filled in — profit without ads";
   }
   if (
     !note &&
@@ -138,7 +138,7 @@ export function formatProfitBreakdown(
     chargebacks === 0 &&
     otherIncome === 0
   ) {
-    note = "reembolsos emitidos neste dia";
+    note = "refunds issued on this day";
   }
   if (
     !note &&
@@ -148,7 +148,7 @@ export function formatProfitBreakdown(
     (input.fees ?? 0) === 0 &&
     adSpend > 0
   ) {
-    note = "sem vendas neste dia — só ads";
+    note = "no sales on this day — ads only";
   }
   if (
     !note &&
@@ -160,7 +160,7 @@ export function formatProfitBreakdown(
     operatingExpenses > 0 &&
     otherIncome === 0
   ) {
-    note = "sem vendas — despesas operacionais";
+    note = "no sales — operating expenses";
   }
   if (
     !note &&
@@ -172,7 +172,7 @@ export function formatProfitBreakdown(
     operatingExpenses === 0 &&
     otherIncome > 0
   ) {
-    note = "sem vendas — outras receitas";
+    note = "no sales — other income";
   }
   if (
     !note &&
@@ -185,7 +185,7 @@ export function formatProfitBreakdown(
     refunds === 0 &&
     otherIncome === 0
   ) {
-    note = "sem vendas nem ads";
+    note = "no sales and no ads";
   }
   return `${parts.join(" · ")} = ${fmtMoney(profit)}${note ? ` (${note})` : ""}`;
 }

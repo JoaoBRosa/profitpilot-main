@@ -39,7 +39,7 @@ export function DailySheetTable({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">Sem dias neste intervalo.</p>
+      <p className="text-sm text-muted-foreground">No days in this range.</p>
     );
   }
 
@@ -52,20 +52,20 @@ export function DailySheetTable({
         <table className="w-full min-w-[920px] text-sm">
           <thead>
             <tr className="text-left text-xs font-medium text-muted-foreground">
-              <th className="px-3 py-2">Dia</th>
+              <th className="px-3 py-2">Day</th>
               {mode === "pnl" && (
                 <>
-                  <th className="px-3 py-2 text-right">Receita</th>
+                  <th className="px-3 py-2 text-right">Revenue</th>
                   <th className="px-3 py-2 text-right">COGS</th>
-                  <th className="px-3 py-2 text-right">Envio</th>
-                  <th className="px-3 py-2 text-right">Taxas</th>
+                  <th className="px-3 py-2 text-right">Shipping</th>
+                  <th className="px-3 py-2 text-right">Fees</th>
                 </>
               )}
               <th className="px-3 py-2 text-right">Ad spend (USD)</th>
               {mode === "performance" && (
                 <>
                   <th className="px-3 py-2 text-right">CTR %</th>
-                  <th className="px-3 py-2 text-right">Sessões</th>
+                  <th className="px-3 py-2 text-right">Sessions</th>
                   <th className="px-3 py-2 text-right">ATC %</th>
                   <th className="px-3 py-2 text-right">Checkout %</th>
                   <th className="px-3 py-2 text-right">CVR %</th>
@@ -73,9 +73,9 @@ export function DailySheetTable({
               )}
               {mode === "pnl" && (
                 <>
-                  <th className="px-3 py-2 text-right">Despesas</th>
+                  <th className="px-3 py-2 text-right">Expenses</th>
                   <th className="px-3 py-2 text-right">Outras rec.</th>
-                  <th className="px-3 py-2 text-right">Lucro</th>
+                  <th className="px-3 py-2 text-right">Profit</th>
                 </>
               )}
               {canEdit && <th className="px-3 py-2" />}
@@ -250,7 +250,7 @@ function DesktopRow({
             type="submit"
             className="rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-muted"
           >
-            Guardar
+            Save
           </button>
         </td>
       )}
@@ -295,10 +295,10 @@ function MobileCard({
       <div className="mt-3 grid grid-cols-2 gap-3">
         {mode === "pnl" && (
           <>
-            <Readout label="Receita" value={money(row.revenue)} />
+            <Readout label="Revenue" value={money(row.revenue)} />
             <Readout label="COGS" value={money(row.cogs)} />
-            <Readout label="Envio" value={money(row.shipping)} />
-            <Readout label="Taxas" value={money(row.fees)} />
+            <Readout label="Shipping" value={money(row.shipping)} />
+            <Readout label="Fees" value={money(row.fees)} />
           </>
         )}
         <label className="text-[11px] font-medium text-muted-foreground">
@@ -343,7 +343,7 @@ function MobileCard({
               )}
             </label>
             <Readout
-              label="Sessões"
+              label="Sessions"
               value={
                 row.sessions != null
                   ? row.sessions.toLocaleString("pt-PT")
@@ -357,10 +357,10 @@ function MobileCard({
         )}
         {mode === "pnl" && (
           <>
-            <Readout label="Despesas" value={money(row.operatingExpenses)} />
+            <Readout label="Expenses" value={money(row.operatingExpenses)} />
             <Readout label="Outras rec." value={money(row.otherIncome)} />
             <Readout
-              label="Lucro"
+              label="Profit"
               value={money(row.profit)}
               tone={row.profit >= 0 ? "text-positive" : "text-negative"}
             />
@@ -372,7 +372,7 @@ function MobileCard({
           type="submit"
           className="mt-3 rounded-md border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted"
         >
-          Guardar
+          Save
         </button>
       )}
     </form>

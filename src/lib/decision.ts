@@ -40,7 +40,7 @@ export { parseAnalysisWindow } from "@/lib/decision-types";
 function statusLabel(status: DecisionStatus): string {
   if (status === "scale") return "Scale";
   if (status === "kill") return "Kill";
-  return "Manter";
+  return "Hold";
 }
 
 function productStatus(marginPct: number, positive: boolean): DecisionStatus {
@@ -124,7 +124,7 @@ function buildCampaignActions(rows: CampaignDecisionRow[]): TodayAction[] {
   if (testing.length > 0 && !kill) {
     actions.push({
       level: "warning",
-      text: `${testing.length} campanha(s) ainda sem ${testing[0]?.spendDaysRequired ?? 7} dias com gasto — aguarda janela completa.`,
+      text: `${testing.length} campaign(s) still without ${testing[0]?.spendDaysRequired ?? 7} days of spend — wait for the full window.`,
     });
   }
   return actions;
@@ -148,7 +148,7 @@ function buildTodayActions(input: {
   if (scaleRows[0]) {
     actions.push({
       level: "positive",
-      text: `${scaleRows[0].name} com margem saudável — considera escalar (+10–15% budget se tesouraria permitir).`,
+      text: `${scaleRows[0].name} has a healthy margin — consider scaling (+10–15% budget if cash allows).`,
     });
   }
 
@@ -156,21 +156,21 @@ function buildTodayActions(input: {
   if (killRows[0]) {
     actions.push({
       level: "negative",
-      text: `${killRows[0].name} em prejuízo — rever preço, COGS ou pausar ads.`,
+      text: `${killRows[0].name} is losing money — review price, COGS or pause ads.`,
     });
   }
 
   if (input.missingAdSpendDays > 0) {
     actions.push({
       level: "warning",
-      text: `Ad spend em falta em ${input.missingAdSpendDays} dia(s) — preenche em Anúncios para decisões fiáveis.`,
+      text: `Missing ad spend on ${input.missingAdSpendDays} day(s) — fill it in Ads for reliable decisions.`,
     });
   }
 
   if (input.cogsIncomplete) {
     actions.push({
       level: "warning",
-      text: "COGS incompleto — o lucro e o BER podem estar distorcidos.",
+      text: "Incomplete COGS — profit and BER may be skewed.",
     });
   }
 
@@ -181,7 +181,7 @@ function buildTodayActions(input: {
   if (cashOnHand != null && cashOnHand < 0) {
     actions.push({
       level: "negative",
-      text: "Tesouraria apertada — evita aumentar budget até entrar payout.",
+      text: "Tight cash — avoid raising budget until a payout lands.",
     });
   } else if (
     input.treasury &&
@@ -192,14 +192,14 @@ function buildTodayActions(input: {
   ) {
     actions.push({
       level: "warning",
-      text: "Saldo disponível baixo face ao que está a caminho — confirma tesouraria.",
+      text: "Available balance is low versus what’s on the way — check cash.",
     });
   }
 
   if (actions.length === 0) {
     actions.push({
       level: "positive",
-      text: "Sem alertas críticos — mantém o ritmo e monitoriza o BER.",
+      text: "No critical alerts — keep going and watch BER.",
     });
   }
 
@@ -250,7 +250,7 @@ export async function buildDecisionSummary(
     const storeLine = pnl.stores[0];
     const storeBer = storeLine ? berRoas(storeLine) : berRoas(pnl.totals);
     const storeName =
-      productRanking?.storeName ?? storeLine?.name ?? "Loja";
+      productRanking?.storeName ?? storeLine?.name ?? "Store";
     const accounts = await loadSyncAdAccountsForStore(
       new Types.ObjectId(storeId),
     );

@@ -50,7 +50,7 @@ async function shopifyGraphQL<T>(
     const msg = json.errors[0].message;
     if (/access denied|unauthorized|read_reports/i.test(msg)) {
       throw new Error(
-        `${msg} — confirma o scope read_reports na app Shopify.`,
+        `${msg} — confirm the read_reports scope on the Shopify app.`,
       );
     }
     throw new Error(msg);
@@ -151,21 +151,21 @@ export async function fetchDailySessionMetricsFromShopify(
       : normalizeSessionCountry(store.analyticsSessionCountry);
 
   if (!store.credentials || !store.shopDomain) {
-    throw new Error("Loja sem credenciais Shopify.");
+    throw new Error("Store has no Shopify credentials.");
   }
   if (
     countryCodeOverride === undefined &&
     store.analyticsSessionCountry?.trim() &&
     !countryCode
   ) {
-    throw new Error("País de sessões inválido.");
+    throw new Error("Invalid session country.");
   }
   if (
     countryCodeOverride !== undefined &&
     countryCodeOverride?.trim() &&
     !countryCode
   ) {
-    throw new Error("País de sessões inválido.");
+    throw new Error("Invalid session country.");
   }
 
   const creds = JSON.parse(decrypt(store.credentials)) as {
@@ -197,7 +197,7 @@ export async function fetchDailySessionMetricsFromShopify(
 
   const payload = data.shopifyqlQuery;
   if (!payload) {
-    throw new Error("Shopify não devolveu dados de sessões.");
+    throw new Error("Shopify returned no session data.");
   }
 
   const parseErrors = payload.parseErrors ?? [];
@@ -211,7 +211,7 @@ export async function fetchDailySessionMetricsFromShopify(
 
   if (!rows.length) {
     throw new Error(
-      `Shopify devolveu 0 linhas para sessões (${since} → ${until}). Query: ${shopifyql}`,
+      `Shopify returned 0 session rows (${since} → ${until}). Query: ${shopifyql}`,
     );
   }
 

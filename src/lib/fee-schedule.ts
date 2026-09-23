@@ -21,7 +21,7 @@ export function shopifyCurrencyConversionPercent(
   return SHOPIFY_CURRENCY_CONVERSION_PERCENT;
 }
 
-/** Moeda de payout Shopify Payments (defaultCurrency) ou moeda da loja. */
+/** Currency de payout Shopify Payments (defaultCurrency) ou moeda da loja. */
 export function resolveShopifyPayoutCurrency(store: {
   currency?: string | null;
   paymentsPayoutCurrency?: string | null;
@@ -86,7 +86,7 @@ export function ensureFeeSchedule(
   ];
 }
 
-/** Taxa aplicável a encomendas do dia `dateKey` (YYYY-MM-DD). */
+/** Taxa aplicável a orders do dia `dateKey` (YYYY-MM-DD). */
 export function resolveFeeConfigForDateKey(
   schedule: FeeScheduleEntry[] | undefined | null,
   fallback: Partial<FeeConfig> | null | undefined,
@@ -111,7 +111,7 @@ export function latestFeeScheduleEntry(
 }
 
 /**
- * Encomendas anteriores à última alteração mantêm `fees` já gravados no sync.
+ * Orders anteriores à última alteração mantêm `fees` já gravados no sync.
  */
 export function shouldPreserveStoredOrderFees(
   existingFees: number | null | undefined,

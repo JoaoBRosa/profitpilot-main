@@ -171,7 +171,7 @@ function requireGoogleOAuthEnv() {
   const clientSecret = process.env.GOOGLE_ADS_CLIENT_SECRET?.trim();
   if (!clientId || !clientSecret) {
     throw new GoogleAdsApiError(
-      "OAuth Google não configurado (GOOGLE_ADS_CLIENT_ID, GOOGLE_ADS_CLIENT_SECRET).",
+      "Google OAuth is not configured (GOOGLE_ADS_CLIENT_ID, GOOGLE_ADS_CLIENT_SECRET).",
     );
   }
   return { clientId, clientSecret };
@@ -182,7 +182,7 @@ function requireGoogleApiEnv() {
   const { clientId, clientSecret } = requireGoogleOAuthEnv();
   if (!developerToken) {
     throw new GoogleAdsApiError(
-      "Google Ads API não configurada no servidor — falta GOOGLE_ADS_DEVELOPER_TOKEN na Vercel. Podes guardar a conta com Customer ID; o sync automático só funciona depois de configurares o token.",
+      "Google Ads API is not configured on the server — GOOGLE_ADS_DEVELOPER_TOKEN is missing on Vercel. You can save the account with a Customer ID; automatic sync only works after you set the token.",
     );
   }
   return { developerToken, clientId, clientSecret };
@@ -233,7 +233,7 @@ export async function probeGoogleAdsApiAccess(
 
 export function isGoogleAdsServerConfigError(message: string): boolean {
   return (
-    message.includes("Google Ads API não configurada no servidor") ||
+    message.includes("Google Ads API is not configured on the server") ||
     message.includes("falta GOOGLE_ADS_DEVELOPER_TOKEN")
   );
 }
@@ -249,7 +249,7 @@ export function resolveGoogleCustomerIdLocal(
 export function normalizeCustomerId(id: string): string {
   const digits = id.replace(/\D/g, "");
   if (digits.length < 10) {
-    throw new GoogleAdsApiError("Customer ID inválido (10 dígitos, sem hífens).");
+    throw new GoogleAdsApiError("Invalid Customer ID (10 digits, no dashes).");
   }
   return digits;
 }
@@ -330,7 +330,7 @@ export async function refreshGoogleAccessToken(
     throw new GoogleAdsApiError(
       json.error_description ??
         json.error ??
-        "Não foi possível renovar o token Google.",
+        "Couldn’t refresh the Google token.",
     );
   }
   return json.access_token;
@@ -340,7 +340,7 @@ export function isGooglePermissionError(message: string): boolean {
   const m = message.toLowerCase();
   return (
     m.includes("permission") ||
-    m.includes("permissão") ||
+    m.includes("permission") ||
     m.includes("caller does not have") ||
     m.includes("user_permission_denied") ||
     m.includes("developer_token_not_approved") ||
@@ -348,7 +348,7 @@ export function isGooglePermissionError(message: string): boolean {
     m.includes("modo test") ||
     m.includes("contas de teste") ||
     m.includes("recusou ler") ||
-    m.includes("não tem acesso à mcc")
+    m.includes("does not have MCC access")
   );
 }
 
@@ -484,23 +484,23 @@ export function interpretGoogleAdsPermissionChecks(
   if (anySearchOk || cidDirect) {
     gmailStatus = "ok";
     gmailDetail = cidDirect
-      ? `${email} aparece na lista da API para ${cidFmt} (Standard em Users chega para isto). Contas visíveis: ${formatAccessibleList(accessible)}.`
-      : `${email} não lista ${cidFmt} em listAccessibleCustomers, mas o Search funcionou via MCC. Contas visíveis: ${formatAccessibleList(accessible)}.`;
+      ? `${email} appears on the API list for ${cidFmt} (Standard in Users is enough for this). Visible accounts: ${formatAccessibleList(accessible)}.`
+      : `${email} does not list ${cidFmt} in listAccessibleCustomers, but Search worked via MCC. Visible accounts: ${formatAccessibleList(accessible)}.`;
   } else if (mccDirect) {
     gmailStatus = "warn";
     gmailDetail =
-      `${email} acede à MCC ${formatGoogleCustomerId(mcc)} na API, mas ${cidFmt} ainda não está em listAccessibleCustomers. ` +
-      `Standard em Users chega — depois de aceitar o convite clica «Autorizar outro Gmail» com o mesmo endereço para o token ver a conta. ` +
-      `Contas visíveis: ${formatAccessibleList(accessible)}.`;
+      `${email} can access MCC ${formatGoogleCustomerId(mcc)} in the API, but ${cidFmt} is not in listAccessibleCustomers yet. ` +
+      `Standard in Users is enough — after accepting the invite click “Authorize another Gmail” with the same address so the token can see the account. ` +
+      `Visible accounts: ${formatAccessibleList(accessible)}.`;
   } else if (!accessible.length) {
     gmailStatus = "fail";
     gmailDetail =
-      `${email} não lista nenhuma conta na API. Confirma que é o Gmail que aceitou o convite (Definições e o canto superior direito do Google Ads) e volta a autorizar.`;
+      `${email} lists no accounts in the API. Confirm it is the Gmail that accepted the invite (Settings and the top-right of Google Ads) and authorize again.`;
   } else {
     gmailStatus = "fail";
     gmailDetail =
-      `${email} não lista ${cidFmt} nem a MCC na API. Contas visíveis: ${formatAccessibleList(accessible)}. ` +
-      `Este não é o Gmail que tem o convite — autoriza o que está no canto superior direito do Google Ads.`;
+      `${email} lists neither ${cidFmt} nor the MCC in the API. Visible accounts: ${formatAccessibleList(accessible)}. ` +
+      `This is not the Gmail that has the invite — authorize the one in the top-right of Google Ads.`;
   }
 
   let tokenStatus: GoogleAdsCheckStatus;
@@ -508,18 +508,18 @@ export function interpretGoogleAdsPermissionChecks(
   if (isGoogleAdsDeveloperTokenTestError(blob)) {
     tokenStatus = "fail";
     tokenDetail =
-      "O Search recusou com ACTION_NOT_PERMITTED: o projecto Cloud / developer token só está aprovado para contas de teste. " +
-      "listAccessibleCustomers lista contas reais mesmo em Test — isso não prova Explorer/Basic. " +
-      "Pede Explorer, Basic ou Standard no Google Ads API Center. O Gmail pode ficar Standard na conta Ads; Admin não desbloqueia este erro.";
+      "Search refused with ACTION_NOT_PERMITTED: the Cloud project / developer token is only approved for test accounts. " +
+      "listAccessibleCustomers lists live accounts even in Test — that does not prove Explorer/Basic. " +
+      "Request Explorer, Basic or Standard in the Google Ads API Center. The Gmail can stay Standard on the Ads account; Admin does not unlock this error.";
   } else if (accessible.length > 0) {
     tokenStatus = "ok";
     tokenDetail =
-      `O token listou contas reais (${formatAccessibleList(accessible)}) e o Search não devolveu ACTION_NOT_PERMITTED. ` +
-      `USER_PERMISSION_DENIED não se resolve no API Center.`;
+      `The token listed live accounts (${formatAccessibleList(accessible)}) and Search did not return ACTION_NOT_PERMITTED. ` +
+      `USER_PERMISSION_DENIED is not fixed in the API Center.`;
   } else {
     tokenStatus = "warn";
     tokenDetail =
-      "Não deu para confirmar o nível do token: a API não listou contas. Só pede Explorer/Basic se o Search disser ACTION_NOT_PERMITTED ou Test.";
+      "Couldn’t confirm the token level: the API listed no accounts. Only request Explorer/Basic if Search says ACTION_NOT_PERMITTED or Test.";
   }
 
   let mccStatus: GoogleAdsCheckStatus;
@@ -528,27 +528,27 @@ export function interpretGoogleAdsPermissionChecks(
     if (cidDirect || anySearchOk) {
       mccStatus = "ok";
       mccDetail =
-        "Sem MCC gravada — não é preciso se este Gmail for utilizador directo da conta.";
+        "No MCC saved — not needed if this Gmail is a direct user on the account.";
     } else {
       mccStatus = "fail";
       mccDetail =
-        `A conta ${cidFmt} não está na lista directa deste Gmail. Ao ligar, indica o Customer ID da MCC (BettencourtRosa LLC 307-150-8958), não o da loja.`;
+        `Account ${cidFmt} is not on this Gmail’s direct list. When linking, enter the MCC Customer ID (BettencourtRosa LLC 307-150-8958), not the store’s.`;
     }
   } else if (mcc === cid) {
     mccStatus = "fail";
-    mccDetail = `O campo MCC tem de ser a conta gestora, não ${cidFmt}. Cola 307-150-8958.`;
+    mccDetail = `The MCC field must be the manager account, not ${cidFmt}. Paste 307-150-8958.`;
   } else if (!mccDirect && facts.mccClientIds == null) {
     mccStatus = "fail";
     mccDetail =
-      `Este Gmail não abre a MCC ${formatGoogleCustomerId(mcc)} na API` +
+      `This Gmail cannot open MCC ${formatGoogleCustomerId(mcc)} in the API` +
       (facts.mccListError ? ` (${facts.mccListError})` : "") +
-      `. Confirma o ID do gestor e que o Gmail está em Users da MCC.`;
+      `. Confirm the manager ID and that this Gmail is in MCC Users.`;
   } else if (facts.mccClientIds && !mccListsClient) {
     mccStatus = "fail";
-    mccDetail = `A MCC ${formatGoogleCustomerId(mcc)} não lista ${cidFmt} como cliente. O ID do gestor está errado, ou a conta está noutra MCC.`;
+    mccDetail = `MCC ${formatGoogleCustomerId(mcc)} does not list ${cidFmt} as a client. The manager ID is wrong, or the account is under another MCC.`;
   } else if (mccListsClient && mccSearch?.ok) {
     mccStatus = "ok";
-    mccDetail = `MCC ${formatGoogleCustomerId(mcc)} lista ${cidFmt} e o Search com login-customer-id funcionou.`;
+    mccDetail = `MCC ${formatGoogleCustomerId(mcc)} lists ${cidFmt} and Search with login-customer-id worked.`;
   } else if (mccListsClient || mccDirect) {
     const mccSearchTest = isGoogleAdsDeveloperTokenTestError(
       mccSearch?.error ?? blob,
@@ -556,21 +556,21 @@ export function interpretGoogleAdsPermissionChecks(
     if (mccSearchTest) {
       mccStatus = "ok";
       mccDetail =
-        `MCC ${formatGoogleCustomerId(mcc)} está correcta` +
+        `MCC ${formatGoogleCustomerId(mcc)} is correct` +
         (mccListsClient ? ` e lista ${cidFmt} como cliente` : "") +
-        `. O Search recusou por token/projecto em Test, não porque o Gmail seja Standard nem por MCC errada.`;
+        `. Search was refused because the token/project is in Test, not because the Gmail is Standard or the MCC is wrong.`;
     } else {
       mccStatus = "warn";
       mccDetail =
-        `MCC ${formatGoogleCustomerId(mcc)} está correcta` +
+        `MCC ${formatGoogleCustomerId(mcc)} is correct` +
         (mccListsClient ? ` e lista ${cidFmt} como cliente` : "") +
-        `. Search com login-customer-id ${formatGoogleCustomerId(mcc)} recusou` +
+        `. Search with login-customer-id ${formatGoogleCustomerId(mcc)} refused` +
         (mccSearch?.error ? ` (${mccSearch.error})` : "") +
-        `. Isto é permissão do utilizador OAuth na conta cliente, não MCC errada. Standard chega para ler gasto — não precisas de Admin.`;
+        `. This is the OAuth user’s permission on the client account, not a wrong MCC. Standard is enough to read spend — you don’t need Admin.`;
     }
   } else {
     mccStatus = "warn";
-    mccDetail = `MCC gravada: ${formatGoogleCustomerId(mcc)}. Não deu para confirmar a árvore de clientes.`;
+    mccDetail = `Saved MCC: ${formatGoogleCustomerId(mcc)}. Couldn’t confirm the client tree.`;
   }
 
   const customerOk = cid.length >= 10;
@@ -579,15 +579,15 @@ export function interpretGoogleAdsPermissionChecks(
     status: customerOk ? "ok" : "fail",
     title: "Customer ID",
     detail: customerOk
-      ? `${cidFmt} está no formato correcto.`
-      : `Customer ID inválido (${facts.customerId || "vazio"}). São 10 dígitos, como 227-729-1786.`,
+      ? `${cidFmt} is in the correct format.`
+      : `Invalid Customer ID (${facts.customerId || "empty"}). It is 10 digits, like 227-729-1786.`,
   };
 
   const checks: GoogleAdsPermissionCheck[] = [
     {
       id: "gmail",
       status: gmailStatus,
-      title: "Gmail em Definições",
+      title: "Gmail in Settings",
       detail: gmailDetail,
     },
     {
@@ -599,7 +599,7 @@ export function interpretGoogleAdsPermissionChecks(
     {
       id: "mcc",
       status: mccStatus,
-      title: "MCC ao ligar",
+      title: "MCC when connecting",
       detail: mccDetail,
     },
     customerCheck,
@@ -608,21 +608,21 @@ export function interpretGoogleAdsPermissionChecks(
   let nextStep: string;
   if (anySearchOk) {
     nextStep =
-      "A API aceitou Search. Clica Actualizar em Campanhas para puxar o gasto.";
+      "The API accepted Search. Click Refresh on Campaigns to pull spend.";
   } else if (tokenStatus === "fail") {
     nextStep =
-      "No Google Ads API Center (o mesmo projecto Cloud do OAuth) pede Explorer, Basic ou Standard. Test lista contas mas não lê gasto de contas reais. O Gmail pode ficar Standard — Admin não resolve ACTION_NOT_PERMITTED.";
+      "In the Google Ads API Center (the same Cloud project as OAuth) request Explorer, Basic or Standard. Test lists accounts but cannot read spend on live accounts. The Gmail can stay Standard — Admin does not fix ACTION_NOT_PERMITTED.";
   } else if (mccStatus === "fail" && !mcc) {
     nextStep =
-      "Liga outra vez a 227-729-1786 com MCC 307-150-8958 no campo do gestor.";
+      "Connect 227-729-1786 again with MCC 307-150-8958 in the manager field.";
   } else if (mccStatus === "fail" && mcc === cid) {
-    nextStep = "Corrige o campo MCC para 307-150-8958 e volta a ligar.";
+    nextStep = "Fix the MCC field to 307-150-8958 and connect again.";
   } else if (gmailStatus === "fail" && !mccDirect) {
     nextStep =
-      "Autoriza o Gmail que está no canto superior direito do Google Ads (o que abre a MCC), depois Liga com MCC 307-150-8958.";
+      "Authorize the Gmail in the top-right of Google Ads (the one that opens the MCC), then Connect with MCC 307-150-8958.";
   } else {
     nextStep =
-      `Standard na conta Ads chega para ler gasto. Se 227 já está na lista da API, o bloqueio não é o papel. Clica «Autorizar outro Gmail» só se a lista ainda não mostrar ${cidFmt}. Depois Campanhas → Actualizar.`;
+      `Standard on the Ads account is enough to read spend. If 227 is already on the API list, the block is not the role. Click “Authorize another Gmail” only if the list still does not show ${cidFmt}. Then Campaigns → Refresh.`;
   }
 
   return { checks, nextStep };
@@ -635,8 +635,8 @@ export function formatGoogleAdsPermissionChecklist(
   const cidFmt = formatGoogleCustomerId(facts.customerId);
   const statusPt: Record<GoogleAdsCheckStatus, string> = {
     ok: "OK",
-    fail: "FALHOU",
-    warn: "ATENÇÃO",
+    fail: "FAILED",
+    warn: "WARNING",
   };
   const numbers: Record<GoogleAdsPermissionCheckId, number> = {
     gmail: 1,
@@ -644,7 +644,7 @@ export function formatGoogleAdsPermissionChecklist(
     mcc: 3,
     customer_id: 4,
   };
-  const lines = [`Diagnóstico Google Ads (${cidFmt})`, ""];
+  const lines = [`Google Ads diagnosis (${cidFmt})`, ""];
   for (const check of interpreted.checks) {
     lines.push(
       `(${numbers[check.id]}) ${check.title}: ${statusPt[check.status]}`,
@@ -659,10 +659,10 @@ export function formatGoogleAdsPermissionChecklist(
   if (direct || mccAttempt) {
     const bits = [
       direct
-        ? `Search directo: ${direct.ok ? "OK" : direct.error || "falhou"}`
+        ? `Direct Search: ${direct.ok ? "OK" : direct.error || "failed"}`
         : null,
       mccAttempt
-        ? `Search MCC: ${mccAttempt.ok ? "OK" : mccAttempt.error || "falhou"}`
+        ? `MCC Search: ${mccAttempt.ok ? "OK" : mccAttempt.error || "failed"}`
         : null,
     ].filter(Boolean);
     if (bits.length) {
@@ -670,8 +670,8 @@ export function formatGoogleAdsPermissionChecklist(
       lines.push("");
     }
   }
-  lines.push("O gasto manual continua a funcionar.");
-  lines.push(`Próximo passo: ${interpreted.nextStep}`);
+  lines.push("Manual spend still works.");
+  lines.push(`Next step: ${interpreted.nextStep}`);
   return lines.join("\n").trim();
 }
 
@@ -705,7 +705,7 @@ export function explainGoogleAdsLinkFailure(input: {
 
 /**
  * Porque o separador Contas API não mostra a árvore do seletor Google Ads.
- * listAccessibleCustomers = contas em que o Gmail é utilizador directo, não a MCC.
+ * listAccessibleCustomers = contas em que o Gmail é user directo, não a MCC.
  */
 export function explainIncompleteGoogleAccountList(input: {
   accessibleIds: string[];
@@ -719,8 +719,8 @@ export function explainIncompleteGoogleAccountList(input: {
   const requested = uniqueCustomerIds(input.requestedManagerIds);
   const expanded = new Set(uniqueCustomerIds(input.expandedManagerIds));
   const listed = accessible.length
-    ? `Este Gmail acede directamente na API a: ${accessible.map(formatGoogleCustomerId).join(", ")}.`
-    : "Este Gmail não lista nenhuma conta na API.";
+    ? `This Gmail can access directly in the API: ${accessible.map(formatGoogleCustomerId).join(", ")}.`
+    : "This Gmail lists no accounts in the API.";
 
   const failedRequested = requested.filter((id) => !expanded.has(id));
   if (requested.length && failedRequested.length === requested.length) {
@@ -728,15 +728,15 @@ export function explainIncompleteGoogleAccountList(input: {
     const mccIsDirect = accessible.includes(failedRequested[0]!);
     if (mccIsDirect) {
       return (
-        `Este Gmail acede à MCC ${mcc}, mas a API recusou listar os clientes` +
+        `This Gmail can access MCC ${mcc}, but the API refused to list clients` +
         (input.expansionError ? ` (${input.expansionError})` : "") +
-        `. ${listed} As contas do seletor Ads que não estão nesta lista não sincronizam gasto com este Gmail.`
+        `. ${listed} Ads-selector accounts that are not on this list will not sync spend with this Gmail.`
       );
     }
     return (
-      `Não foi possível abrir a MCC ${mcc} com este Gmail. ${listed} ` +
-      `O seletor do Google Ads usa o Gmail do canto superior direito (authuser) — autoriza esse mesmo Gmail aqui. ` +
-      `Na MCC: Admin → Access and security → convite aceite.`
+      `Couldn’t open MCC ${mcc} with this Gmail. ${listed} ` +
+      `The Google Ads selector uses the Gmail in the top-right (authuser) — authorize that same Gmail here. ` +
+      `In the MCC: Admin → Access and security → invite accepted.`
     );
   }
 
@@ -745,15 +745,15 @@ export function explainIncompleteGoogleAccountList(input: {
     input.accountCount <= Math.max(accessible.length, 1)
   ) {
     return (
-      `A MCC ${formatGoogleCustomerId(requested[0]!)} abriu na API mas não listou clientes extra. ` +
-      `Confirma que o ID é da conta gestora (BettencourtRosa LLC, 307-150-8958) e não de um cliente. ${listed}`
+      `MCC ${formatGoogleCustomerId(requested[0]!)} opened in the API but listed no extra clients. ` +
+      `Confirm the ID is the manager account (BettencourtRosa LLC, 307-150-8958), not a client. ${listed}`
     );
   }
 
   if (!requested.length && accessible.length > 0 && input.accountCount <= accessible.length) {
     return (
-      `A API só listou ${input.accountCount} conta${input.accountCount === 1 ? "" : "s"} em que este Gmail é utilizador directo — não a árvore completa do seletor Google Ads. ` +
-      `Cola o Customer ID da MCC (307-150-8958) e volta a procurar.`
+      `The API only listed ${input.accountCount} account${input.accountCount === 1 ? "" : "s"} where this Gmail is a direct user — not the full Google Ads selector tree. ` +
+      `Paste the MCC Customer ID (307-150-8958) and search again.`
     );
   }
 
@@ -780,8 +780,8 @@ export function humanizeGoogleAdsError(
 
   if (isGoogleAdsDeveloperTokenTestError(raw)) {
     return (
-      "Developer token / projecto Cloud em modo Test — listAccessibleCustomers funciona, o Search a contas reais não. " +
-      "Pede Explorer, Basic ou Standard no Google Ads API Center. Standard na conta Ads chega; Admin não desbloqueia este erro."
+      "Developer token / Cloud project in Test mode — listAccessibleCustomers works, Search on live accounts does not. " +
+      "Request Explorer, Basic or Standard in the Google Ads API Center. Standard on the Ads account is enough; Admin does not unlock this error."
     );
   }
   if (
@@ -790,9 +790,9 @@ export function humanizeGoogleAdsError(
     m.includes("user_permission_denied")
   ) {
     return (
-      `A API recusou ler a conta${idHint} com este Gmail (USER_PERMISSION_DENIED). ` +
-      `Standard em Users chega para ler gasto — não precisas de Admin. ` +
-      `Confirma que é o mesmo Gmail e, se a conta ainda não estiver na lista da API, clica «Autorizar outro Gmail».`
+      `The API refused to read the account${idHint} with this Gmail (USER_PERMISSION_DENIED). ` +
+      `Standard in Users is enough to read spend — you don’t need Admin. ` +
+      `Confirm it is the same Gmail and, if the account is not on the API list yet, click “Authorize another Gmail”.`
     );
   }
   if (m.includes("unauthenticated") || m.includes("developer-token")) {
@@ -895,7 +895,7 @@ async function googleAdsSearch<T>(
 
   throw lastError instanceof Error
     ? lastError
-    : new GoogleAdsApiError("Sem permissão na conta Google Ads.");
+    : new GoogleAdsApiError("No permission on this Google Ads account.");
 }
 
 const GOOGLE_PROBE_QUERY = "SELECT customer.id FROM customer LIMIT 1";
@@ -983,7 +983,7 @@ async function fetchAccessibleCustomerIds(
     const raw =
       extractGoogleAdsApiError(json) ||
       json.error?.message ||
-      "Não foi possível listar contas Google Ads.";
+      "Couldn’t list Google Ads accounts.";
     throw new GoogleAdsApiError(humanizeGoogleAdsError(raw), raw);
   }
   return (json.resourceNames ?? []).map((r) => r.replace("customers/", ""));
@@ -1032,7 +1032,7 @@ export function accountOptionFromCustomerClient(
   if (status === "CANCELED") labels.push("cancelada");
   if (status === "SUSPENDED") labels.push("suspensa");
 
-  const base = cc.descriptiveName?.trim() || `Conta ${formatGoogleCustomerId(id)}`;
+  const base = cc.descriptiveName?.trim() || `Account ${formatGoogleCustomerId(id)}`;
   return {
     id,
     name: labels.length ? `${base} · ${labels.join(" · ")}` : base,
@@ -1068,7 +1068,7 @@ async function listGoogleClientAccountsUnderManager(
   }
   throw lastError instanceof Error
     ? lastError
-    : new GoogleAdsApiError("Não foi possível listar clientes da MCC.");
+    : new GoogleAdsApiError("Couldn’t list MCC clients.");
 }
 
 async function enrichGoogleAccount(
@@ -1099,7 +1099,7 @@ async function enrichGoogleAccount(
       if (!row) continue;
       return {
         id: cid,
-        name: row.descriptiveName?.trim() || `Conta ${cid}`,
+        name: row.descriptiveName?.trim() || `Account ${cid}`,
         currency: row.currencyCode ?? "USD",
       };
     } catch {
@@ -1115,7 +1115,12 @@ function mergeDiscoveredGoogleAccount(
   prefer: boolean,
 ) {
   const existing = byId.get(client.id);
-  if (!existing || existing.name.startsWith("Conta ") || prefer) {
+  if (
+    !existing ||
+    existing.name.startsWith("Account ") ||
+    existing.name.startsWith("Conta ") ||
+    prefer
+  ) {
     byId.set(client.id, client);
   }
 }
@@ -1142,7 +1147,7 @@ export async function discoverGoogleAdAccounts(
 
   if (directIds.length === 0) {
     throw new GoogleAdsApiError(
-      "Nenhuma conta Google Ads acessível com este Gmail. Confirma: (1) autorizaste o mesmo Gmail em Definições que aceitou o convite na conta; (2) o convite foi aceite no Google Ads; (3) o developer token não está só em modo Test. Podes ligar com Customer ID manual.",
+      "No Google Ads accounts accessible with this Gmail. Confirm: (1) you authorized the same Gmail in Settings that accepted the invite; (2) the invite was accepted in Google Ads; (3) the developer token is not Test-only. You can connect with a manual Customer ID.",
     );
   }
 
@@ -1157,7 +1162,7 @@ export async function discoverGoogleAdAccounts(
   for (const id of directIds) {
     byId.set(id, {
       id,
-      name: `Conta ${formatGoogleCustomerId(id)}`,
+      name: `Account ${formatGoogleCustomerId(id)}`,
       currency: "USD",
     });
   }
@@ -1197,7 +1202,11 @@ export async function discoverGoogleAdAccounts(
   const loginHints = uniqueCustomerIds(requestedManagerIds, directIds);
   for (const id of [...byId.keys()]) {
     const current = byId.get(id)!;
-    if (!current.name.startsWith("Conta ")) continue;
+    if (
+      !current.name.startsWith("Account ") &&
+      !current.name.startsWith("Conta ")
+    )
+      continue;
     const enriched = await enrichGoogleAccount(accessToken, id, loginHints);
     if (enriched) {
       byId.set(id, {
@@ -1213,7 +1222,7 @@ export async function discoverGoogleAdAccounts(
 
   if (accounts.length === 0) {
     throw new GoogleAdsApiError(
-      "Nenhuma conta Google Ads listada com este Gmail — confirma o convite ou usa Customer ID manual.",
+      "No Google Ads accounts listed for this Gmail — confirm the invite or use a manual Customer ID.",
     );
   }
 
@@ -1281,7 +1290,7 @@ export async function verifyGoogleAdAccountAccess(
       const row = rows[0]?.customer;
       if (!row) continue;
       return {
-        name: row.descriptiveName?.trim() || `Conta ${cid}`,
+        name: row.descriptiveName?.trim() || `Account ${cid}`,
         currency: row.currencyCode ?? "USD",
         loginCustomerId: loginId,
       };
@@ -1534,7 +1543,7 @@ export async function fetchGoogleAdSpendForDay(
 
   throw lastError instanceof Error
     ? lastError
-    : new GoogleAdsApiError(`Sem permissão para ler gasto em ${cid}.`);
+    : new GoogleAdsApiError(`No permission to read spend on ${cid}.`);
 }
 
 export type GoogleAdInsightsDay = {
@@ -1676,7 +1685,7 @@ function buildGoogleCampaignInsightRows(
       conversionValue: m.conversionValue,
       currency: m.currency,
       status: "ENABLED",
-      statusLabel: "Activa",
+      statusLabel: "Active",
     });
   }
 
@@ -1747,7 +1756,7 @@ export async function fetchGoogleLiveCampaigns(
       adAccountId: cid,
       adAccountName: cid,
       status: r.status ?? "ENABLED",
-      statusLabel: r.statusLabel ?? "Activa",
+      statusLabel: r.statusLabel ?? "Active",
       spend: r.spend,
       impressions: r.impressions,
       clicks: r.clicks,

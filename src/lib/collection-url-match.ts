@@ -1,7 +1,7 @@
 /**
  * Extrai handles Shopify a partir de URLs de destino de ads.
  * - /collections/{handle} → coleção (com ou sem prefixo de idioma)
- * - /products/{handle} → produto (depois mapeado à coleção principal)
+ * - /products/{handle} → produto (depois mapeado à primary collection)
  */
 
 const COLLECTION_PATH_RE = /\/collections\/([^/?#]+)/i;
@@ -31,7 +31,7 @@ function urlPathname(url: string): string {
       return new URL(`https:${trimmed}`).pathname;
     }
   } catch {
-    /* path relativo ou URL inválida */
+    /* path relativo ou URL invalid */
   }
   return trimmed;
 }

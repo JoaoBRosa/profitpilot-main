@@ -20,7 +20,7 @@ import {
 
 type StoreOption = { id: string; name: string };
 
-export function ProdutosTesteClient({
+export function ProductsTesteClient({
   rows,
   stores,
   canEdit,
@@ -58,13 +58,13 @@ export function ProdutosTesteClient({
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Produtos em teste</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Products em teste</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Acompanha produtos a testar, já testados, que performaram ou falharam.
+            Track products in test, already tested, winners, or failed.
           </p>
         </div>
         <Link href="/operacao" className="text-sm text-accent hover:underline">
-          Voltar a Hoje
+          Voltar a Today
         </Link>
       </div>
 
@@ -93,7 +93,7 @@ export function ProdutosTesteClient({
           <h2 className="text-sm font-semibold">Novo produto</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Loja</span>
+              <span className="mb-1 block text-muted-foreground">Store</span>
               <select
                 value={newStoreId}
                 onChange={(e) => setNewStoreId(e.target.value)}
@@ -118,7 +118,7 @@ export function ProdutosTesteClient({
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Coleção</span>
+              <span className="mb-1 block text-muted-foreground">Collection</span>
               <input
                 value={collectionName}
                 onChange={(e) => setCollectionName(e.target.value)}
@@ -127,7 +127,7 @@ export function ProdutosTesteClient({
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Estado</span>
+              <span className="mb-1 block text-muted-foreground">Status</span>
               <select
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value)}
@@ -141,7 +141,7 @@ export function ProdutosTesteClient({
               </select>
             </label>
             <label className="block text-sm sm:col-span-2">
-              <span className="mb-1 block text-muted-foreground">Notas</span>
+              <span className="mb-1 block text-muted-foreground">Notes</span>
               <input
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -155,7 +155,7 @@ export function ProdutosTesteClient({
             disabled={pending || !name.trim()}
             className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground disabled:opacity-60"
           >
-            Adicionar
+            Add
           </button>
         </form>
       )}
@@ -163,7 +163,7 @@ export function ProdutosTesteClient({
       <div className="space-y-3 lg:hidden">
         {rows.length === 0 ? (
           <p className="rounded-lg border border-border bg-surface px-4 py-8 text-center text-sm text-muted-foreground">
-            Sem produtos. Adiciona o primeiro acima.
+            No products. Add the first one above.
           </p>
         ) : (
           rows.map((row) => (
@@ -227,7 +227,7 @@ export function ProdutosTesteClient({
                 {row.notes && (
                   <div className="col-span-2">
                     <p className="text-[11px] font-medium text-muted-foreground">
-                      Notas
+                      Notes
                     </p>
                     <p className="mt-1 text-muted-foreground">{row.notes}</p>
                   </div>
@@ -243,10 +243,10 @@ export function ProdutosTesteClient({
           <thead>
             <tr className="border-b border-border bg-muted/30 text-left text-xs text-muted-foreground">
               <th className="px-3 py-2 font-medium">Produto</th>
-              <th className="px-3 py-2 font-medium">Loja</th>
-              <th className="px-3 py-2 font-medium">Coleção</th>
-              <th className="px-3 py-2 font-medium">Estado</th>
-              <th className="px-3 py-2 font-medium">Notas</th>
+              <th className="px-3 py-2 font-medium">Store</th>
+              <th className="px-3 py-2 font-medium">Collection</th>
+              <th className="px-3 py-2 font-medium">Status</th>
+              <th className="px-3 py-2 font-medium">Notes</th>
               {canEdit && <th className="px-3 py-2 font-medium" />}
             </tr>
           </thead>
@@ -257,7 +257,7 @@ export function ProdutosTesteClient({
                   colSpan={canEdit ? 6 : 5}
                   className="px-3 py-8 text-center text-muted-foreground"
                 >
-                  Sem produtos. Adiciona o primeiro acima.
+                  No products. Add the first one above.
                 </td>
               </tr>
             ) : (

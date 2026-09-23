@@ -59,13 +59,13 @@ export function AdSpendPlatformFields({
           />
           <span>
             <span className="text-sm font-medium">
-              Sem gasto neste dia (0€ em todas as plataformas)
+              No spend on this day (€0 on every platform)
             </span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              Usa quando não correu ads em lado nenhum — o dia fica fechado a
-              zero e deixa de aparecer em falta.
+              Use when no ads ran anywhere — the day is closed at
+              zero and stops showing as missing.
               {lockedDate && apiLinkedPlatforms.length > 0
-                ? " Hoje as contas API sincronizam automaticamente — só podes marcar zero nas plataformas manuais."
+                ? " Today, API accounts sync automatically — you can only mark zero on manual platforms."
                 : ""}
             </span>
           </span>
@@ -85,8 +85,8 @@ export function AdSpendPlatformFields({
             </legend>
             {apiLocked && (
               <p className="mb-2 text-xs text-muted-foreground">
-                Conta API ligada — o gasto de hoje sincroniza automaticamente
-                (com fees). Preenche só plataformas sem API.
+                API account linked — today’s spend syncs automatically
+                (with fees). Fill in platforms without an API only.
               </p>
             )}
             <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -102,7 +102,7 @@ export function AdSpendPlatformFields({
                 />
               </div>
               <div>
-                <label className={labelCls}>Fee fixa (agência)</label>
+                <label className={labelCls}>Fixed fee (agency)</label>
                 <DecimalInput
                   name={`${platform}_extraFee`}
                   defaultValue={d?.extraFee ?? ""}
@@ -133,16 +133,16 @@ export function AdSpendPlatformFields({
         );
       })}
       <div className="max-w-xs">
-        <label className={labelCls}>Moeda dos valores acima</label>
+        <label className={labelCls}>Currency of the amounts above</label>
         <AdSpendCurrencySelect
           defaultValue={inputCurrency ?? "USD"}
           disabled={disabled}
         />
       </div>
       <p className="text-xs text-muted-foreground">
-        Preenche as plataformas que usaste ou marca «Sem gasto (0€)». Fee fixa
-        e % aplicam-se sobre o gasto em ads de cada plataforma. Com conta API
-        ligada, o gasto de hoje actualiza sozinho na dashboard.
+        Fill in the platforms you used or mark “No spend (€0)”. Fixed fee
+        and % apply on each platform’s ad spend. With an API account
+        linked, today’s spend updates on the dashboard by itself.
       </p>
     </div>
   );

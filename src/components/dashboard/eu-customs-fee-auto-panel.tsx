@@ -36,25 +36,25 @@ export function EuCustomsFeeAutoPanel({
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Receipt className="h-4 w-4 shrink-0 text-muted-foreground" />
-            Taxa alfandegária UE (automática)
+            EU customs fee (automatic)
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Win-Win: {summary.feePerOrderEur} € por encomenda paga
-            para a UE — linha própria no P&amp;L (não entra no COGS %).
-            Desde {summary.effectiveFrom}. Canceladas sem envio são
-            corrigidas no sync.
+            Win-Win: {summary.feePerOrderEur} € per paid order
+            to the EU — its own line on P&amp;L (not in COGS %).
+            From {summary.effectiveFrom}. Cancelled without shipment are
+            corrected on sync.
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-sm font-medium text-muted-foreground">
           {open ? (
             <>
               <ChevronUp className="h-4 w-4" />
-              <span className="hidden sm:inline">Fechar</span>
+              <span className="hidden sm:inline">Close</span>
             </>
           ) : (
             <>
               <ChevronDown className="h-4 w-4" />
-              <span className="hidden sm:inline">Abrir</span>
+              <span className="hidden sm:inline">Open</span>
             </>
           )}
         </span>
@@ -69,19 +69,19 @@ export function EuCustomsFeeAutoPanel({
         <div className="overflow-hidden">
           <div className="space-y-4 border-t border-border px-4 pb-4 pt-4 sm:px-5 sm:pb-5">
             <p className="text-sm text-muted-foreground">
-              Conta automaticamente nas encomendas pagas (report do dia). Se
-              forem canceladas ou reembolsadas{" "}
-              <strong className="font-medium text-foreground">sem envio</strong>,
-              o sync remove a taxa. O mercado UE vem do{" "}
-              <strong className="font-medium text-foreground">país das sessões</strong>{" "}
-              em Definições (ex. Bélgica = todas as encomendas pagas elegíveis).
-              Não precisas de registar faturas do fornecedor.
+              Counts automatically on paid orders (day report). If they
+              are cancelled or refunded{" "}
+              <strong className="font-medium text-foreground">without shipment</strong>,
+              sync removes the fee. The EU market comes from the{" "}
+              <strong className="font-medium text-foreground">session country</strong>{" "}
+              in Settings (e.g. Belgium = all eligible paid orders).
+              You don’t need to record supplier invoices.
             </p>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg border border-border bg-muted/30 p-3">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Últimos 30 dias
+                  Last 30 days
                 </p>
                 <p className="mt-1 text-lg font-semibold tabular-nums">
                   <Sensitive>
@@ -89,20 +89,19 @@ export function EuCustomsFeeAutoPanel({
                   </Sensitive>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {summary.periodEuOrders} encomenda
-                  {summary.periodEuOrders === 1 ? "" : "s"} UE ×{" "}
+                  {summary.periodEuOrders} EU order{summary.periodEuOrders === 1 ? "" : "s"} ×{" "}
                   {summary.feePerOrderEur} €
                 </p>
               </div>
               <div className="rounded-lg border border-border bg-muted/30 p-3">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Vigência
+                  Validity
                 </p>
                 <p className="mt-1 text-sm font-medium">
-                  Desde {EU_CUSTOMS_FEE_EFFECTIVE_FROM}
+                  From {EU_CUSTOMS_FEE_EFFECTIVE_FROM}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Entra no COGS do lucro por dia de venda
+                  Counts in COGS profit on the sale day
                 </p>
               </div>
             </div>
@@ -111,7 +110,7 @@ export function EuCustomsFeeAutoPanel({
               <p className="mb-2 text-sm font-medium">Dias recentes com taxa</p>
               {summary.recentDays.length === 0 ? (
                 <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-                  Ainda sem encomendas UE após {summary.effectiveFrom}.
+                  No EU orders yet after {summary.effectiveFrom}.
                 </p>
               ) : (
                 <ul className="divide-y divide-border rounded-lg border border-border">
@@ -123,7 +122,7 @@ export function EuCustomsFeeAutoPanel({
                       <div>
                         <p className="font-medium tabular-nums">{d.label}</p>
                         <p className="text-xs text-muted-foreground">
-                          {d.euOrders} encomenda{d.euOrders === 1 ? "" : "s"} UE
+                          {d.euOrders} order{d.euOrders === 1 ? "" : "s"} UE
                         </p>
                       </div>
                       <p className="font-medium tabular-nums">

@@ -1,4 +1,4 @@
-/** Estados financeiros Shopify que entram em REV/lucro (encomenda já paga). */
+/** Estados financeiros Shopify que entram em REV/lucro (order já paga). */
 export const PAID_ORDER_FINANCIAL_STATUSES = [
   "paid",
   "partially_paid",
@@ -33,7 +33,7 @@ export function orderShouldBeRemoved(status?: string | null): boolean {
   return REMOVED_SET.has(normalizeOrderFinancialStatus(status));
 }
 
-/** Filtro MongoDB / Mongoose — só encomendas pagas. */
+/** Filtro MongoDB / Mongoose — só orders pagas. */
 export function paidOrderFindFilter(): { financialStatus: RegExp } {
   return { financialStatus: PAID_ORDER_STATUS_REGEX };
 }

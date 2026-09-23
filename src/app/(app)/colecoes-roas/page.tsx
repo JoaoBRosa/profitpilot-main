@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { canAccessStore } from "@/lib/store-access";
 import { ColecoesRoasClient } from "./colecoes-roas-client";
 
-export const metadata: Metadata = { title: "ROAS por coleção" };
+export const metadata: Metadata = { title: "ROAS by collection" };
 
 export default async function ColecoesRoasPage({
   searchParams,

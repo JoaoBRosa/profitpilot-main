@@ -125,18 +125,18 @@ describe("formatProfitBreakdown", () => {
       48.86,
       (v) => `${v.toFixed(2)}€`,
     );
-    assert.match(text, /sem vendas neste dia/);
+    assert.match(text, /no sales on this day/);
     assert.match(text, /48\.86/);
   });
 
-  it("indica quando ad spend ainda não foi registado", () => {
+  it("indica quando ad spend ainda não foi recorded", () => {
     const text = formatProfitBreakdown(
       { revenue: 100, cogs: 40, fees: 0 },
       0,
       (v) => `${v.toFixed(2)}€`,
       { adSpendKnown: false },
     );
-    assert.match(text, /ad spend por preencher/);
+    assert.match(text, /ad spend not filled in/);
     assert.doesNotMatch(text, /ads −/);
     assert.match(text, /60\.00€/);
   });

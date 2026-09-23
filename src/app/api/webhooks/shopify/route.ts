@@ -14,7 +14,7 @@ export const maxDuration = 30;
 /**
  * Webhooks Shopify (HMAC + idempotência).
  * Topics: orders/create, orders/updated, refunds/create.
- * Máx. 1 query GraphQL de encomenda por evento — sem syncStore.
+ * Máx. 1 query GraphQL de order por evento — sem syncStore.
  */
 export async function POST(request: Request) {
   const rawBody = await request.text();
@@ -26,18 +26,18 @@ export async function POST(request: Request) {
   const store = await findStoreByShopDomain(shopDomain);
   if (!store) {
     // 401 → Shopify deixa de retry de forma agressiva em shop desconhecido
-    return NextResponse.json({ error: "Loja desconhecida." }, { status: 401 });
+    return NextResponse.json({ error: "Unknown store." }, { status: 401 });
   }
 
   let secret: string;
   try {
     secret = getStoreClientSecret(store);
   } catch {
-    return NextResponse.json({ error: "Credenciais em falta." }, { status: 401 });
+    return NextResponse.json({ error: "Credentials missing." }, { status: 401 });
   }
 
   if (!verifyShopifyWebhookHmac(rawBody, hmac, secret)) {
-    return NextResponse.json({ error: "HMAC inválido." }, { status: 401 });
+    return NextResponse.json({ error: "Invalid HMAC." }, { status: 401 });
   }
 
   if (!isShopifyWebhookTopic(topic)) {

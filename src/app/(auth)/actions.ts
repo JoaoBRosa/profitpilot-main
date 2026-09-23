@@ -27,13 +27,13 @@ export async function loginAction(
   const idError = validateLoginIdentifier(identifier);
   if (idError) return { error: idError };
   if (!password) {
-    return { error: "Preenche a password." };
+    return { error: "Enter the password." };
   }
 
   try {
     await loginUser({ identifier, password });
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Não foi possível entrar." };
+    return { error: e instanceof Error ? e.message : "Couldn’t sign in." };
   }
 
   redirect(next);
@@ -50,10 +50,10 @@ export async function registerAction(
   const workspaceName = String(formData.get("workspaceName") ?? "").trim();
 
   if (!name) {
-    return { error: "Preenche o nome." };
+    return { error: "Enter the name." };
   }
   if (!password) {
-    return { error: "Preenche a password." };
+    return { error: "Enter the password." };
   }
   const { validatePasswordStrength } = await import("@/lib/password-policy");
   const pwdErr = validatePasswordStrength(password);
@@ -74,7 +74,7 @@ export async function registerAction(
     });
   } catch (e) {
     return {
-      error: e instanceof Error ? e.message : "Não foi possível criar a conta.",
+      error: e instanceof Error ? e.message : "Couldn’t create the account.",
     };
   }
 

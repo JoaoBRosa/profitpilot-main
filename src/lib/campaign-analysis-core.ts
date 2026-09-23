@@ -205,22 +205,22 @@ export function decideCampaignStatus(
     return {
       status: "testing",
       reason: last
-        ? `Sem gasto desde ${last} — ciclo interrompido, aguarda retoma antes de decidir.`
-        : "Ciclo de gasto interrompido — aguarda retoma antes de decidir.",
+        ? `No spend since ${last} — cycle interrupted, wait for it to resume before deciding.`
+        : "Spend cycle interrupted — wait for it to resume before deciding.",
     };
   }
 
   if (!hasFullWindow) {
     return {
       status: "testing",
-      reason: `${spendDays}/${required} dias consecutivos com gasto — aguarda janela completa antes de decidir.`,
+      reason: `${spendDays}/${required} consecutive days with spend — wait for the full window before deciding.`,
     };
   }
 
   if (bucket === "no_conversions") {
     return {
       status: "kill",
-      reason: `${required} dias com gasto e zero vendas — pausa a campanha.`,
+      reason: `${required} days with spend and zero sales — pause the campaign.`,
     };
   }
 
@@ -228,18 +228,18 @@ export function decideCampaignStatus(
     if (isRoasClearlyBelowBer(roas, ber)) {
       return {
         status: "pause",
-        reason: `ROAS claramente abaixo do BER — prejuízo consistente.`,
+        reason: `ROAS clearly below BER — consistent loss.`,
       };
     }
     return {
       status: "maintain",
-      reason: `ROAS perto do BER — ainda aceitável, pode melhorar antes de pausar.`,
+      reason: `ROAS near BER — still acceptable, it can improve before pausing.`,
     };
   }
 
   return {
     status: "scale",
-    reason: `ROAS acima do BER — candidata a aumentar budget.`,
+    reason: `ROAS above BER — candidate to raise budget.`,
   };
 }
 
@@ -321,7 +321,7 @@ function resolvePauseCause(row: MediaBuyerPauseRow): CampaignPauseCause | undefi
   return undefined;
 }
 
-/** Mensagem em inglês para o media buyer — sem vendas + abaixo do BER. */
+/** Mensagem em inglês para o media buyer — no sales + below BER. */
 export function buildMediaBuyerPauseCopyMessage(
   rows: MediaBuyerPauseRow[],
   windowDays?: number,

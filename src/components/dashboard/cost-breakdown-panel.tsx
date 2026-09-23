@@ -13,14 +13,14 @@ export function CostBreakdownPanel({ data }: { data: CostBreakdown }) {
   return (
     <div className="flex h-full flex-col rounded-lg border border-border bg-surface p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold">Repartição de custos</h2>
+        <h2 className="text-sm font-semibold">Cost breakdown</h2>
         <Sensitive className="text-xs tabular-nums text-muted-foreground">
           {data.totalCostsFmt}
         </Sensitive>
       </div>
 
       <div className="mt-3 flex items-baseline justify-between gap-2 border-b border-border pb-3">
-        <span className="text-[13px] text-muted-foreground">Faturamento</span>
+        <span className="text-[13px] text-muted-foreground">Revenue</span>
         <Sensitive className="text-sm font-semibold tabular-nums">
           {data.revenueFmt}
         </Sensitive>
@@ -28,7 +28,7 @@ export function CostBreakdownPanel({ data }: { data: CostBreakdown }) {
 
       {realCosts.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">
-          Sem custos registados neste período.
+          No costs recorded in this period.
         </p>
       ) : (
         <ul className="mt-4 space-y-3">
@@ -66,14 +66,14 @@ export function CostBreakdownPanel({ data }: { data: CostBreakdown }) {
       )}
 
       <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-border pt-3">
-        <span className="text-[13px] font-medium">Custos totais</span>
+        <span className="text-[13px] font-medium">Total costs</span>
         <Sensitive className="text-sm font-semibold tabular-nums">
           {data.totalCostsFmt}
         </Sensitive>
       </div>
 
       <div className="mt-3 flex items-baseline justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2.5">
-        <span className="text-[13px] font-medium">Lucro líquido</span>
+        <span className="text-[13px] font-medium">Net profit</span>
         <Sensitive
           className={cn(
             "text-base font-semibold tabular-nums",
@@ -91,7 +91,7 @@ export function CostBreakdownPanel({ data }: { data: CostBreakdown }) {
               key={item.key}
               className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground"
             >
-              <span>{item.label} (já na receita líquida)</span>
+              <span>{item.label} (already in net revenue)</span>
               <Sensitive className="tabular-nums">{item.valueFmt}</Sensitive>
             </div>
           ))}

@@ -152,12 +152,12 @@ async function fetchSpendForAccount(
       return fetchMetaAdSpendForDay(token, externalAccountId, dateKey);
     case "google":
       throw new Error(
-        "A ligação Google Ads está desligada — o gasto em ads é manual.",
+        "The Google Ads connection is off — ad spend is manual.",
       );
     case "tiktok":
       return fetchTiktokAdSpendForDay(token, externalAccountId, dateKey);
     default:
-      throw new Error(`Plataforma ${platform} não suportada.`);
+      throw new Error(`Platform ${platform} is not supported.`);
   }
 }
 
@@ -270,7 +270,7 @@ export async function syncAdAccountsSpendForStore(
         }
         await markAdAccountSync(acc._id, true);
       } catch (e) {
-        let msg = e instanceof Error ? e.message : "Falha no sync.";
+        let msg = e instanceof Error ? e.message : "Sync failed.";
         if (platform === "google" && creds) {
           msg = await googleAdsPermissionSyncMessage({
             fallback: msg,

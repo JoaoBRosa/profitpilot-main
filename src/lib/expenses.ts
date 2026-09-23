@@ -188,7 +188,7 @@ export function sumLoadedExpensesForDay(
   return total;
 }
 
-/** Despesas ao nível do workspace (sem loja) num dia. */
+/** Expenses ao nível do workspace (sem loja) num dia. */
 export function sumWorkspaceExpensesForDay(
   expenses: ExpenseLean[],
   dateKey: string,
@@ -234,7 +234,7 @@ export async function sumOperatingExpensesForPeriod(
   return sumExpensesForScope(expenses, period, storeId);
 }
 
-/** Por loja no consolidado (despesas da loja + quota igual de despesas workspace). */
+/** By store no consolidado (despesas da loja + quota igual de despesas workspace). */
 export async function sumOperatingExpensesByStore(
   workspaceId: Types.ObjectId,
   period: PeriodSlice,

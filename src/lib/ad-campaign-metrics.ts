@@ -616,7 +616,7 @@ function inclusiveDaysBetween(fromKey: string, toKey: string): number {
   );
 }
 
-/** Histórico por campanha (desde o primeiro dia na BD) — para regras de teste 7/14 dias. */
+/** History por campanha (desde o primeiro dia na BD) — para regras de teste 7/14 dias. */
 export async function loadCampaignLifecycleMap(
   storeId: string,
   adAccountIds: string[],

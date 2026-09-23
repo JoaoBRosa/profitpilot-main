@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     const format = exportFormatFromParams(params);
     const storeId = params.get("store")?.trim();
     if (!storeId) {
-      return NextResponse.json({ error: "Loja em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Store is missing." }, { status: 400 });
     }
     await requireWorkspaceStore(user, storeId, { activeOnly: true });
 
@@ -36,7 +36,7 @@ export async function GET(request: Request) {
     });
 
     if (!data) {
-      return NextResponse.json({ error: "Loja não encontrada." }, { status: 404 });
+      return NextResponse.json({ error: "Store not found." }, { status: 404 });
     }
 
     const headers = [
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
       "Tipo",
       "Motivo",
       "Valor",
-      "Moeda",
+      "Currency",
       "Valor base",
     ];
     const fmt = (n: number) => n.toFixed(2);

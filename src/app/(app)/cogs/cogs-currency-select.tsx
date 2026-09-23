@@ -20,7 +20,7 @@ export function CogsCurrencySelect({
       defaultValue={defaultValue}
       disabled={disabled}
       className={selectCls}
-      aria-label="Moeda do COGS"
+      aria-label="COGS currency"
     >
       {COGS_INPUT_CURRENCIES.map((c) => (
         <option key={c} value={c}>

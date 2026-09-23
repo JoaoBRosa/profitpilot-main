@@ -87,12 +87,12 @@ function DecisionCard({
           <p className="text-xs text-muted-foreground">{hint.storeName}</p>
         </div>
         <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium">
-          Sugestão: {hint.suggestedLabel}
+          Suggestion: {hint.suggestedLabel}
         </span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">{hint.reason}</p>
       <p className="mt-2 text-xs text-muted-foreground">
-        Ciclo · Lucro {hint.profitFmt} · REV {hint.revenueFmt}
+        Ciclo · Profit {hint.profitFmt} · REV {hint.revenueFmt}
         {hint.roas != null ? ` · ROAS ${hint.roasFmt}` : ""}
       </p>
       {canEdit && (
@@ -103,7 +103,7 @@ function DecisionCard({
             onClick={() => onApply("winner")}
             className="rounded-lg border border-positive/40 bg-positive/10 px-3 py-1.5 text-sm font-medium text-positive hover:bg-positive/20 disabled:opacity-60"
           >
-            Performou
+            Winner
           </button>
           <button
             type="button"
@@ -111,13 +111,13 @@ function DecisionCard({
             onClick={() => onApply("failed")}
             className="rounded-lg border border-negative/40 bg-negative/10 px-3 py-1.5 text-sm font-medium text-negative hover:bg-negative/20 disabled:opacity-60"
           >
-            Matada
+            Killed
           </button>
           <Link
             href={`/metricas?store=${encodeURIComponent(hint.storeId)}`}
             className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted"
           >
-            Ver métricas
+            See metrics
           </Link>
         </div>
       )}
@@ -166,21 +166,21 @@ export function OperacaoClient({
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Hoje</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Today</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tudo o que precisas de fazer agora — sem saltar entre páginas.
+            Everything you need to do now — without jumping between pages.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <QuickLink
             href={hrefWithScope("/operacao/colecoes", searchParams)}
             icon={Layers}
-            label="Coleções"
+            label="Collections"
           />
           <QuickLink
             href={hrefWithScope("/operacao/produtos", searchParams)}
             icon={FlaskConical}
-            label="Produtos"
+            label="Products"
           />
           <QuickLink
             href={hrefWithScope("/operacao/tarefas", searchParams)}
@@ -196,28 +196,28 @@ export function OperacaoClient({
         </p>
       )}
 
-      {/* Resumo rápido */}
+      {/* Quick summary */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div className="rounded-lg border border-border bg-surface p-3">
-          <p className="text-xs text-muted-foreground">Ações pendentes</p>
+          <p className="text-xs text-muted-foreground">Pending actions</p>
           <p className="mt-0.5 text-xl font-semibold tabular-nums text-accent">
             {priorityCount}
           </p>
         </div>
         <div className="rounded-lg border border-border bg-surface p-3">
-          <p className="text-xs text-muted-foreground">Coleções a testar</p>
+          <p className="text-xs text-muted-foreground">Collections in test</p>
           <p className="mt-0.5 text-xl font-semibold tabular-nums">
             {data.testingCollections.length}
           </p>
         </div>
         <div className="rounded-lg border border-border bg-surface p-3">
-          <p className="text-xs text-muted-foreground">Produtos a testar</p>
+          <p className="text-xs text-muted-foreground">Products a testar</p>
           <p className="mt-0.5 text-xl font-semibold tabular-nums">
             {data.testingProducts.length}
           </p>
         </div>
         <div className="rounded-lg border border-border bg-surface p-3">
-          <p className="text-xs text-muted-foreground">Tarefas abertas</p>
+          <p className="text-xs text-muted-foreground">Open tasks</p>
           <p className="mt-0.5 text-xl font-semibold tabular-nums">
             {data.openTasks.length}
           </p>
@@ -227,7 +227,7 @@ export function OperacaoClient({
       {/* Lembretes */}
       {data.reminders.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold">Lembretes de coleções</h2>
+          <h2 className="text-sm font-semibold">Collection reminders</h2>
           <ul className="space-y-2">
             {data.reminders.map((r) => (
               <li
@@ -252,7 +252,7 @@ export function OperacaoClient({
                   href={hrefWithScope("/operacao/colecoes", searchParams)}
                   className="shrink-0 text-accent hover:underline"
                 >
-                  Abrir
+                  Open
                 </Link>
               </li>
             ))}
@@ -263,7 +263,7 @@ export function OperacaoClient({
       {/* Decisões de ciclo */}
       {data.collectionDecisions.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold">Decisão de ciclo</h2>
+          <h2 className="text-sm font-semibold">Cycle decision</h2>
           <div className="space-y-3">
             {data.collectionDecisions.map((hint) => (
               <DecisionCard
@@ -280,10 +280,10 @@ export function OperacaoClient({
         </section>
       )}
 
-      {/* Tarefas — inline */}
+      {/* Tasks — inline */}
       <section className="space-y-3 rounded-lg border border-border bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">Tarefas</h2>
+          <h2 className="text-sm font-semibold">Tasks</h2>
           <Link
             href={hrefWithScope("/operacao/tarefas", searchParams)}
             className="inline-flex items-center gap-1 text-sm text-accent hover:underline"
@@ -317,7 +317,7 @@ export function OperacaoClient({
             <input
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
-              placeholder="Nova tarefa rápida…"
+              placeholder="New quick task…"
               className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm"
             />
             <TaskAssigneePicker
@@ -338,13 +338,13 @@ export function OperacaoClient({
               className="inline-flex items-center justify-center gap-1 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground disabled:opacity-60"
             >
               <Plus className="h-4 w-4" />
-              Adicionar
+              Add
             </button>
           </form>
         )}
 
         {data.openTasks.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Sem tarefas abertas.</p>
+          <p className="text-sm text-muted-foreground">No open tasks.</p>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
             {data.openTasks.slice(0, 8).map((task) => (
@@ -365,7 +365,7 @@ export function OperacaoClient({
                       )
                     }
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border hover:bg-muted disabled:opacity-60"
-                    aria-label="Marcar como concluída"
+                    aria-label="Mark as done"
                   >
                     <Check className="h-4 w-4 text-positive" />
                   </button>
@@ -394,7 +394,7 @@ export function OperacaoClient({
                         )}
                       >
                         {" "}
-                        · {task.isOverdue ? "Atrasada" : "Até"}{" "}
+                        · {task.isOverdue ? "Atrasada" : "Until"}{" "}
                         {task.dueDateLabel}
                       </span>
                     )}
@@ -406,11 +406,11 @@ export function OperacaoClient({
         )}
       </section>
 
-      {/* Coleções + produtos em teste — acções inline */}
+      {/* Collections + produtos em teste — acções inline */}
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="space-y-2 rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">Coleções a testar</h2>
+            <h2 className="text-sm font-semibold">Collections in test</h2>
             <Link
               href={hrefWithScope("/operacao/colecoes", searchParams)}
               className="text-xs text-accent hover:underline"
@@ -419,7 +419,7 @@ export function OperacaoClient({
             </Link>
           </div>
           {data.testingCollections.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhuma em teste.</p>
+            <p className="text-sm text-muted-foreground">None in test.</p>
           ) : (
             <ul className="space-y-2">
               {data.testingCollections.map((c) => (
@@ -469,7 +469,7 @@ export function OperacaoClient({
                     })()}
                     className="mt-2 inline-block text-xs text-accent hover:underline"
                   >
-                    Relatório diário da loja
+                    Store daily report
                   </Link>
                 </li>
               ))}
@@ -479,7 +479,7 @@ export function OperacaoClient({
 
         <section className="space-y-2 rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">Produtos a testar</h2>
+            <h2 className="text-sm font-semibold">Products a testar</h2>
             <Link
               href={hrefWithScope("/operacao/produtos", searchParams)}
               className="text-xs text-accent hover:underline"
@@ -488,7 +488,7 @@ export function OperacaoClient({
             </Link>
           </div>
           {data.testingProducts.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhum em teste.</p>
+            <p className="text-sm text-muted-foreground">None in test.</p>
           ) : (
             <ul className="space-y-2">
               {data.testingProducts.map((p) => (
@@ -536,7 +536,7 @@ export function OperacaoClient({
         </section>
       </div>
 
-      {/* Lojas — colapsável */}
+      {/* Stores — colapsável */}
       <section className="rounded-lg border border-border bg-surface">
         <button
           type="button"
@@ -545,7 +545,7 @@ export function OperacaoClient({
         >
           <span className="inline-flex items-center gap-2 text-sm font-semibold">
             <Store className="h-4 w-4 text-muted-foreground" />
-            Lojas ({data.storeCounts.running} a rodar
+            Stores ({data.storeCounts.running} running
             {data.waitingStoreCount > 0
               ? `, ${data.waitingStoreCount} em espera`
               : ""}

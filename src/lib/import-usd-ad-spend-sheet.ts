@@ -56,7 +56,7 @@ export async function importUsdAdSpendSheetForStore(opts: {
     .select("name workspaceId")
     .lean();
   if (!store) {
-    throw new Error("Loja não encontrada.");
+    throw new Error("Store not found.");
   }
 
   const days = sheetDaysForStoreName(store.name);

@@ -22,7 +22,7 @@ export function DashboardKpiSection({
   funnelError?: string | null;
   sessionCountryLabel?: string | null;
   variant?: "store" | "workspace";
-  /** Mostrar painel «Ver mais métricas» (ex. página /metricas) */
+  /** Mostrar painel «See more metrics» (ex. página /metricas) */
   showExtended?: boolean;
   /** Painel personalizado — filtra e ordena numa única grelha. */
   orderedMetricIds?: string[];
@@ -55,14 +55,14 @@ export function DashboardKpiSection({
 
   if (customPanel) {
     const hasFunnelInPanel = customDisplayed.some((k) =>
-      ["Sessões", "ATC %", "Checkout %", "CVR %"].includes(k.label),
+      ["Sessions", "ATC %", "Checkout %", "CVR %"].includes(k.label),
     );
 
     if (customDisplayed.length === 0) {
       return (
         <p className="rounded-lg border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-sm text-muted-foreground">
-          Nenhuma métrica seleccionada. Usa «Personalizar painel» para escolher o
-          que queres ver.
+          No metrics selected. Use “Customize panel” to pick what
+          you want to see.
         </p>
       );
     }
@@ -73,9 +73,9 @@ export function DashboardKpiSection({
     return (
       <div className="space-y-4">
         <p className="text-xs text-muted-foreground">
-          {customDisplayed.length} métricas visíveis no teu painel.
+          {customDisplayed.length} metrics visible on your panel.
           {missingCount > 0 &&
-            ` ${missingCount} seleccionada(s) sem dados disponíveis neste período.`}
+            ` ${missingCount} selected with no data available in this period.`}
         </p>
         <div className={cn("grid gap-3 sm:gap-4", extendedCols)}>
           {customDisplayed.map((k) => (
@@ -88,7 +88,7 @@ export function DashboardKpiSection({
             data-sensitive
           >
             <Globe className="h-3.5 w-3.5 shrink-0" />
-            Sessões: {sessionCountryLabel}
+            Sessions: {sessionCountryLabel}
           </div>
         )}
         {funnelError && hasFunnelInPanel && (
@@ -105,7 +105,7 @@ export function DashboardKpiSection({
       {!isStore ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
-            KPIs principais do período
+            Main KPIs for the period
           </p>
           {hasMore && (
             <button
@@ -121,7 +121,7 @@ export function DashboardKpiSection({
               ) : (
                 <>
                   <ChevronDown className="h-4 w-4" />
-                  Ver mais métricas
+                  See more metrics
                 </>
               )}
             </button>
@@ -142,7 +142,7 @@ export function DashboardKpiSection({
             ) : (
               <>
                 <ChevronDown className="h-4 w-4" />
-                Ver mais métricas
+                See more metrics
               </>
             )}
           </button>
@@ -164,9 +164,9 @@ export function DashboardKpiSection({
         <div className="space-y-3 rounded-lg border border-border bg-surface p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold">Todas as métricas</h2>
+              <h2 className="text-sm font-semibold">All metrics</h2>
               <p className="text-xs text-muted-foreground">
-                Custos, encomendas, funil Shopify e eficiência de ads.
+                Costs, orders, Shopify funnel and ad efficiency.
               </p>
             </div>
             {sessionCountryLabel && (
@@ -175,7 +175,7 @@ export function DashboardKpiSection({
                 data-sensitive
               >
                 <Globe className="h-3.5 w-3.5 shrink-0" />
-                Sessões: {sessionCountryLabel}
+                Sessions: {sessionCountryLabel}
               </div>
             )}
           </div>
@@ -194,9 +194,9 @@ export function DashboardKpiSection({
 
           <p className="text-xs text-muted-foreground">
             <strong className="font-medium text-foreground">BER</strong> =
-            Break-even ROAS — o ROAS mínimo para não perderes dinheiro depois
-            de COGS, envio e taxas. Se o ROAS real estiver abaixo do BER, estás
-            em prejuízo.
+            Break-even ROAS — the minimum ROAS so you don’t lose money after
+            COGS, shipping and fees. If actual ROAS is below BER, you are
+            losing money.
           </p>
         </div>
       )}

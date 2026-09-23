@@ -310,7 +310,7 @@ export async function invalidateSessionMetricsForCountryChange(
   );
 }
 
-/** Invalida vários países (diff ao guardar Definições). */
+/** Invalida vários países (diff ao guardar Settings). */
 export async function invalidateSessionMetricsForCountries(
   storeId: string,
   countryCodes: string[],
@@ -464,7 +464,7 @@ async function runSessionSyncWorkItem(
 }
 
 /**
- * Sincroniza dias em falta (e hoje) via ShopifyQL — um ou mais países.
+ * Sincroniza missing days (e hoje) via ShopifyQL — um ou mais países.
  * Dias históricos já guardados não voltam a ser pedidos.
  */
 export async function syncSessionMetricsForStore(
@@ -645,14 +645,14 @@ export async function aggregateSessionFunnelFromDb(
   if (missingDays > 0 && totals.sessions === 0) {
     return {
       ...base,
-      error: `Sessões ainda não sincronizadas (${missingDays} dia${missingDays === 1 ? "" : "s"}). O sync automático (a cada ${formatGlobalSyncInterval()}) preenche em breve.`,
+      error: `Sessions not synced yet (${missingDays} day${missingDays === 1 ? "" : "s"}). Automatic sync (every ${formatGlobalSyncInterval()}) will fill them soon.`,
     };
   }
 
   if (missingDays > 0) {
     return {
       ...base,
-      error: `Dados parciais — faltam ${missingDays} dia${missingDays === 1 ? "" : "s"} (serão pedidos no próximo sync).`,
+      error: `Partial data — ${missingDays} day${missingDays === 1 ? "" : "s"} missing (will be requested on the next sync).`,
     };
   }
 
@@ -701,7 +701,7 @@ export async function aggregateSessionFunnelByCountryFromDb(
   return results;
 }
 
-/** Sessões/funil por dia (BD) — soma se houver vários países. */
+/** Sessions/funil por dia (BD) — soma se houver vários países. */
 export async function loadDailySessionCountsForSlice(
   storeId: Types.ObjectId,
   countryInput: string | string[] | null | undefined,

@@ -91,7 +91,7 @@ async function ensureUsername(
   await User.updateOne({ _id: userId }, { $set: { username: candidate } });
 }
 
-/** Cria uma sessão para o utilizador e define o cookie httpOnly. */
+/** Cria uma sessão para o user e define o cookie httpOnly. */
 export async function createSession(
   userId: string,
   activeWorkspaceId?: string,
@@ -146,7 +146,7 @@ export type UserWorkspace = {
   isOwner: boolean;
 };
 
-/** Lista workspaces a que o utilizador tem acesso. */
+/** Lista workspaces a que o user tem acesso. */
 export async function listUserWorkspaces(userId: string): Promise<UserWorkspace[]> {
   await connectToDatabase();
   const memberships = await Membership.find({
@@ -172,7 +172,7 @@ export async function listUserWorkspaces(userId: string): Promise<UserWorkspace[
   return result;
 }
 
-/** Workspaces onde o utilizador pode gerir lojas (owner ou admin). */
+/** Workspaces onde o user pode gerir lojas (owner ou admin). */
 export async function listManageableWorkspaces(
   userId: string,
 ): Promise<UserWorkspace[]> {
@@ -180,7 +180,7 @@ export async function listManageableWorkspaces(
   return all.filter((w) => w.role === "owner" || w.role === "admin");
 }
 
-/** Workspaces onde o utilizador pode adicionar lojas (owner, admin ou editor). */
+/** Workspaces onde o user pode adicionar lojas (owner, admin ou editor). */
 export async function listStoreWritableWorkspaces(
   userId: string,
 ): Promise<UserWorkspace[]> {
@@ -229,7 +229,7 @@ export type CurrentUser = {
   storeAccess: StoreAccess;
 };
 
-/** Devolve o utilizador da sessão atual, ou null. */
+/** Devolve o user da sessão atual, ou null. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
@@ -245,7 +245,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     return null;
   }
 
-  // Sliding expiration: prolonga a sessão enquanto o utilizador a usa.
+  // Sliding expiration: prolonga a sessão enquanto o user a usa.
   if (
     session.expiresAt.getTime() - Date.now() <
     SESSION_REFRESH_THRESHOLD_MS
@@ -312,7 +312,7 @@ export async function logout() {
   cookieStore.delete(SESSION_COOKIE);
 }
 
-/** Regista um utilizador, cria o workspace e a membership de owner. */
+/** Regista um user, cria o workspace e a membership de owner. */
 export async function registerUser(input: {
   name: string;
   username?: string;
@@ -389,7 +389,7 @@ export async function registerUser(input: {
   return { userId: String(user._id) };
 }
 
-/** Autentica um utilizador existente (email ou utilizador). */
+/** Autentica um user existente (email ou user). */
 export async function loginUser(input: {
   identifier: string;
   password: string;

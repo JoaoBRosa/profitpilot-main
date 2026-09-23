@@ -8,7 +8,7 @@ import { activeStoreQueryForUser } from "@/lib/store-scope";
 import { Store } from "@/models/Store";
 import { listTestCollections } from "@/lib/operations";
 
-export const metadata: Metadata = { title: "Coleções · Operação" };
+export const metadata: Metadata = { title: "Collections · Operations" };
 
 export default async function ColecoesPage({
   searchParams,

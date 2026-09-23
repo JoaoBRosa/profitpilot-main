@@ -4,9 +4,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { canAccessStore } from "@/lib/store-access";
 import { PrecosClient } from "./precos-client";
 
-export const metadata: Metadata = { title: "Preço & COGS · Produtos" };
+export const metadata: Metadata = { title: "Price & COGS · Products" };
 
-export default async function ProdutosPrecosPage({
+export default async function ProductsPrecosPage({
   searchParams,
 }: {
   searchParams: Promise<{ store?: string; variant?: string }>;

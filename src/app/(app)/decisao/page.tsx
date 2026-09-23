@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DecisaoClient } from "@/app/(app)/decisao/decisao-client";
 
-export const metadata: Metadata = { title: "Decisão" };
+export const metadata: Metadata = { title: "Decision" };
 export const dynamic = "force-dynamic";
 
 export default function DecisaoPage() {

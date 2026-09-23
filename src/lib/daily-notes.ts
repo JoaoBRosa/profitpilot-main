@@ -15,7 +15,7 @@ export type StoreDailyNoteView = {
   text: string;
   didScale: boolean;
   mood: "good" | "bad" | "neutral" | null;
-  /** Nota específica da loja ou nota global do workspace. */
+  /** Note específica da loja ou nota global do workspace. */
   scope: "store" | "workspace";
 };
 
@@ -60,7 +60,7 @@ function normalizeReportFields(
   };
 }
 
-/** Nota de um dia para uma loja (prioriza nota da loja sobre nota global do workspace). */
+/** Note de um dia para uma loja (prioriza nota da loja sobre nota global do workspace). */
 export async function fetchStoreDailyNoteForDay(
   workspaceId: mongoose.Types.ObjectId | string,
   storeId: mongoose.Types.ObjectId | string,
@@ -118,7 +118,7 @@ export async function fetchStoreDailyNoteForDay(
   };
 }
 
-/** Notas do período para uma loja (prioriza nota da loja sobre nota global). */
+/** Notes do período para uma loja (prioriza nota da loja sobre nota global). */
 export async function fetchStoreDailyNotesForPeriod(
   workspaceId: mongoose.Types.ObjectId,
   storeId: mongoose.Types.ObjectId,
@@ -170,7 +170,7 @@ export async function fetchStoreDailyNotesForPeriod(
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-/** Notas do workspace no período (todas as lojas + globais) — para gráfico consolidado. */
+/** Notes do workspace no período (todas as lojas + globais) — para gráfico consolidado. */
 export async function fetchWorkspaceDailyNotesForPeriod(
   workspaceId: mongoose.Types.ObjectId,
   slice: PeriodSlice,

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { LoginForm } from "../login-form";
 
-export const metadata: Metadata = { title: "Entrar" };
+export const metadata: Metadata = { title: "Sign in" };
 
 export default async function LoginPage() {
   const user = await getCurrentUser();
@@ -13,17 +13,17 @@ export default async function LoginPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold">Entrar</h1>
+      <h1 className="text-xl font-semibold">Sign in</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Acede à tua conta.
+        Sign in to your account.
       </p>
       <Suspense fallback={null}>
         <LoginForm />
       </Suspense>
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        Não tens conta?{" "}
+        Don’t have an account?{" "}
         <Link href="/registo" className="font-medium text-accent">
-          Criar conta
+          Create account
         </Link>
       </p>
     </div>

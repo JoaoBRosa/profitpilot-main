@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { TarefasClient } from "./tarefas-client";
+import { TasksClient } from "./tarefas-client";
 import { getCurrentUser } from "@/lib/auth";
 import { roleRank } from "@/lib/rbac";
 import { buildOperationTaskBoard } from "@/lib/operation-tasks";
 
-export const metadata: Metadata = { title: "Tarefas · Operação" };
+export const metadata: Metadata = { title: "Tasks · Operations" };
 
-export default async function TarefasPage({
+export default async function TasksPage({
   searchParams,
 }: {
   searchParams: Promise<{
@@ -39,7 +39,7 @@ export default async function TarefasPage({
   const canEdit = roleRank(user.role) >= roleRank("editor");
 
   return (
-    <TarefasClient
+    <TasksClient
       board={board}
       canEdit={canEdit}
       initialFilter={filter}

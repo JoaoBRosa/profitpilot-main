@@ -70,7 +70,7 @@ export { normalizeCampaignId };
 /**
  * Sincroniza URLs de destino dos ads → agrega por campanha.
  * `collectionHandles` = **só** o que está no URL das ads (`/collections/{handle}`).
- * Não usa coleção principal do produto (ex. chaussures) — isso distorce o ROAS.
+ * Não usa primary collection do produto (ex. chaussures) — isso distorce o ROAS.
  * `productHandles` fica guardado para auditoria; não entra no cruzamento ROAS.
  */
 export async function syncAdCampaignLandingsForStore(

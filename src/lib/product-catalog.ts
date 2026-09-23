@@ -8,7 +8,7 @@ export type ShopifyCollectionRef = {
   handle: string;
 };
 
-/** Coleções genéricas Shopify — ignoradas ao escolher a «principal». */
+/** Collections genéricas Shopify — ignoradas ao escolher a «principal». */
 const GENERIC_COLLECTION_HANDLES = new Set([
   "all",
   "frontpage",
@@ -80,7 +80,7 @@ export async function upsertProductCatalogEntries(
   return entries.length;
 }
 
-/** Mapa handle produto → coleção principal (para cruzar URLs /products/…). */
+/** Mapa handle produto → primary collection (para cruzar URLs /products/…). */
 export async function loadProductHandleToCollectionMap(
   storeId: Types.ObjectId,
   productHandles?: string[],

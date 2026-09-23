@@ -54,8 +54,8 @@ export async function canExportProfitSheet(
 
 export function profitSheetGoogleSetupMessage(): string {
   return (
-    "Configura PROFIT_SHEET_TEMPLATE_ID no servidor e liga o teu Gmail em Métricas " +
-    "(OAuth Google Sheets — não precisa de chave de conta de serviço)."
+    "Set PROFIT_SHEET_TEMPLATE_ID on the server and connect your Gmail in Metrics " +
+    "(Google Sheets OAuth — no service-account key needed)."
   );
 }
 
@@ -64,7 +64,7 @@ function requireGoogleOAuthEnv(): { clientId: string; clientSecret: string } {
   const clientSecret = process.env.GOOGLE_ADS_CLIENT_SECRET?.trim();
   if (!clientId || !clientSecret) {
     throw new Error(
-      "OAuth Google em falta (GOOGLE_ADS_CLIENT_ID / GOOGLE_ADS_CLIENT_SECRET).",
+      "Google OAuth missing (GOOGLE_ADS_CLIENT_ID / GOOGLE_ADS_CLIENT_SECRET).",
     );
   }
   return { clientId, clientSecret };
@@ -94,7 +94,7 @@ async function resolveProfitSheetAuth(
   );
   if (!cred) {
     throw new Error(
-      "Liga o teu Gmail para exportar Profit Sheet (/api/oauth/google-sheets/start).",
+      "Connect your Gmail to export the Profit Sheet (/api/oauth/google-sheets/start).",
     );
   }
 
@@ -165,7 +165,7 @@ export async function buildProfitSheetGoogleSpreadsheet(
 
   const spreadsheetId = copy.data.id;
   if (!spreadsheetId) {
-    throw new Error("Falha ao duplicar o template Google Sheets.");
+    throw new Error("Failed to duplicate the Google Sheets template.");
   }
 
   if (data.updates.length > 0) {
@@ -204,9 +204,9 @@ export function humanizeProfitSheetGoogleError(error: unknown): string {
     (msg.includes("Drive API") && msg.includes("disabled"))
   ) {
     return (
-      "Activa a Google Drive API no projecto 1064194775444: " +
+      "Enable the Google Drive API on project 1064194775444: " +
       "https://console.cloud.google.com/apis/library/drive.googleapis.com?project=1064194775444 " +
-      "— e também a Google Sheets API. Espera 2 minutos e tenta outra vez."
+      "— and the Google Sheets API as well. Wait 2 minutes and try again."
     );
   }
   if (
@@ -215,7 +215,7 @@ export function humanizeProfitSheetGoogleError(error: unknown): string {
     (msg.includes("Sheets API") && msg.includes("disabled"))
   ) {
     return (
-      "Activa a Google Sheets API: " +
+      "Enable the Google Sheets API: " +
       "https://console.cloud.google.com/apis/library/sheets.googleapis.com?project=1064194775444"
     );
   }
@@ -224,8 +224,8 @@ export function humanizeProfitSheetGoogleError(error: unknown): string {
     msg.includes("not supported for this document")
   ) {
     return (
-      "O template tem de ser um Google Sheets nativo (não um .xlsx no Drive). " +
-      "Abre o ficheiro → Ficheiro → Guardar como Google Sheets e usa esse link no PROFIT_SHEET_TEMPLATE_ID."
+      "The template must be a native Google Sheet (not an .xlsx in Drive). " +
+      "Open the file → File → Save as Google Sheets and use that link in PROFIT_SHEET_TEMPLATE_ID."
     );
   }
   if (
@@ -234,8 +234,8 @@ export function humanizeProfitSheetGoogleError(error: unknown): string {
     msg.includes("PERMISSION_DENIED")
   ) {
     return (
-      "Sem permissão para aceder ao template. Confirma que o Gmail ligado tem acesso " +
-      "ao Google Sheets template e que as APIs Drive + Sheets estão activas no projecto OAuth."
+      "No permission to access the template. Confirm the connected Gmail has access " +
+      "to the Google Sheets template and that the Drive + Sheets APIs are enabled on the OAuth project."
     );
   }
   return msg || "Erro ao exportar Profit Sheet.";

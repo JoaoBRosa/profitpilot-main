@@ -87,10 +87,10 @@ describe("buildCampaignDecisions — ciclo 7/14 dias", () => {
       { storeBer: 2 },
     );
     assert.equal(rows[0]?.status, "maintain");
-    assert.match(rows[0]?.reason ?? "", /segunda janela/i);
+    assert.match(rows[0]?.reason ?? "", /second window/i);
   });
 
-  it(`${CAMPAIGN_EXTENDED_TEST_DAYS}+ dias com ROAS abaixo do BER → kill`, () => {
+  it(`${CAMPAIGN_EXTENDED_TEST_DAYS}+ dias com ROAS below BER → kill`, () => {
     const rows = buildCampaignDecisions(
       [
         baseCampaign({

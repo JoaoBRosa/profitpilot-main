@@ -34,7 +34,7 @@ import {
 } from "@/lib/store-timezone";
 import { storeQueryForUser } from "@/lib/store-scope";
 
-export const metadata: Metadata = { title: "Lucro & Finanças" };
+export const metadata: Metadata = { title: "Profit & Finance" };
 export const dynamic = "force-dynamic";
 
 export default async function FinancasPage({
@@ -96,7 +96,7 @@ export default async function FinancasPage({
     tone: string;
     share?: number;
   }> = [
-    { label: "Receita líquida", value: totals.revenue, tone: "" },
+    { label: "Net revenue", value: totals.revenue, tone: "" },
     {
       label: "COGS",
       value: -(totals.cogs - (totals.euCustomsFee ?? 0)),
@@ -113,13 +113,13 @@ export default async function FinancasPage({
           },
         ]
       : []),
-    { label: "Envio", value: -totals.shipping, tone: "text-negative", share: totals.shipping },
-    { label: "Taxas de transação", value: -totals.fees, tone: "text-negative", share: totals.fees },
+    { label: "Shipping", value: -totals.shipping, tone: "text-negative", share: totals.shipping },
+    { label: "Transaction fees", value: -totals.fees, tone: "text-negative", share: totals.fees },
     { label: "Ad Spend", value: -totals.adSpend, tone: "text-negative", share: totals.adSpend },
   ];
   if (totals.operatingExpenses > 0) {
     lines.push({
-      label: "Apps e fixos",
+      label: "Apps and fixed costs",
       value: -totals.operatingExpenses,
       tone: "text-negative",
       share: totals.operatingExpenses,
@@ -127,7 +127,7 @@ export default async function FinancasPage({
   }
   if ((totals.otherIncome ?? 0) > 0) {
     lines.push({
-      label: "Outras receitas",
+      label: "Other income",
       value: totals.otherIncome,
       tone: "text-positive",
       share: totals.otherIncome,
@@ -135,7 +135,7 @@ export default async function FinancasPage({
   }
   if (totals.refunds > 0) {
     lines.push({
-      label: "Reembolsos (já na receita)",
+      label: "Refunds (already in revenue)",
       value: totals.refunds,
       tone: "text-muted-foreground",
       share: totals.refunds,
@@ -207,13 +207,13 @@ export default async function FinancasPage({
     <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-lg border border-border bg-background p-4">
-          <p className="text-xs font-medium text-muted-foreground">Receita</p>
+          <p className="text-xs font-medium text-muted-foreground">Revenue</p>
           <p className="mt-1 text-xl font-semibold tabular-nums" data-sensitive>
             {money(totals.revenue)}
           </p>
         </div>
         <div className="rounded-lg border border-border bg-background p-4">
-          <p className="text-xs font-medium text-muted-foreground">Custos totais</p>
+          <p className="text-xs font-medium text-muted-foreground">Total costs</p>
           <p className="mt-1 text-xl font-semibold tabular-nums" data-sensitive>
             {money(
               totals.cogs +
@@ -225,7 +225,7 @@ export default async function FinancasPage({
           </p>
         </div>
         <div className="rounded-lg border border-border bg-background p-4">
-          <p className="text-xs font-medium text-muted-foreground">Lucro líquido</p>
+          <p className="text-xs font-medium text-muted-foreground">Net profit</p>
           <p
             className={`mt-1 text-xl font-semibold tabular-nums ${totals.netProfit >= 0 ? "text-positive" : "text-negative"}`}
             title={profitTitle}
@@ -250,7 +250,7 @@ export default async function FinancasPage({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-muted-foreground">
-                Saldo em conta (banca)
+                Account balance (bankroll)
               </p>
               <p
                 className={cn(
@@ -266,7 +266,7 @@ export default async function FinancasPage({
               </p>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
                 <div>
-                  <dt className="text-muted-foreground">Saldo inicial</dt>
+                  <dt className="text-muted-foreground">Starting balance</dt>
                   <dd className="tabular-nums font-medium" data-sensitive>
                     {money(
                       consolidatedCash.stores.reduce(
@@ -283,7 +283,7 @@ export default async function FinancasPage({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Saídas</dt>
+                  <dt className="text-muted-foreground">Outflows</dt>
                   <dd className="tabular-nums font-medium text-negative" data-sensitive>
                     −{consolidatedCash.totals.outflowsTotalFmt}
                   </dd>
@@ -299,8 +299,8 @@ export default async function FinancasPage({
                 </div>
               </dl>
               <p className="mt-2 text-xs text-muted-foreground">
-                Projecção desde o início de cada loja — não é o extracto do banco.
-                Soma dos saldos iniciais de cada loja.
+                Projection from each store’s start — not a bank statement.
+                Sum of each store’s starting balances.
               </p>
               {consolidatedCash.warnings.length > 0 && (
                 <ul className="mt-2 space-y-1 text-xs text-warning">
@@ -322,7 +322,7 @@ export default async function FinancasPage({
                 {consolidatedCash.totals.projectedCashFmt}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Em conta + Shopify por pagar
+                In account + unpaid Shopify
               </p>
             </div>
           </div>
@@ -330,9 +330,9 @@ export default async function FinancasPage({
       )}
 
       <div className="mt-5">
-        <h2 className="text-lg font-semibold">Demonstração de resultados</h2>
+        <h2 className="text-lg font-semibold">Income statement</h2>
         <p className="text-sm text-muted-foreground">
-          Onde está a ir o dinheiro no período seleccionado.
+          Where the money went in the selected period.
         </p>
         <div className="mt-3 divide-y divide-border rounded-lg border border-border">
           {lines.map((l) => (
@@ -357,7 +357,7 @@ export default async function FinancasPage({
             </div>
           ))}
           <div className="flex items-center justify-between bg-muted px-4 py-3">
-            <span className="text-sm font-semibold">Lucro líquido</span>
+            <span className="text-sm font-semibold">Net profit</span>
             <span
               className={`w-32 text-right text-sm font-semibold tabular-nums ${totals.netProfit >= 0 ? "text-positive" : "text-negative"}`}
               title={profitTitle}
@@ -377,13 +377,13 @@ export default async function FinancasPage({
         <table className="w-full min-w-[800px] text-sm">
           <thead>
             <tr className="text-left text-xs font-medium text-muted-foreground">
-              <th className="px-5 py-3">Loja</th>
-              <th className="px-5 py-3 text-right">Receita</th>
+              <th className="px-5 py-3">Store</th>
+              <th className="px-5 py-3 text-right">Revenue</th>
               <th className="px-5 py-3 text-right">COGS</th>
               <th className="px-5 py-3 text-right">Ad Spend</th>
-              <th className="px-5 py-3 text-right">Taxas</th>
-              <th className="px-5 py-3 text-right">Reembolsos</th>
-              <th className="px-5 py-3 text-right">Lucro</th>
+              <th className="px-5 py-3 text-right">Fees</th>
+              <th className="px-5 py-3 text-right">Refunds</th>
+              <th className="px-5 py-3 text-right">Profit</th>
               <th className="px-5 py-3 text-right">Margem</th>
             </tr>
           </thead>
@@ -457,13 +457,13 @@ export default async function FinancasPage({
               Resumo · <span data-sensitive>{scopeName}</span>
             </>
           ) : (
-            "Lucro & Finanças"
+            "Profit & Finance"
           )}
         </h1>
         <p className="text-sm text-muted-foreground">
           {scopeName
-            ? `Caixa acumulada e P&L do período · ${pnl.periodLabel}.`
-            : `P&L do período · ${pnl.periodLabel}. Banca projectada no Resumo e em Caixa.`}
+            ? `Cumulative cash and P&L for the period · ${pnl.periodLabel}.`
+            : `P&L for the period · ${pnl.periodLabel}. Projected bankroll in Overview and Cash.`}
         </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

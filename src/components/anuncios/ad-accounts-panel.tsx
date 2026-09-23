@@ -112,7 +112,7 @@ export function AdAccountsPanel({
         if (list.length === 1) setSelectedId(list[0].id);
         setOauthMsg(
           res.loginEmail
-            ? `Meta: ${res.loginEmail} — escolhe a conta abaixo.`
+            ? `Meta: ${res.loginEmail} — pick the account below.`
             : `${list.length} conta${list.length === 1 ? "" : "s"} Meta encontrada${list.length === 1 ? "" : "s"}.`,
         );
       });
@@ -139,7 +139,7 @@ export function AdAccountsPanel({
       setOauthMsg(
         list.length
           ? `${list.length} conta${list.length === 1 ? "" : "s"} encontrada${list.length === 1 ? "" : "s"}.`
-          : "Nenhuma conta com este token.",
+          : "No account with this token.",
       );
     });
   }
@@ -147,7 +147,7 @@ export function AdAccountsPanel({
   if (!canEdit) {
     return (
       <p className="text-sm text-muted-foreground">
-        Sem permissão para ligar contas.
+        You don’t have permission to link accounts.
       </p>
     );
   }
@@ -257,7 +257,7 @@ export function AdAccountsPanel({
               onChange={(e) => setSelectedId(e.target.value)}
               className={inputCls}
             >
-              <option value="">Seleciona…</option>
+              <option value="">Select…</option>
               {discovered.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name} ({a.id}) · {a.currency}
@@ -272,14 +272,14 @@ export function AdAccountsPanel({
             disabled={adding || !selectedId}
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
           >
-            {adding ? "A ligar…" : "Ligar conta"}
+            {adding ? "A ligar…" : "Connect conta"}
           </button>
         </form>
       )}
 
       {!embedded && accounts.filter((a) => a.platform !== "google").length === 0 && (
         <p className="text-sm text-muted-foreground">
-          Nenhuma conta Meta/TikTok ligada.
+          No Meta/TikTok account linked.
         </p>
       )}
     </div>

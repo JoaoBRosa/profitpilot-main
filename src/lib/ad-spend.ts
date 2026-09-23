@@ -249,7 +249,7 @@ export async function aggregateAdSpendForStores(
   return { total, byStore, entriesByStore };
 }
 
-/** Dias com encomendas (para destacar dias com vendas sem ad spend). */
+/** Dias com orders (para destacar days with sales sem ad spend). */
 async function orderDaysInRange(
   storeId: Types.ObjectId,
   from: Date,

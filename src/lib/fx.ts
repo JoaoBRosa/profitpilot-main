@@ -6,7 +6,7 @@ export {
   isAdInputCurrency,
 } from "@/lib/ad-currencies";
 
-/** Taxas aproximadas → EUR quando as APIs falham (só último recurso). */
+/** Fees aproximadas → EUR quando as APIs falham (só último recurso). */
 const FALLBACK_TO_EUR: Record<string, number> = {
   USD: 0.92,
   GBP: 1.17,
@@ -44,7 +44,7 @@ async function fetchFrankfurterRate(
   const json = (await res.json()) as { rates?: Record<string, number> };
   const rate = json.rates?.[to];
   if (typeof rate !== "number" || !Number.isFinite(rate)) {
-    throw new Error("Taxa Frankfurter inválida");
+    throw new Error("Invalid Frankfurter rate");
   }
   return rate;
 }
@@ -71,7 +71,7 @@ async function fetchCurrencyApiRate(
   const direct = (await readRate(dateKey)) ?? (await readRate("latest"));
   if (direct != null) return direct;
 
-  if (from === "USD") throw new Error("Sem taxa USD");
+  if (from === "USD") throw new Error("No USD rate");
 
   const usdFromBlock = async (date: string): Promise<number | null> => {
     const url = `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${date}/v1/currencies/${fromLc}.json`;
@@ -85,7 +85,7 @@ async function fetchCurrencyApiRate(
 
   const fromToUsd =
     (await usdFromBlock(dateKey)) ?? (await usdFromBlock("latest"));
-  if (fromToUsd == null) throw new Error("Sem taxa para USD");
+  if (fromToUsd == null) throw new Error("No rate to USD");
 
   const usdToTarget = await fetchFrankfurterRate("USD", to, dateKey).catch(
     () => fetchCurrencyApiRate("USD", to, dateKey),
@@ -125,7 +125,7 @@ async function fetchFxRate(
   if (from === to) return { rate: 1, usedFallback: false };
 
   throw new Error(
-    `Não foi possível obter taxa ${from}→${to} para ${dateKey}.`,
+    `Couldn’t get ${from}→${to} rate for ${dateKey}.`,
   );
 }
 

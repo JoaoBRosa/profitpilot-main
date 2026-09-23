@@ -18,7 +18,7 @@ export function applyLineUnitCost(
 
 /**
  * Preço de venda por linha: snapshot confirmado (>0) não muda em re-sync;
- * encomendas novas usam o preço da API na altura da importação.
+ * orders novas usam o preço da API na altura da importação.
  */
 export function applyLineUnitPrice(
   previousSnapshot: number,
@@ -39,7 +39,7 @@ export function pricesNearlyEqual(a: number, b: number): boolean {
 }
 
 /**
- * Repõe `unitPrice` das linhas a partir dos preços originais da encomenda na Shopify
+ * Repõe `unitPrice` das linhas a partir dos preços originais da order na Shopify
  * (`originalUnitPriceSet`), por índice de linha.
  */
 export function rebuildLineUnitPricesFromShopify<

@@ -77,12 +77,12 @@ export function WorkspacesComparisonTable({
       <div className="border-b border-border p-5">
         <h2 className="text-lg font-semibold">Workspaces</h2>
         <p className="text-sm text-muted-foreground">
-          Comparação de rentabilidade · valores em {displayCurrency}.
+          Profitability comparison · amounts in {displayCurrency}.
         </p>
         {top && (
           <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
             <Trophy className="h-3.5 w-3.5 text-positive" />
-            Mais rentável:{" "}
+            Most profitable:{" "}
             <Sensitive as="span" className="font-medium text-foreground">
               {top.name}
             </Sensitive>
@@ -94,7 +94,7 @@ export function WorkspacesComparisonTable({
           <thead>
             <tr className="text-left text-xs font-medium text-muted-foreground">
               <th className="px-5 py-3">Workspace</th>
-              <th className="px-5 py-3 text-right">Lojas</th>
+              <th className="px-5 py-3 text-right">Stores</th>
               <th className="px-5 py-3 text-right">
                 <SortButton
                   label="Revenue"
@@ -106,7 +106,7 @@ export function WorkspacesComparisonTable({
               </th>
               <th className="px-5 py-3 text-right">
                 <SortButton
-                  label="Lucro"
+                  label="Profit"
                   active={sortKey === "profit"}
                   dir={sortDir}
                   onClick={() => toggleSort("profit")}

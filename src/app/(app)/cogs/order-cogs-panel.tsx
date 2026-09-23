@@ -85,7 +85,7 @@ function OrderCogsRowForm({
             disabled={saving}
             className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
           >
-            {saving ? "…" : "Guardar"}
+            {saving ? "…" : "Save"}
           </button>
           {saveState.ok && <Check className="h-4 w-4 text-positive" />}
           {saveState.error && (
@@ -126,9 +126,9 @@ export function OrderCogsPanel({
   return (
     <div className="rounded-lg border border-border bg-surface">
       <div className="border-b border-border p-5">
-        <h2 className="text-lg font-semibold">COGS por encomenda</h2>
+        <h2 className="text-lg font-semibold">COGS by order</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Introduz o custo total de cada encomenda em{" "}
+          Enter the total cost of each order in{" "}
           <Sensitive as="span">{storeName}</Sensitive>. Valores em USD convertem
           para {baseCurrency}. A dashboard mostra tudo em {baseCurrency}.
         </p>
@@ -137,7 +137,7 @@ export function OrderCogsPanel({
         <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="text-left text-xs font-medium text-muted-foreground">
-              <th className="px-4 py-3">Encomenda</th>
+              <th className="px-4 py-3">Order</th>
               <th className="px-4 py-3 text-right">Revenue</th>
               <th className="px-4 py-3 text-right">COGS</th>
               <th className="px-4 py-3">Registar</th>
@@ -147,7 +147,7 @@ export function OrderCogsPanel({
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
-                  Sincroniza a loja para ver encomendas.
+                  Sync the store to see orders.
                 </td>
               </tr>
             ) : (

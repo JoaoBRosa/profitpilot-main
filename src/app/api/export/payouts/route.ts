@@ -26,13 +26,13 @@ export async function GET(request: Request) {
     const data = await listPayoutsForExport(user, storeId);
 
     const headers = [
-      "Loja",
+      "Store",
       "Data",
       "Estado",
       "Bruto",
-      "Taxas",
-      "Líquido",
-      "Moeda",
+      "Fees",
+      "Net",
+      "Currency",
     ];
     const fmt = (n: number) => n.toFixed(2);
     const rows = data.rows.map((p) => [

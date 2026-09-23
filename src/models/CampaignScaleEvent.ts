@@ -32,7 +32,7 @@ const CampaignScaleEventSchema = new Schema(
     previousBudget: { type: Number, required: true, min: 0 },
     newBudget: { type: Number, required: true, min: 0 },
     currency: { type: String, default: "EUR" },
-    /** Métricas nos N dias com gasto imediatamente antes do scale. */
+    /** Metrics nos N dias com gasto imediatamente antes do scale. */
     preSpendDays: { type: Number, default: 0 },
     preSpend: { type: Number, default: 0 },
     preConversions: { type: Number, default: 0 },

@@ -152,13 +152,13 @@ export async function buildCollectionReportBlock(
       const progress = formatCycleProgress(started, ends, dateKey);
       const endsLabel = fmtDayKey(ends);
       testingNow = `${c.name} (${progress} — termina ${endsLabel})`;
-      lines.push(`COLEÇÃO A TESTAR: ${testingNow}`);
+      lines.push(`COLLECTION IN TEST: ${testingNow}`);
 
       const urg = ends ? reminderUrgency(ends, dateKey, reminderBefore) : null;
       if (urg) {
         const daysLeft = daysBetweenKeys(dateKey, ends);
         if (urg === "overdue") {
-          reminder = `Lembrete: ciclo de «${c.name}» terminou — avaliar e pôr próxima coleção.`;
+          reminder = `Reminder: cycle for “${c.name}” ended — review and start the next collection.`;
         } else if (urg === "today") {
           reminder = `Lembrete: hoje termina o ciclo de «${c.name}» — preparar troca.`;
         } else {
@@ -178,14 +178,14 @@ export async function buildCollectionReportBlock(
     nextCollection = sched
       ? `${nextQueued.name} (agendada ${fmtDayKey(sched)})`
       : nextQueued.name;
-    lines.push(`PRÓXIMA COLEÇÃO: ${nextCollection}`);
+    lines.push(`NEXT COLLECTION: ${nextCollection}`);
 
     if (sched) {
       const urg = reminderUrgency(sched, dateKey, reminderBefore);
       if (urg === "today" || urg === "soon") {
         const startMsg =
           urg === "today"
-            ? `hoje é dia de iniciar «${nextQueued.name}»`
+            ? `today is the start day for “${nextQueued.name}”`
             : `em breve inicia «${nextQueued.name}» (${fmtDayKey(sched)})`;
         reminder = reminder
           ? `${reminder} · ${startMsg}`
@@ -210,8 +210,8 @@ export async function buildCollectionReportBlock(
   const testedList = tested.join(", ");
   const skippedList = skipped.join(", ");
 
-  if (testedList) lines.push(`COLEÇÕES JÁ TESTADAS: ${testedList}`);
-  if (skippedList) lines.push(`NÃO VAI TESTAR: ${skippedList}`);
+  if (testedList) lines.push(`TESTED COLLECTIONS: ${testedList}`);
+  if (skippedList) lines.push(`WON’T TEST: ${skippedList}`);
   if (reminder) lines.push(`LEMBRETE: ${reminder.replace(/^Lembrete:\s*/, "")}`);
 
   return {
@@ -261,9 +261,9 @@ export async function listCollectionRemindersForWorkspace(
       const daysLeft = daysBetweenKeys(todayKey, endsKey);
       const message =
         urg === "overdue"
-          ? `Ciclo de «${c.name}» terminou — pôr próxima coleção`
+          ? `Cycle for “${c.name}” ended — start the next collection`
           : urg === "today"
-            ? `Hoje termina o teste de «${c.name}»`
+            ? `Today termina o teste de «${c.name}»`
             : `Trocar «${c.name}» em ${daysLeft} dia(s)`;
       out.push({
         collectionId: String(c._id),

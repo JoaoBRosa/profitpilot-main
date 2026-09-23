@@ -22,7 +22,7 @@ describe("order-cogs — dia conta, sync reverte canceladas", () => {
     );
   });
 
-  it("reverte COGS se cancelada sem envio", () => {
+  it("reverte COGS se cancelada without shipment", () => {
     assert.equal(
       shouldRevertUnshippedProductCogs({
         fulfillmentStatus: "unfulfilled",
@@ -33,7 +33,7 @@ describe("order-cogs — dia conta, sync reverte canceladas", () => {
     );
   });
 
-  it("reverte COGS se reembolsada total sem envio", () => {
+  it("reverte COGS se reembolsada total without shipment", () => {
     assert.equal(
       shouldRevertUnshippedProductCogs({
         fulfillmentStatus: "unfulfilled",

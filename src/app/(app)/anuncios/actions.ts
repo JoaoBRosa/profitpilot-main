@@ -22,7 +22,7 @@ import { importUsdAdSpendSheetForStore } from "@/lib/import-usd-ad-spend-sheet";
 export type AdSpendState = {
   ok?: boolean;
   error?: string;
-  /** Outro utilizador guardou primeiro — o cliente deve refrescar os dados. */
+  /** Outro user guardou primeiro — o cliente deve refrescar os dados. */
   conflict?: boolean;
   deleted?: number;
 };
@@ -59,7 +59,7 @@ export async function saveManualAdSpendAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar ad spend." };
+    return { error: "You don’t have permission to edit ad spend." };
   }
 
   const rawCurrency = String(formData.get("inputCurrency") ?? "USD").toUpperCase();
@@ -73,7 +73,7 @@ export async function saveManualAdSpendAction(
     ifMatchUpdatedAt: String(formData.get("ifMatchUpdatedAt") ?? "").trim() || undefined,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const { storeId, date, note, ifMatchUpdatedAt } = parsed.data;
   const explicitZero = formData.get("explicitZero") === "1";
@@ -82,17 +82,17 @@ export async function saveManualAdSpendAction(
   if (!explicitZero && platformLines.length === 0) {
     return {
       error:
-        "Indica o gasto em ads ou marca «Sem gasto (0€)» se não houve ads nesse dia.",
+        "Enter ad spend or mark “No spend (0)” if there were no ads that day.",
     };
   }
 
   const day = parseDateInput(date);
-  if (!day) return { error: "Data inválida." };
+  if (!day) return { error: "Invalid date." };
 
   const today = new Date();
   today.setHours(23, 59, 59, 999);
   if (day > today) {
-    return { error: "Não podes registar ad spend para dias futuros." };
+    return { error: "You can’t record ad spend for future days." };
   }
 
   await connectToDatabase();
@@ -101,7 +101,7 @@ export async function saveManualAdSpendAction(
     storeId,
     "importStartDate createdAt ianaTimezone",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const { fromKey } = resolveAdSpendRange(
     store.importStartDate,
@@ -109,7 +109,7 @@ export async function saveManualAdSpendAction(
   );
   if (date < fromKey) {
     return {
-      error: `Só podes registar ad spend a partir de ${fromKey} (data de importação da loja).`,
+      error: `You can only record ad spend from ${fromKey} (store import date).`,
     };
   }
 
@@ -130,7 +130,7 @@ export async function saveManualAdSpendAction(
   } catch (e) {
     return {
       error:
-        e instanceof Error ? e.message : "Falha na conversão de moeda.",
+        e instanceof Error ? e.message : "Currency conversion failed.",
     };
   }
 
@@ -163,7 +163,7 @@ export async function saveManualAdSpendAction(
       return {
         conflict: true,
         error:
-          "Este dia já foi guardado por outro utilizador. Actualizámos a lista — confirma o valor antes de voltar a guardar.",
+          "This day was already saved by someone else. We refreshed the list — confirm the amount before saving again.",
       };
     }
     const clientTs = new Date(ifMatchUpdatedAt).getTime();
@@ -174,7 +174,7 @@ export async function saveManualAdSpendAction(
       return {
         conflict: true,
         error:
-          "Alguém guardou antes de ti. Os dados foram actualizados — confirma o valor e volta a guardar se necessário.",
+          "Someone saved before you. Data was refreshed — confirm the amount and save again if needed.",
       };
     }
 
@@ -191,7 +191,7 @@ export async function saveManualAdSpendAction(
       return {
         conflict: true,
         error:
-          "Alguém guardou antes de ti. Os dados foram actualizados — confirma o valor e volta a guardar se necessário.",
+          "Someone saved before you. Data was refreshed — confirm the amount and save again if needed.",
       };
     }
   } else {
@@ -202,7 +202,7 @@ export async function saveManualAdSpendAction(
         return {
           conflict: true,
           error:
-            "Alguém guardou antes de ti. Os dados foram actualizados — confirma o valor e volta a guardar se necessário.",
+            "Someone saved before you. Data was refreshed — confirm the amount and save again if needed.",
         };
       }
       throw e;
@@ -224,12 +224,12 @@ export async function deleteManualAdSpendAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar ad spend." };
+    return { error: "You don’t have permission to edit ad spend." };
   }
 
   const storeId = String(formData.get("storeId") ?? "");
   const date = String(formData.get("date") ?? "");
-  if (!storeId || !date) return { error: "Dados inválidos." };
+  if (!storeId || !date) return { error: "Invalid data." };
 
   const ifMatchUpdatedAt = String(formData.get("ifMatchUpdatedAt") ?? "").trim();
 
@@ -239,7 +239,7 @@ export async function deleteManualAdSpendAction(
     storeId,
     "importStartDate createdAt",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const filter: Record<string, unknown> = {
     storeId: store._id,
@@ -254,7 +254,7 @@ export async function deleteManualAdSpendAction(
     return {
       conflict: true,
       error:
-        "O registo mudou entretanto. Actualizámos a lista — tenta novamente se ainda quiseres apagar.",
+        "The record changed in the meantime. We refreshed the list — try again if you still want to delete.",
     };
   }
 
@@ -273,13 +273,13 @@ export async function saveDailySheetRowAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar ad spend." };
+    return { error: "You don’t have permission to edit ad spend." };
   }
 
   const storeId = String(formData.get("storeId") ?? "").trim();
   const date = String(formData.get("date") ?? "").trim();
   if (!storeId || !parseDateInput(date)) {
-    return { error: "Loja ou data inválida." };
+    return { error: "Invalid store or date." };
   }
 
   const spendRaw = String(formData.get("adSpend") ?? "").trim();
@@ -287,14 +287,14 @@ export async function saveDailySheetRowAction(
   const hasSpend = spendRaw.length > 0;
   const hasCtr = ctrRaw.length > 0;
   if (!hasSpend && !hasCtr && formData.get("clearCtr") !== "1") {
-    return { error: "Indica o ad spend ou o CTR." };
+    return { error: "Enter ad spend or CTR." };
   }
 
   let amount: number | null = null;
   if (hasSpend) {
     amount = parseLocaleNumber(spendRaw);
     if (amount == null || amount < 0) {
-      return { error: "Ad spend inválido." };
+      return { error: "Invalid ad spend." };
     }
   }
 
@@ -304,7 +304,7 @@ export async function saveDailySheetRowAction(
   } else if (hasCtr) {
     const n = parseLocaleNumber(ctrRaw);
     if (n == null || n < 0 || n > 100) {
-      return { error: "CTR inválido (0–100)." };
+      return { error: "Invalid CTR (0–100)." };
     }
     ctr = n;
   }
@@ -315,7 +315,7 @@ export async function saveDailySheetRowAction(
     storeId,
     "importStartDate createdAt",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const { fromKey } = resolveAdSpendRange(
     store.importStartDate,
@@ -323,7 +323,7 @@ export async function saveDailySheetRowAction(
   );
   if (date < fromKey) {
     return {
-      error: `Só podes registar ad spend a partir de ${fromKey}.`,
+      error: `You can only record ad spend from ${fromKey}.`,
     };
   }
 
@@ -371,7 +371,7 @@ export async function saveDailySheetRowAction(
     } catch (e) {
       return {
         error:
-          e instanceof Error ? e.message : "Falha na conversão USD → moeda da loja.",
+          e instanceof Error ? e.message : "USD conversion to store currency failed.",
       };
     }
   } else if (!existing) {
@@ -406,15 +406,15 @@ export async function importUsdAdSpendSheetAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para importar ad spend." };
+    return { error: "You don’t have permission to import ad spend." };
   }
 
   const storeId = String(formData.get("storeId") ?? "").trim();
-  if (!storeId) return { error: "Loja em falta." };
+  if (!storeId) return { error: "Store is missing." };
 
   await connectToDatabase();
   const store = await findStoreForUser(user, storeId, "name");
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   try {
     const result = await importUsdAdSpendSheetForStore({
@@ -425,7 +425,7 @@ export async function importUsdAdSpendSheetAction(
     if (result.imported === 0) {
       return {
         error:
-          "Esta loja não tem linhas de ad spend na folha Excel (só Atelier Lorrain foi enviada).",
+          "This store has no ad spend rows in the Excel sheet (only Atelier Lorrain was uploaded).",
       };
     }
     revalidatePath("/anuncios");
@@ -436,7 +436,7 @@ export async function importUsdAdSpendSheetAction(
   } catch (e) {
     return {
       error:
-        e instanceof Error ? e.message : "Falha ao importar o ad spend da folha.",
+        e instanceof Error ? e.message : "Failed to import ad spend from the sheet.",
     };
   }
 }

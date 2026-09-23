@@ -31,14 +31,14 @@ export function OperationsAlertsBanner({
         <p className="text-muted-foreground">
           {exclusionNote}{" "}
           <Link href="/operacao" className="font-medium text-accent hover:underline">
-            Modo operação
+            Operations mode
           </Link>
         </p>
       )}
       {hasScopedWarning && (
         <p className="text-warning">
-          Loja matada — métricas limitadas aos dias até à data de matança. «Em
-          espera» continua no consolidado financeiro.
+          Killed store — metrics limited to days up to the kill date. “Waiting”
+          still counts in the financial total.
         </p>
       )}
       {reminders.length > 0 && (
@@ -59,7 +59,7 @@ export function OperationsAlertsBanner({
                 href={`/operacao/colecoes?taskStore=${r.storeId}`}
                 className="text-accent hover:underline"
               >
-                Coleções
+                Collections
               </Link>
             </li>
           ))}

@@ -38,7 +38,7 @@ export async function saveMetricPanelPreferencesAction(
     return { ok: true, prefs: saved };
   } catch (e) {
     return {
-      error: e instanceof Error ? e.message : "Não foi possível guardar.",
+      error: e instanceof Error ? e.message : "Couldn’t save.",
     };
   }
 }

@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const storeId = params.get("store");
     if (!storeId) {
-      return NextResponse.json({ error: "Loja em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Store is missing." }, { status: 400 });
     }
     await requireWorkspaceStore(user, storeId, { activeOnly: true });
 
@@ -47,7 +47,7 @@ export async function GET(request: Request) {
       });
     }
 
-    const headers = ["Coleção", "Handle", "Unidades", "Receita"];
+    const headers = ["Collection", "Handle", "Unidades", "Revenue"];
     const rows = data.collections.map((c) => [
       c.collectionTitle,
       c.handle ?? "",
@@ -61,8 +61,8 @@ export async function GET(request: Request) {
       headers,
       rows,
       filename: `colecoes-vendas-${safeName}`,
-      sheetName: "Coleções",
-      pdfTitle: `Vendas por coleção · ${data.storeName}`,
+      sheetName: "Collections",
+      pdfTitle: `Sales by collection · ${data.storeName}`,
     });
   } catch (e) {
     return authErrorResponse(e);

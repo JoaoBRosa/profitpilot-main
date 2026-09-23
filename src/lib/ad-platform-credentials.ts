@@ -65,7 +65,7 @@ async function upsertWorkspacePlatformCredential(
   ).lean();
 
   if (!row) {
-    throw new Error("Não foi possível guardar o login Google.");
+    throw new Error("Couldn’t save the Google login.");
   }
 
   return { id: String(row._id), loginEmail: row.loginEmail };
@@ -150,7 +150,7 @@ export async function saveWorkspaceGoogleCredentialManual(
 ): Promise<WorkspaceGoogleLogin> {
   const trimmed = refreshToken.trim();
   if (trimmed.length < 10) {
-    throw new Error("Refresh token inválido.");
+    throw new Error("Invalid refresh token.");
   }
   const email = loginEmail.trim();
   if (!email.includes("@")) {

@@ -23,7 +23,7 @@ const TestCollectionSchema = new Schema(
       default: "queue",
     },
     notes: { type: String, trim: true, default: "" },
-    /** Início planeado do teste (fila). */
+    /** Planned start do teste (fila). */
     scheduledStartDate: { type: Date, default: null },
     /** Quando passou a «a testar». */
     testStartedAt: { type: Date, default: null },

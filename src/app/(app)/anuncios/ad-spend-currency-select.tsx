@@ -20,7 +20,7 @@ export function AdSpendCurrencySelect({
       defaultValue={defaultValue}
       disabled={disabled}
       className={selectCls}
-      aria-label="Moeda do gasto"
+      aria-label="Spend currency"
     >
       {AD_INPUT_CURRENCIES.map((c) => (
         <option key={c} value={c}>

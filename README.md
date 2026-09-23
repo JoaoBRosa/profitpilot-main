@@ -2,7 +2,7 @@
 
 Dropshipping analytics hub for real net profit across multiple stores. This is the Next.js app from [JoaoBRosa/profitpilot-main](https://github.com/JoaoBRosa/profitpilot-main): dashboard, ads, COGS, orders, payouts, and Shopify sync.
 
-Ad spend is **manual** (Google Ads API is off). In **Anúncios**, pick a store for daily performance (manual CTR + spend; Shopify ATC / checkout / CVR), the P&L sheet, and **Coleções testadas**.
+Ad spend is **manual** (Google Ads API is off). In **Ads**, pick a store for daily performance (manual CTR + spend; Shopify ATC / checkout / CVR), the P&L sheet, and **Tested collections**.
 
 ## Run locally
 

@@ -33,7 +33,7 @@ export type AdMetricsBackfillResult = {
 };
 
 /**
- * Preenche dias em falta de gasto API e campanhas (incremental, como sessões/taxas Shopify).
+ * Preenche missing days de gasto API e campanhas (incremental, como sessões/taxas Shopify).
  * - Só pede à API dias em lacuna ou **hoje** (substitui totais — nunca soma em cima).
  * - Dias passados completos na BD ficam fechados (sem novo pedido Google/Meta).
  */

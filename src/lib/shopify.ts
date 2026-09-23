@@ -56,7 +56,7 @@ export async function getClientCredentialsToken(
     });
   } catch {
     throw new Error(
-      "Não foi possível contactar a loja. Confirma o domínio (ex.: aminhaloja.myshopify.com).",
+      "Couldn’t reach the store. Check the domain (e.g. mystore.myshopify.com).",
     );
   }
 
@@ -70,15 +70,15 @@ export async function getClientCredentialsToken(
 
   if (!res.ok || !json.access_token) {
     if (json.error === "invalid_client") {
-      throw new Error("Client ID ou Chave secreta inválidos.");
+      throw new Error("Invalid Client ID or Client secret.");
     }
     const detail = `${json.error ?? ""} ${json.error_description ?? ""}`;
     if (detail.includes("shop_not_permitted")) {
       throw new Error(
-        "A app e a loja têm de pertencer à mesma organização (client credentials só funciona em lojas tuas).",
+        "The app and the store must belong to the same organization (client credentials only work on your stores).",
       );
     }
-    throw new Error(`Não foi possível obter o token (${res.status}).`);
+    throw new Error(`Couldn’t get the token (${res.status}).`);
   }
 
   return {
@@ -114,17 +114,17 @@ export async function testShopifyConnection(
     });
   } catch {
     throw new Error(
-      "Não foi possível contactar a loja. Confirma o domínio (ex.: aminhaloja.myshopify.com).",
+      "Couldn’t reach the store. Check the domain (e.g. mystore.myshopify.com).",
     );
   }
 
   if (res.status === 401 || res.status === 403) {
     throw new Error(
-      "Token inválido ou sem permissões. Confirma o Access token e os scopes.",
+      "Invalid token or missing permissions. Check the access token and scopes.",
     );
   }
   if (!res.ok) {
-    throw new Error(`A Shopify respondeu com erro (${res.status}).`);
+    throw new Error(`Shopify returned an error (${res.status}).`);
   }
 
   const json = (await res.json()) as {
@@ -134,7 +134,7 @@ export async function testShopifyConnection(
 
   if (json.errors || !json.data?.shop) {
     throw new Error(
-      "Resposta inesperada da Shopify. Verifica o domínio e as permissões.",
+      "Unexpected Shopify response. Check the domain and permissions.",
     );
   }
 

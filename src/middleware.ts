@@ -69,7 +69,7 @@ export function middleware(request: NextRequest) {
   const authed = hasSession(request);
 
   // /login e /registo: NÃO redirecionar só porque existe cookie.
-  // Cookie inválido/órfão (sem membership) causava loop infinito login↔dashboard.
+  // Cookie invalid/órfão (sem membership) causava loop infinito login↔dashboard.
   if (AUTH_PATHS.has(pathname)) {
     return applySecurityHeaders(NextResponse.next());
   }
@@ -77,7 +77,7 @@ export function middleware(request: NextRequest) {
   if (!authed) {
     if (pathname.startsWith("/api/")) {
       return applySecurityHeaders(
-        NextResponse.json({ error: "Não autenticado." }, { status: 401 }),
+        NextResponse.json({ error: "Not signed in." }, { status: 401 }),
       );
     }
     const login = new URL("/login", request.url);

@@ -17,7 +17,7 @@ function num(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-/** Apaga encomendas desde importStartDate e guarda COGS manuais para restaurar após reimportação. */
+/** Apaga orders desde importStartDate e guarda COGS manuais para restaurar após reimportação. */
 export async function prepareStoreOrdersFullResync(storeId: string): Promise<{
   deletedCount: number;
   preservedManualCogs: number;
@@ -28,17 +28,17 @@ export async function prepareStoreOrdersFullResync(storeId: string): Promise<{
   const store = await Store.findById(storeOid)
     .select("importStartDate createdAt ianaTimezone syncState")
     .lean();
-  if (!store) throw new Error("Loja não encontrada.");
+  if (!store) throw new Error("Store not found.");
 
   if (store.syncState?.status === "running") {
-    throw new Error("Já há uma sincronização em curso nesta loja.");
+    throw new Error("A sync is already running on this store.");
   }
 
   const tz = normalizeStoreTimezone(store.ianaTimezone);
   const floor = orderImportFloorDate(store);
   const floorKey = dateKeyInTimezone(floor, tz);
   const floorDay = parseDateInput(floorKey);
-  if (!floorDay) throw new Error("Data de importação inválida.");
+  if (!floorDay) throw new Error("Invalid import date.");
   floorDay.setHours(0, 0, 0, 0);
 
   const orders = await Order.find({

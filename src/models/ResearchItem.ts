@@ -30,7 +30,7 @@ const ResearchItemSchema = new Schema(
       index: true,
     },
     notes: { type: String, trim: true, default: "" },
-    /** Ângulo / hook do anúncio (opcional). */
+    /** Angle / hook do anúncio (opcional). */
     angle: { type: String, trim: true, default: "" },
     status: {
       type: String,

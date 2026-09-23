@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     const format = exportFormatFromParams(params);
     const storeId = params.get("store")?.trim();
     if (!storeId) {
-      return NextResponse.json({ error: "Loja em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Store is missing." }, { status: 400 });
     }
     await requireWorkspaceStore(user, storeId, { activeOnly: true });
 
@@ -39,9 +39,9 @@ export async function GET(request: Request) {
       "Pedido",
       "Data",
       "Estado",
-      "Receita",
+      "Revenue",
       "Reembolsado",
-      "Lucro",
+      "Profit",
     ];
     const fmt = (n: number) => n.toFixed(2);
     const rows = data.rows.map((o) => [
@@ -59,8 +59,8 @@ export async function GET(request: Request) {
       headers,
       rows,
       filename: `reembolsos-${safeName}`,
-      sheetName: "Reembolsos",
-      pdfTitle: `Reembolsos · ${data.storeName}`,
+      sheetName: "Refunds",
+      pdfTitle: `Refunds · ${data.storeName}`,
     });
   } catch (e) {
     return authErrorResponse(e);

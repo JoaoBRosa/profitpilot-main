@@ -24,14 +24,14 @@ export function BusinessPnlPanel({
       <div>
         <h2 className="text-lg font-semibold">Modo empresarial</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Lucro operacional menos fixos mensais do workspace (despesas sem loja).
+          Operating profit minus monthly workspace fixed costs (expenses with no store).
         </p>
       </div>
 
       <dl className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg border border-border p-4">
           <dt className="text-xs font-medium text-muted-foreground">
-            Lucro operacional (período)
+            Operating profit (period)
           </dt>
           <dd className="mt-1 text-xl font-semibold tabular-nums" data-sensitive>
             {money(totals.netProfit)}
@@ -39,7 +39,7 @@ export function BusinessPnlPanel({
         </div>
         <div className="rounded-lg border border-border p-4">
           <dt className="text-xs font-medium text-muted-foreground">
-            Fixos mensais (workspace)
+            Monthly fixed costs (workspace)
           </dt>
           <dd className="mt-1 text-xl font-semibold tabular-nums text-negative" data-sensitive>
             −{money(fixedMonthly)}
@@ -47,7 +47,7 @@ export function BusinessPnlPanel({
         </div>
         <div className="rounded-lg border border-border p-4">
           <dt className="text-xs font-medium text-muted-foreground">
-            Resultado após fixos
+            Result after fixed costs
           </dt>
           <dd
             className={`mt-1 text-xl font-semibold tabular-nums ${ebitda >= 0 ? "text-positive" : "text-negative"}`}
@@ -61,13 +61,13 @@ export function BusinessPnlPanel({
         </div>
         <div className="rounded-lg border border-border p-4">
           <dt className="text-xs font-medium text-muted-foreground">
-            Quota fixos por loja (igual)
+            Fixed-cost share per store (equal)
           </dt>
           <dd className="mt-1 text-xl font-semibold tabular-nums" data-sensitive>
             {money(sharePerStore)}
           </dd>
           <p className="mt-1 text-xs text-muted-foreground">
-            {storeCount} loja{storeCount === 1 ? "" : "s"}
+            {storeCount} store{storeCount === 1 ? "" : "s"}
           </p>
         </div>
       </dl>

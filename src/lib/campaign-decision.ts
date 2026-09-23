@@ -24,7 +24,7 @@ export type CampaignDecisionRow = {
 };
 
 export type CampaignDecisionOptions = {
-  /** BER (break-even ROAS) da loja no período — obrigatório para scale. */
+  /** BER (break-even ROAS) da loja no período — required para scale. */
   storeBer?: number | null;
   storeRevenue?: number;
   totalAdSpend?: number;
@@ -39,7 +39,7 @@ function statusLabel(status: CampaignDecisionStatus): string {
   if (status === "scale") return "Scale";
   if (status === "descale") return "Descale";
   if (status === "kill") return "Kill";
-  return "Manter";
+  return "Hold";
 }
 
 function fmtPct(v: number | null): string {
@@ -102,7 +102,7 @@ type LifecycleVerdict =
 
 /**
  * Regras de teste: 7 dias sem conversões → kill;
- * ROAS abaixo do BER → segunda janela até 14 dias, depois kill.
+ * ROAS below BER → segunda janela até 14 dias, depois kill.
  */
 function lifecycleVerdict(
   c: CampaignDayMetrics,
@@ -119,14 +119,14 @@ function lifecycleVerdict(
   if (days < CAMPAIGN_TEST_PHASE_DAYS) {
     return {
       status: "maintain",
-      reason: `Em teste — dia ${days} de ${CAMPAIGN_TEST_PHASE_DAYS}. Aguarda antes de matar.`,
+      reason: `In test — day ${days} of ${CAMPAIGN_TEST_PHASE_DAYS}. Wait before killing it.`,
     };
   }
 
   if (conv <= 0) {
     return {
       status: "kill",
-      reason: `${days} dias activos sem conversões — pausa a campanha.`,
+      reason: `${days} active days with no conversions — pause the campaign.`,
     };
   }
 
@@ -135,12 +135,12 @@ function lifecycleVerdict(
     if (days < CAMPAIGN_EXTENDED_TEST_DAYS) {
       return {
         status: "maintain",
-        reason: `ROAS ${roasFmt} abaixo do BER (${berFmt}) — segunda janela de ${CAMPAIGN_TEST_PHASE_DAYS} dias (dia ${days} de ${CAMPAIGN_EXTENDED_TEST_DAYS}).`,
+        reason: `ROAS ${roasFmt} below BER (${berFmt}) — second window of ${CAMPAIGN_TEST_PHASE_DAYS} days (day ${days} of ${CAMPAIGN_EXTENDED_TEST_DAYS}).`,
       };
     }
     return {
       status: "kill",
-      reason: `${CAMPAIGN_EXTENDED_TEST_DAYS}+ dias com ROAS ${roasFmt} abaixo do BER (${berFmt}) — pausa.`,
+      reason: `${CAMPAIGN_EXTENDED_TEST_DAYS}+ days with ROAS ${roasFmt} below BER (${berFmt}) — pause.`,
     };
   }
 
@@ -207,7 +207,7 @@ export function buildCampaignDecisions(
     }
 
     let status: CampaignDecisionStatus = "maintain";
-    let reason = "Desempenho dentro do intervalo aceitável.";
+    let reason = "Performance is within the acceptable range.";
 
     const noClicks = c.spend > 0 && c.clicks === 0;
     const ctrGood =
@@ -215,34 +215,34 @@ export function buildCampaignDecisions(
     const cpcGood =
       accountCpc != null && c.cpc != null && c.cpc <= accountCpc * 0.92;
     const trafficHint =
-      ctrGood || cpcGood ? " CTR/CPC acima da média." : "";
+      ctrGood || cpcGood ? " CTR/CPC above average." : "";
 
     if (noClicks && spendShare >= 0.05) {
       status = "descale";
-      reason = "Gasto sem cliques — rever criativo ou público.";
+      reason = "Spend with no clicks — review creative or audience.";
     } else if (vs === "below" && spendShare >= MIN_SPEND_SHARE_DESCALE) {
       status = "descale";
-      reason = `ROAS ${roasFmt} abaixo do BER da loja (${berFmt}) — campanha não rentável.`;
+      reason = `ROAS ${roasFmt} below store BER (${berFmt}) — campaign is not profitable.`;
     } else if (
       vs === "above" &&
       spendShare >= MIN_SPEND_SHARE_SCALE &&
       c.clicks >= MIN_CLICKS_FOR_SCALE
     ) {
       status = "scale";
-      reason = `ROAS ${roasFmt} acima do BER (${berFmt}) — candidata a +10–15% budget.${trafficHint}`;
+      reason = `ROAS ${roasFmt} above BER (${berFmt}) — candidate for +10–15% budget.${trafficHint}`;
     } else if (vs === "at") {
       status = "maintain";
-      reason = `ROAS ${roasFmt} perto do BER (${berFmt}) — manter e optimizar antes de escalar.${trafficHint}`;
+      reason = `ROAS ${roasFmt} near BER (${berFmt}) — hold and optimize before scaling.${trafficHint}`;
     } else if (ber == null) {
       status = "maintain";
       reason =
-        "BER da loja indisponível (COGS incompleto) — não escalar só por métricas de tráfego.";
+        "Store BER unavailable (incomplete COGS) — don’t scale on traffic metrics alone.";
     } else if (vs === "unknown" && spendShare >= 0.08) {
       status = "maintain";
-      reason = `Sem ROAS da API — não escalar só por CTR/CPC (BER loja ${berFmt}).`;
+      reason = `No API ROAS — don’t scale on CTR/CPC alone (store BER ${berFmt}).`;
     } else if (vs === "below" && spendShare < MIN_SPEND_SHARE_DESCALE) {
       status = "maintain";
-      reason = `ROAS ${roasFmt} abaixo do BER (${berFmt}) mas peso baixo no spend — monitorizar.`;
+      reason = `ROAS ${roasFmt} below BER (${berFmt}) but a small share of spend — monitor.`;
     }
 
     return {
@@ -302,7 +302,7 @@ export function buildCampaignSuggestionText(
   const descale = rows.filter((r) => r.status === "descale");
   if (!best && !descale.length && !kill.length) return null;
 
-  const berPart = storeBer ? ` (BER loja ${storeBer}x)` : "";
+  const berPart = storeBer ? ` (store BER ${storeBer}x)` : "";
   const parts: string[] = [];
   if (best?.status === "scale") {
     parts.push(

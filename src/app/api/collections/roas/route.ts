@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const storeId = params.get("store");
     if (!storeId) {
-      return NextResponse.json({ error: "Loja em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Store is missing." }, { status: 400 });
     }
     await requireWorkspaceStore(user, storeId, { activeOnly: true });
 

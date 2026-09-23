@@ -75,7 +75,7 @@ async function shopifyGraphQL<T>(
   if (json.errors?.length) {
     throw new Error(json.errors.map((e) => e.message).join("; "));
   }
-  if (!json.data) throw new Error("Shopify GraphQL sem dados.");
+  if (!json.data) throw new Error("Shopify GraphQL returned no data.");
   return json.data;
 }
 
@@ -114,7 +114,7 @@ type FetchBalanceTxResult = {
   hasAccount: boolean;
 };
 
-/** Importa balance transactions com taxa e encomenda associada. */
+/** Importa balance transactions com taxa e order associada. */
 export async function fetchOrderFeeBalanceTransactions(
   domain: string,
   token: string,
@@ -194,12 +194,12 @@ export type ApplyOrderFeesResult = {
 };
 
 export type ApplyOrderFeesOptions = {
-  /** Sync incremental: só BTs e encomendas desde esta data. */
+  /** Sync incremental: só BTs e orders desde esta data. */
   since?: Date | null;
 };
 
 /**
- * Taxa real de uma encomenda via `Order.transactions.fees` (1 query).
+ * Taxa real de uma order via `Order.transactions.fees` (1 query).
  * Fallback estimado se ainda não houver fees (gateway externo / captura pendente).
  * Pensado para webhooks — sem varrer balance transactions.
  */
@@ -345,7 +345,7 @@ export async function applyOrderFeesFromTransactions(
 
 /**
  * Aplica taxas reais (balance transactions) ou estimadas (fallback) às
- * encomendas da loja. Com `since`, só processa o delta (sync rápida).
+ * orders da loja. Com `since`, só processa o delta (sync rápida).
  */
 export async function applyOrderFeesFromShopify(
   store: StoreDoc,

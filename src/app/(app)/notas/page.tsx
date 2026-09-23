@@ -10,9 +10,9 @@ import { formatDateInput } from "@/lib/period";
 import { DailyNoteForm } from "./daily-note-form";
 import { DailyReportPanel } from "@/components/dashboard/daily-report-panel";
 import { ShopifyExtraFeesSection } from "@/components/dashboard/shopify-extra-fees-section";
-import { NotasView } from "@/components/notas/notas-view";
+import { NotesView } from "@/components/notas/notas-view";
 
-export const metadata: Metadata = { title: "Notas & Relatórios" };
+export const metadata: Metadata = { title: "Notes & Reports" };
 export const dynamic = "force-dynamic";
 
 const moodLabel: Record<string, string> = {
@@ -21,7 +21,7 @@ const moodLabel: Record<string, string> = {
   neutral: "Normal",
 };
 
-export default async function NotasPage({
+export default async function NotesPage({
   searchParams,
 }: {
   searchParams: Promise<{ store?: string; date?: string }>;
@@ -71,25 +71,25 @@ export default async function NotasPage({
         <h1 className="text-2xl font-semibold tracking-tight">
           {scopeName ? (
             <>
-              Notas · <span data-sensitive>{scopeName}</span>
+              Notes · <span data-sensitive>{scopeName}</span>
             </>
           ) : (
-            "Notas & Relatórios"
+            "Notes & Reports"
           )}
         </h1>
         <p className="text-sm text-muted-foreground">
           {scopeName ? (
-            "Diário de operação desta loja."
+            "This store’s operations log."
           ) : (
             <>
-              Diário de operação — workspace{" "}
+              Operations journal — workspace{" "}
               <span data-sensitive>{user.workspaceName}</span>.
             </>
           )}
         </p>
       </div>
 
-      <NotasView
+      <NotesView
         scopeName={scopeName}
         noteCount={filteredNotes.length}
         relatorio={
@@ -119,7 +119,7 @@ export default async function NotasPage({
             )}
           </>
         }
-        novaNota={
+        novaNote={
           <DailyNoteForm
             canEdit={canEdit}
             defaultDate={today}
@@ -131,7 +131,7 @@ export default async function NotasPage({
         historico={
           filteredNotes.length === 0 ? (
             <p className="p-8 text-center text-sm text-muted-foreground">
-              Ainda não há notas. Regista o primeiro dia em Nova nota.
+              No notes yet. Log the first day under New note.
             </p>
           ) : (
             <ul className="divide-y divide-border">
@@ -144,7 +144,7 @@ export default async function NotasPage({
                     <span className="text-muted-foreground">·</span>
                     <span className="text-muted-foreground" data-sensitive>
                       {n.storeId
-                        ? storeMap.get(String(n.storeId)) ?? "Loja"
+                        ? storeMap.get(String(n.storeId)) ?? "Store"
                         : "Workspace"}
                     </span>
                     {n.didScale && (

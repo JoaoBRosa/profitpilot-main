@@ -156,12 +156,12 @@ export function GoogleAdsStoreLink({
   return (
     <div className={shellCls}>
       {!embedded && (
-        <h3 className="text-sm font-semibold">Google Ads — esta loja</h3>
+        <h3 className="text-sm font-semibold">Google Ads — this store</h3>
       )}
       <p className="mt-1 text-xs text-muted-foreground">
-        Podes ligar várias contas Google Ads à mesma loja. O gasto some no P&amp;L.
+        You can link several Google Ads accounts to the same store. Spend is summed in P&amp;L.
         {googleAccount
-          ? " Já tens pelo menos uma ligada — adiciona outra abaixo."
+          ? " You already have at least one linked — add another below."
           : ""}
       </p>
 
@@ -173,7 +173,7 @@ export function GoogleAdsStoreLink({
       {oauthErr && (
         <p className="mt-3 rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
           {oauthErr === "state"
-            ? "O login Google falhou no regresso (sessão OAuth). Tenta «Autorizar outro Gmail» outra vez e escolhe a conta no ecrã da Google."
+            ? "Google sign-in failed on return (OAuth session). Try “Authorize another Gmail” again and pick the account on Google’s screen."
             : `OAuth falhou: ${oauthErr}`}
         </p>
       )}
@@ -181,8 +181,8 @@ export function GoogleAdsStoreLink({
       {workspaceGoogleLogins.length === 0 ? (
         <div className="mt-3 space-y-3">
           <p className="text-sm text-muted-foreground">
-            Autoriza o Gmail neste workspace — podes usar o mesmo Gmail noutros
-            workspaces; cada um guarda o login à parte.
+            Authorize Gmail in this workspace — you can use the same Gmail in other
+            workspaces; each one stores its own login.
           </p>
           <Link
             href={googleOAuthStart}
@@ -191,12 +191,12 @@ export function GoogleAdsStoreLink({
             Autorizar Gmail (Google Ads)
           </Link>
           <p className="text-xs text-muted-foreground">
-            Também em{" "}
+            Also in{" "}
             <Link
               href="/definicoes#google-ads"
               className="font-medium text-accent underline-offset-2 hover:underline"
             >
-              Definições → Integrações
+              Settings → Integrations
             </Link>
             .
           </p>
@@ -205,12 +205,12 @@ export function GoogleAdsStoreLink({
         <div className="mt-4 space-y-3">
           {!googleAdsApiReady && (
             <p className="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-muted-foreground">
-              O servidor ainda não tem{" "}
+              The server does not have{" "}
               <strong className="font-medium text-foreground">
                 GOOGLE_ADS_DEVELOPER_TOKEN
               </strong>{" "}
-              (Vercel). Podes guardar a conta com o Customer ID abaixo — o sync
-              automático só arranca quando o token estiver configurado. O gasto
+              (Vercel). You can save the account with the Customer ID below — sync
+              only starts automatically once the token is configured. Spend
               manual funciona sempre.
             </p>
           )}
@@ -252,8 +252,8 @@ export function GoogleAdsStoreLink({
                 className={inputCls}
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                BettencourtRosa LLC — precisa disto para listar todos os clientes,
-                não só as contas em que o Gmail é utilizador directo.
+                BettencourtRosa LLC — needed to list every client,
+                not only accounts where this Gmail is a direct user.
               </p>
             </div>
           </div>
@@ -291,7 +291,7 @@ export function GoogleAdsStoreLink({
               API
               {mccId.trim()
                 ? ` (MCC ${formatCid(mccId.trim())})`
-                : ""}. Não vês a conta? Usa{" "}
+                : ""}. Don’t see the account? Use{" "}
               <button
                 type="button"
                 onClick={() => setManualMode(true)}
@@ -299,7 +299,7 @@ export function GoogleAdsStoreLink({
               >
                 Customer ID manual
               </button>
-              . Confirma que o Gmail seleccionado é o do canto superior direito
+              . Confirm the selected Gmail is the one in the top-right
               do Google Ads.
             </p>
           )}
@@ -320,7 +320,7 @@ export function GoogleAdsStoreLink({
                   onChange={(e) => setSelectedId(e.target.value)}
                   className={inputCls}
                 >
-                  <option value="">Escolhe uma conta…</option>
+                  <option value="">Pick an account…</option>
                   {discovered.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name} ({formatCid(a.id)}) · {a.currency}
@@ -347,7 +347,7 @@ export function GoogleAdsStoreLink({
                 disabled={pending || !selectedId}
                 className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
               >
-                {pending ? "A ligar…" : "Ligar esta conta à loja"}
+                {pending ? "A ligar…" : "Link this account to the store"}
               </button>
             </form>
           )}
@@ -360,7 +360,7 @@ export function GoogleAdsStoreLink({
                   onClick={() => setManualMode(false)}
                   className="text-xs text-accent underline-offset-2 hover:underline"
                 >
-                  Voltar à lista de contas
+                  Back to the account list
                 </button>
               )}
               <form action={action} className="space-y-3">
@@ -369,7 +369,7 @@ export function GoogleAdsStoreLink({
                 <input type="hidden" name="googleCredentialId" value={credentialId} />
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Customer ID (10 dígitos)
+                    Customer ID (10 digits)
                   </label>
                   <input
                     name="externalAccountId"
@@ -379,7 +379,7 @@ export function GoogleAdsStoreLink({
                     className={inputCls}
                   />
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Número no canto superior direito do Google Ads (ex:{" "}
+                    Number in the top-right of Google Ads (e.g.{" "}
                     962-828-5107).
                   </p>
                 </div>
@@ -396,8 +396,8 @@ export function GoogleAdsStoreLink({
                     className={inputCls}
                   />
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Customer ID da MCC BettencourtRosa (307-150-8958), não o da
-                    loja. Sem isto a API não lê clientes só visíveis na árvore da
+                    MCC Customer ID for BettencourtRosa (307-150-8958), not the
+                    store’s. Without this the API cannot read clients only visible in the
                     MCC.
                   </p>
                 </div>
@@ -412,7 +412,7 @@ export function GoogleAdsStoreLink({
                   disabled={pending}
                   className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-60"
                 >
-                  {pending ? "A ligar…" : "Ligar com ID manual"}
+                  {pending ? "A ligar…" : "Connect com ID manual"}
                 </button>
               </form>
             </div>

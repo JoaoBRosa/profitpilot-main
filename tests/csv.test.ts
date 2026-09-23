@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildCsv, csvEscape } from "../src/lib/csv.ts";
 
 describe("csvEscape", () => {
-  it("envolve valores com vírgulas", () => {
+  it("wraps values that contain commas", () => {
     assert.equal(csvEscape("a,b"), '"a,b"');
   });
 
@@ -13,10 +13,10 @@ describe("csvEscape", () => {
 });
 
 describe("buildCsv", () => {
-  it("gera cabeçalho e linhas com BOM UTF-8", () => {
-    const csv = buildCsv(["Nome", "Valor"], [["Produto A", 10]]);
+  it("builds a header and rows with a UTF-8 BOM", () => {
+    const csv = buildCsv(["Name", "Valor"], [["Produto A", 10]]);
     assert.ok(csv.startsWith("\uFEFF"));
-    assert.ok(csv.includes("Nome,Valor"));
+    assert.ok(csv.includes("Name,Valor"));
     assert.ok(csv.includes("Produto A,10"));
   });
 });

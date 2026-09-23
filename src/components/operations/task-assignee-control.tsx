@@ -61,9 +61,9 @@ export function TaskAssigneeControl({
           "max-w-full truncate rounded border border-border bg-background px-2 py-1 text-xs",
           className,
         )}
-        aria-label="Responsável"
+        aria-label="Assignee"
       >
-        <option value="">Sem responsável</option>
+        <option value="">Unassigned</option>
         {members.map((m) => (
           <option key={m.userId} value={m.userId}>
             {m.isSelf ? `${m.name} (tu)` : m.name}

@@ -23,7 +23,7 @@ async function fetchTreasury(storeId: string | null): Promise<WorkspaceTreasury>
     ? `/api/metrics/treasury?store=${encodeURIComponent(storeId)}`
     : "/api/metrics/treasury";
   const res = await fetch(withLiveFreshParam(url), { cache: "no-store" });
-  if (!res.ok) throw new Error("Falha ao carregar tesouraria.");
+  if (!res.ok) throw new Error("Failed to load cash.");
   return res.json();
 }
 
@@ -101,7 +101,7 @@ export function TreasuryClient() {
     ? scopeStore
       ? [
           {
-            label: "Saldo em conta",
+            label: "Account balance",
             value: scopeStore.cashOnHandFmt,
             title: scopeStore.cashOnHandTitle,
           },
@@ -118,14 +118,14 @@ export function TreasuryClient() {
             title: scopeStore.receivedFmt,
           },
           {
-            label: "Saídas (COGS+ads)",
+            label: "Outflows (COGS+ads)",
             value: scopeStore.outflowsTotalFmt,
             title: scopeStore.outflowsTotalFmt,
           },
         ]
       : [
           {
-            label: "Saldo em conta",
+            label: "Account balance",
             value: data!.totals.cashOnHandFmt,
             title: data!.totals.cashOnHandTitle,
           },
@@ -140,7 +140,7 @@ export function TreasuryClient() {
             title: data!.totals.receivedFmt,
           },
           {
-            label: "Saídas",
+            label: "Outflows",
             value: data!.totals.outflowsTotalFmt,
             title: data!.totals.outflowsTotalFmt,
           },
@@ -170,15 +170,15 @@ export function TreasuryClient() {
             {scopeStore ? (
               <Sensitive as="span">{scopeStore.storeName}</Sensitive>
             ) : (
-              "Tesouraria"
+              "Cash"
             )}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Caixa real — o que tens, o que vem e o que já recebeste.
+            Real cash — what you have, what’s coming, and what already landed.
             {scopeStore?.startingBalanceDate && (
               <>
                 {" "}
-                Saldo inicial desde{" "}
+                Starting balance desde{" "}
                 {new Date(scopeStore.startingBalanceDate).toLocaleDateString(
                   "pt-PT",
                 )}
@@ -194,21 +194,21 @@ export function TreasuryClient() {
             className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
           >
             <Wallet className="h-4 w-4" />
-            Capital no negócio
+            Capital in the business
           </ScopeLink>
           <ScopeLink
             href="/definicoes"
             className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
           >
             <Settings className="h-4 w-4" />
-            Saldo inicial
+            Starting balance
           </ScopeLink>
         </div>
       </div>
 
       {isError && (
         <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-          Não foi possível carregar a tesouraria. A tentar novamente…
+          Couldn’t load cash. Retrying…
         </p>
       )}
 
@@ -216,7 +216,7 @@ export function TreasuryClient() {
         <div className="rounded-lg border border-warning/40 bg-warning/10 p-4">
           <p className="flex items-center gap-2 text-sm font-medium text-warning">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            Dados Shopify incompletos — sincroniza a loja
+            Incomplete Shopify data — sync the store
           </p>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             {payoutErrors.map((s) => (
@@ -246,9 +246,9 @@ export function TreasuryClient() {
       ) : !data || data.stores.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-surface p-12 text-center">
           <Wallet className="h-8 w-8 text-muted-foreground" />
-          <p className="mt-3 text-sm font-medium">Sem lojas ligadas.</p>
+          <p className="mt-3 text-sm font-medium">No stores linked.</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Adiciona uma loja e sincroniza para ver a tesouraria.
+            Add a store and sync to see cash.
           </p>
         </div>
       ) : (
@@ -272,22 +272,22 @@ export function TreasuryClient() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Saldo em conta = saldo inicial + recebido − COGS − envio − ad spend
-            (desde o início da loja). Não inclui vendas Shopify ainda por pagar.
-            «A receber» = por pagar na Shopify + payouts agendados/a caminho.
+            Account balance = starting balance + received − COGS − shipping − ad spend
+            (from the store’s start). Does not include unpaid Shopify sales.
+            “Receivable” = unpaid on Shopify + scheduled/on-the-way payouts.
           </p>
 
           <div className="rounded-lg border border-border bg-surface">
             <div className="border-b border-border p-5">
               <h2 className="text-lg font-semibold">Recebido, por dia</h2>
               <p className="text-sm text-muted-foreground">
-                Payouts já na conta — atualiza após sincronizar a loja.
+                Payouts already in the account — updates after you sync the store.
               </p>
             </div>
             <IncomingTimeline
               lines={receivedLines}
               currency={currency}
-              emptyLabel="Ainda sem payouts recebidos neste período."
+              emptyLabel="No payouts received in this period yet."
             />
           </div>
 
@@ -298,37 +298,37 @@ export function TreasuryClient() {
                 <span className="font-medium text-foreground">Payout agendado</span>{" "}
                 = data prevista na conta.{" "}
                 <span className="font-medium text-foreground">
-                  Vendas por liquidar
+                  Unsettled sales
                 </span>{" "}
-                = vendas desse dia ainda sem payout (inclui fim de semana — a
-                Shopify paga em dias úteis). Estas linhas são o detalhe do
-                saldo «por pagar», não somam por cima do total «A receber».
+                = that day’s sales still without a payout (includes weekends —
+                Shopify pays on business days). These rows are the detail of the
+                unpaid balance; they do not add on top of “Receivable”.
               </p>
             </div>
             <IncomingTimeline
               lines={incomingLines}
               currency={currency}
-              emptyLabel="Nada a caminho. Sincroniza a loja para atualizar."
+              emptyLabel="Nothing on the way. Sync the store to refresh."
             />
           </div>
 
           {!scopeStore && (
             <div className="rounded-lg border border-border bg-surface">
               <div className="border-b border-border p-5">
-                <h2 className="text-lg font-semibold">Por loja</h2>
+                <h2 className="text-lg font-semibold">By store</h2>
                 <p className="text-sm text-muted-foreground">
-                  Resumo de caixa por loja.
+                  Cash summary per store.
                 </p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-sm">
                   <thead>
                     <tr className="text-left text-xs font-medium text-muted-foreground">
-                      <th className="px-5 py-3">Loja</th>
+                      <th className="px-5 py-3">Store</th>
                 <th className="px-5 py-3 text-right">Por liquidar</th>
                 <th className="px-5 py-3 text-right">Agendado</th>
                       <th className="px-5 py-3 text-right">Recebido</th>
-                      <th className="px-5 py-3 text-right">Saídas</th>
+                      <th className="px-5 py-3 text-right">Outflows</th>
                       <th className="px-5 py-3 text-right">Em conta</th>
                     </tr>
                   </thead>

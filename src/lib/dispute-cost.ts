@@ -23,7 +23,7 @@ export function disputeCountsAsCost(status?: string | null): boolean {
 
 /**
  * Chargeback efectivo: montante da disputa menos reembolso já reflectido
- * na encomenda (evita dupla contagem quando a Shopify depois marca refund).
+ * na order (evita dupla contagem quando a Shopify depois marca refund).
  */
 export function effectiveChargebackAmount(
   disputeAmount: number,

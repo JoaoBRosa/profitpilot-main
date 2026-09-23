@@ -130,7 +130,7 @@ function buildStats(
   };
 }
 
-/** Lista de encomendas da loja no período (mais recentes primeiro). */
+/** Lista de orders da loja no período (mais recentes primeiro). */
 export async function listStoreOrders(
   user: Pick<CurrentUser, "workspaceId" | "storeAccess">,
   storeId: string,
@@ -216,7 +216,7 @@ export type OrderExportRow = {
   refunded: number;
 };
 
-/** Encomendas para exportação CSV (até 5000). */
+/** Orders para exportação CSV (até 5000). */
 export async function listStoreOrdersForExport(
   user: Pick<CurrentUser, "workspaceId" | "storeAccess">,
   storeId: string,
@@ -275,7 +275,7 @@ export async function listStoreOrdersForExport(
   };
 }
 
-/** Encomendas com reembolso no período + refund rate agregado. */
+/** Orders com reembolso no período + refund rate agregado. */
 export async function listStoreRefunds(
   user: Pick<CurrentUser, "workspaceId" | "storeAccess">,
   storeId: string,
@@ -371,7 +371,7 @@ export type RefundExportRow = {
   profit: number;
 };
 
-/** Reembolsos para exportação CSV (até 5000). */
+/** Refunds para exportação CSV (até 5000). */
 export async function listStoreRefundsForExport(
   user: Pick<CurrentUser, "workspaceId" | "storeAccess">,
   storeId: string,

@@ -13,7 +13,7 @@ const LineItemSchema = new Schema(
   { _id: false },
 );
 
-/** Reembolso emitido na Shopify (data de emissão, não da encomenda). */
+/** Refund emitido na Shopify (data de emissão, não da order). */
 const RefundLineSchema = new Schema(
   {
     shopifyId: { type: String, required: true },
@@ -47,7 +47,7 @@ const OrderSchema = new Schema(
     /** displayFulfillmentStatus Shopify (normalizado). */
     fulfillmentStatus: { type: String, trim: true, default: null, index: true },
 
-    /** cancelledAt da Shopify — sync reverte COGS/taxa UE se cancelada sem envio. */
+    /** cancelledAt da Shopify — sync reverte COGS/taxa UE se cancelada without shipment. */
     cancelledAt: { type: Date, default: null, index: true },
 
     // Valores monetários (na moeda da loja).
@@ -72,7 +72,7 @@ const OrderSchema = new Schema(
     /** Gateway da transação de pagamento (ex. shopify_payments, stripe). */
     paymentGateway: { type: String, trim: true, default: null, index: true },
 
-    /** COGS manual por encomenda (modo «order»), na moeda base do workspace. */
+    /** COGS manual por order (modo «order»), na moeda base do workspace. */
     manualCogs: { type: Number, default: null },
     manualCogsInputAmount: { type: Number, default: null },
     manualCogsInputCurrency: { type: String, default: null },
@@ -92,7 +92,7 @@ const OrderSchema = new Schema(
     /** País de envio ISO2 (Shopify shippingAddress.countryCodeV2). */
     shippingCountryCode: { type: String, trim: true, default: null, index: true },
 
-    /** Reembolsos parciais/totais com data de emissão (Shopify refunds). */
+    /** Refunds parciais/totais com data de emissão (Shopify refunds). */
     refundLines: { type: [RefundLineSchema], default: [] },
 
     lineItems: { type: [LineItemSchema], default: [] },

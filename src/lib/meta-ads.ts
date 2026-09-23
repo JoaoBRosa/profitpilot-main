@@ -3,7 +3,7 @@
  * @see https://developers.facebook.com/docs/marketing-api/insights
  * @see https://developers.facebook.com/docs/marketing-api/reference/ad-account
  *
- * Permissão necessária: `ads_read` (token de utilizador ou System User do Business Manager).
+ * Permissão necessária: `ads_read` (token de user ou System User do Business Manager).
  */
 
 import {
@@ -49,16 +49,16 @@ export class MetaApiError extends Error {
 }
 
 function formatMetaErrorMessage(error: MetaErrorBody): string {
-  const base = error.message ?? "Erro da Meta Marketing API";
+  const base = error.message ?? "Meta Marketing API error";
   switch (error.code) {
     case 190:
-      return `Token inválido ou expirado — gera um novo no Business Manager (System User com ads_read). Detalhe: ${base}`;
+      return `Invalid or expired token — create a new one in Business Manager (System User with ads_read). Detail: ${base}`;
     case 200:
-      return `Sem permissão nesta ad account — confirma ads_read e que o System User tem acesso à conta. Detalhe: ${base}`;
+      return `No permission on this ad account — confirm ads_read and that the System User can access the account. Detail: ${base}`;
     case 100:
-      return `Pedido inválido — verifica o ID da conta (act_…). Detalhe: ${base}`;
+      return `Invalid request — check the account ID (act_…). Detail: ${base}`;
     case 17:
-      return `Limite de pedidos da Meta API — tenta de novo dentro de alguns minutos.`;
+      return `Meta API request limit — try again in a few minutes.`;
     default:
       return base;
   }
@@ -68,7 +68,7 @@ export function normalizeActId(id: string): string {
   const t = id.trim();
   if (t.startsWith("act_")) return t;
   const digits = t.replace(/\D/g, "");
-  if (!digits) throw new MetaApiError({ message: "ID de ad account inválido.", code: 100 });
+  if (!digits) throw new MetaApiError({ message: "Invalid ad account ID.", code: 100 });
   return `act_${digits}`;
 }
 
@@ -123,7 +123,7 @@ export async function listMetaAdAccounts(
     byId.set(id, {
       id,
       accountId: row.account_id,
-      name: row.name?.trim() || `Conta ${row.account_id}`,
+      name: row.name?.trim() || `Account ${row.account_id}`,
       currency: row.currency ?? "USD",
       accountStatus: row.account_status ?? 0,
     });
@@ -223,7 +223,7 @@ export async function listMetaAdAccounts(
   if (!accounts.length) {
     throw new MetaApiError({
       message:
-        "Nenhuma ad account encontrada. Confirma ads_read, que o convite foi aceite no Business Manager, e que o login Meta é o mesmo que recebeu o acesso.",
+        "No ad account found. Confirm ads_read, that the invite was accepted in Business Manager, and that the Meta login is the one that received access.",
       code: 200,
     });
   }
@@ -254,7 +254,7 @@ export async function verifyMetaAdAccountAccess(
 
 /**
  * Gasto da conta num único dia (time_range since=until).
- * Moeda devolvida em account_currency (conversão para base na camada de ad spend).
+ * Currency devolvida em account_currency (conversão para base na camada de ad spend).
  */
 export async function fetchMetaAdSpendForDay(
   accessToken: string,
@@ -562,7 +562,7 @@ function buildMetaCampaignInsightRows(
       conversionValue: m.conversionValue,
       currency: m.currency,
       status: "ACTIVE",
-      statusLabel: "Activa",
+      statusLabel: "Active",
     });
   }
 
@@ -606,7 +606,7 @@ export async function fetchMetaLiveCampaigns(
       adAccountId: actId,
       adAccountName: actId,
       status: row.status ?? "ACTIVE",
-      statusLabel: row.statusLabel ?? "Activa",
+      statusLabel: row.statusLabel ?? "Active",
       spend: row.spend,
       impressions: row.impressions,
       clicks: row.clicks,

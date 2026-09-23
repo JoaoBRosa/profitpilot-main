@@ -45,10 +45,10 @@ export function profitWindowNote(
   refundWindowDays: number,
 ): string {
   if (status === "consolidated") {
-    return `Lucro consolidado — todos os dias têm mais de ${refundWindowDays} dias (janela de refunds fechada).`;
+    return `Consolidated profit — every day is older than ${refundWindowDays} days (refund window closed).`;
   }
   if (status === "mixed") {
-    return `Período misto — dias recentes (≤ ${refundWindowDays} dias) são provisórios; podem surgir reembolsos atrasados.`;
+    return `Mixed period — recent days (≤ ${refundWindowDays} days) are provisional; late refunds can still appear.`;
   }
-  return `Lucro provisório — período dentro da janela de ${refundWindowDays} dias; reembolsos ainda podem alterar o resultado.`;
+  return `Provisional profit — period is inside the ${refundWindowDays}-day window; refunds can still change the result.`;
 }

@@ -35,7 +35,7 @@ export function encrypt(plaintext: string): string {
 export function decrypt(payload: string): string {
   const [ivB64, tagB64, dataB64] = payload.split(".");
   if (!ivB64 || !tagB64 || !dataB64) {
-    throw new Error("Payload encriptado inválido.");
+    throw new Error("Invalid encrypted payload.");
   }
   const decipher = createDecipheriv(
     "aes-256-gcm",

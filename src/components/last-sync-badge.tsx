@@ -5,7 +5,7 @@ import { formatLastSyncLabel } from "@/lib/format-last-sync-label";
 export function LastSyncBadge({
   lastSyncedAt,
   fetching = false,
-  emptyLabel = "Sem sync registado",
+  emptyLabel = "No sync recorded",
 }: {
   lastSyncedAt?: string | null;
   fetching?: boolean;
@@ -26,7 +26,7 @@ export function LastSyncBadge({
         <span className="relative inline-flex h-2 w-2 rounded-full bg-positive" />
       </span>
       <span className="tabular-nums">
-        {label ? `Último sync: ${label}` : emptyLabel}
+        {label ? `Last sync: ${label}` : emptyLabel}
       </span>
     </div>
   );

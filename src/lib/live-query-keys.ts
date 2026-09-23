@@ -1,4 +1,4 @@
-/** Prefixos de queryKey actualizados ao voltar à app (PWA / mudança de janela). */
+/** Prefixos de queryKey updatesdos ao voltar à app (PWA / mudança de janela). */
 export const LIVE_QUERY_PREFIXES = new Set([
   "metrics-summary",
   "dashboard-summary",

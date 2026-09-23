@@ -34,7 +34,7 @@ const SyncStateSchema = new Schema(
     productCursor: { type: String, default: null },
     /** Índice na lista ordenada de variantes vendidas (sync COGS em lotes). */
     productRefreshOffset: { type: Number, default: 0 },
-    /** Variantes das encomendas novas desta sync (deduplicadas) — só sync incremental UI. */
+    /** Variantes das orders novas desta sync (deduplicadas) — só sync incremental UI. */
     pendingCostVariantIds: { type: [String], default: [] },
     /** Offset no lote de pendingCostVariantIds (sync incremental UI). */
     pendingCostVariantOffset: { type: Number, default: 0 },
@@ -57,7 +57,7 @@ const SyncStateSchema = new Schema(
     resultSummary: { type: String, default: null },
     startedAt: { type: Date, default: null },
     updatedAt: { type: Date, default: null },
-    /** Reimportação total de encomendas (mantém COGS/ads). */
+    /** Reimportação total de orders (mantém COGS/ads). */
     fullOrderResync: { type: Boolean, default: false },
     ordersResyncManualCogs: { type: Schema.Types.Mixed, default: null },
   },
@@ -99,7 +99,7 @@ const StoreSchema = new Schema(
     /** Avisar N dias antes do fim do ciclo / início agendado. */
     collectionReminderDaysBefore: { type: Number, default: 2, min: 0, max: 14 },
     currency: { type: String, default: "EUR" },
-    /** Como o COGS é preenchido nesta loja. */
+    /** Como o COGS é preenchido on this store. */
     cogsMode: {
       type: String,
       enum: ["shopify", "variant", "order", "day", "percent"],
@@ -109,7 +109,7 @@ const StoreSchema = new Schema(
     cogsPercent: { type: Number, default: null, min: 0, max: 100 },
     /** Portes grátis ao cliente — ignora o valor de envio vindo da Shopify (fica sempre 0). */
     freeShipping: { type: Boolean, default: false },
-    /** Moeda usada na entrada manual de COGS (USD ou EUR). */
+    /** Currency usada na entrada manual de COGS (USD ou EUR). */
     cogsInputCurrency: {
       type: String,
       enum: ["EUR", "USD"],
@@ -121,14 +121,14 @@ const StoreSchema = new Schema(
     scopes: { type: [String], default: [] },
     importStartDate: { type: Date },
     feeConfig: { type: FeeConfigSchema, default: () => ({}) },
-    /** Histórico de taxas — cada entrada vale a partir de `effectiveFromKey`. */
+    /** History de taxas — cada entrada vale a partir de `effectiveFromKey`. */
     feeSchedule: { type: [FeeScheduleEntrySchema], default: [] },
-    // Tesouraria (por loja): saldo inicial conhecido numa data, ponto de partida
-    // para o "tenho € ou não?" desta loja.
+    // Cash (por loja): saldo inicial conhecido numa data, ponto de partida
+    // para o "do I have cash or not?" desta loja.
     startingBalance: { type: Number, default: 0 },
     startingBalanceDate: { type: Date },
     /**
-     * Gateway externo (Multibanco, PayPal, etc.): dias úteis após cada encomenda
+     * Gateway externo (Multibanco, PayPal, etc.): dias úteis após cada order
      * paga até o dinheiro cair na conta. null/0 = não projectar (só Shopify Payments).
      */
     externalGatewayPayoutBusinessDays: {
@@ -147,7 +147,7 @@ const StoreSchema = new Schema(
     // Saldo atual do Shopify Payments (ainda por pagar).
     paymentsBalance: { type: Number, default: 0 },
     paymentsBalanceUpdatedAt: { type: Date },
-    /** Moeda de payout Shopify Payments (ex. USD numa loja EUR). */
+    /** Currency de payout Shopify Payments (ex. USD numa loja EUR). */
     paymentsPayoutCurrency: { type: String, default: null },
     // Erro específico do sync de payouts (ex.: falta de scope).
     payoutsError: { type: String, default: null },
@@ -158,7 +158,7 @@ const StoreSchema = new Schema(
     analyticsSessionCountries: { type: [String], default: [] },
     /**
      * A partir deste dia (YYYY-MM-DD, fuso da loja) o COGS é manual por dia.
-     * Dias anteriores mantêm o COGS automático já registado nas encomendas.
+     * Dias anteriores mantêm o COGS automático já recorded nas orders.
      */
     cogsDayFromKey: { type: String, default: null },
     /** Modo antes do corte multi-país (para ler histórico automático). */
@@ -169,7 +169,7 @@ const StoreSchema = new Schema(
     sessionMetricsQueryVersion: { type: Number, default: 1 },
     // Fuso IANA da loja (ex. Europe/Brussels) — dias de revenue/orders alinhados com Shopify.
     ianaTimezone: { type: String, default: null },
-    // Origem do fuso: "shopify" (auto, sobrescrito no sync) ou "manual" (override do utilizador).
+    // Origem do fuso: "shopify" (auto, sobrescrito no sync) ou "manual" (override do user).
     timezoneSource: {
       type: String,
       enum: ["shopify", "manual"],

@@ -47,7 +47,7 @@ function DayCogsRowForm({
         <td className="px-4 py-3 tabular-nums">{row.label}</td>
         <td className="px-4 py-3 text-right">—</td>
         <td className="px-4 py-3 text-right">—</td>
-        <td className="px-4 py-3 text-xs">Sem vendas</td>
+        <td className="px-4 py-3 text-xs">No sales</td>
       </tr>
     );
   }
@@ -59,7 +59,7 @@ function DayCogsRowForm({
       <td className="px-4 py-3">
         <p className="font-medium tabular-nums">{row.label}</p>
         {row.isYesterday && (
-          <span className="text-xs text-muted-foreground">Ontem</span>
+          <span className="text-xs text-muted-foreground">Yesterday</span>
         )}
       </td>
       <td className="px-4 py-3 text-right tabular-nums">
@@ -98,7 +98,7 @@ function DayCogsRowForm({
             disabled={saving}
             className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
           >
-            {saving ? "…" : "Guardar"}
+            {saving ? "…" : "Save"}
           </button>
           {saveState.ok && <Check className="h-4 w-4 text-positive" />}
           {saveState.error && (
@@ -142,8 +142,8 @@ export function DayCogsPanel({
         </p>
         {missingCount > 0 && (
           <p className="mt-2 text-sm text-warning">
-            {missingCount} dia{missingCount === 1 ? "" : "s"} com vendas sem COGS
-            registado.
+            {missingCount} day{missingCount === 1 ? "" : "s"} with sales and no COGS
+            recorded.
           </p>
         )}
       </div>
@@ -151,7 +151,7 @@ export function DayCogsPanel({
         <table className="w-full min-w-[680px] text-sm">
           <thead className="sticky top-0 bg-surface">
             <tr className="text-left text-xs font-medium text-muted-foreground">
-              <th className="px-4 py-3">Dia</th>
+              <th className="px-4 py-3">Day</th>
               <th className="px-4 py-3 text-right">COGS ({baseCurrency})</th>
               <th className="px-4 py-3 text-right">Entrada</th>
               <th className="px-4 py-3">Registar</th>

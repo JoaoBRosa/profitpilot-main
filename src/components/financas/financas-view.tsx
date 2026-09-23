@@ -28,12 +28,12 @@ export function FinancasView({
   otherIncome: ReactNode;
 }) {
   const tabs: PageTab[] = [
-    { id: "resumo", label: "Resumo" },
+    { id: "resumo", label: "Overview" },
     ...(hasStoreCash ? [{ id: "caixa", label: "Caixa" }] : []),
-    ...(hasStoreTable ? [{ id: "lojas", label: "Por loja" }] : []),
+    ...(hasStoreTable ? [{ id: "lojas", label: "By store" }] : []),
     {
       id: "despesas",
-      label: "Despesas",
+      label: "Expenses",
       badge:
         expenseCount > 0 ? (
           <span className="rounded-md border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -43,7 +43,7 @@ export function FinancasView({
     },
     {
       id: "outras-receitas",
-      label: "Outras receitas",
+      label: "Other income",
       badge:
         otherIncomeCount > 0 ? (
           <span className="rounded-md border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -61,7 +61,7 @@ export function FinancasView({
         tabs={tabs}
         active={tab}
         onChange={setTab}
-        ariaLabel="Secções de finanças"
+        ariaLabel="Finance sections"
       />
 
       {tab === "resumo" && <PageTabCard>{resumo}</PageTabCard>}

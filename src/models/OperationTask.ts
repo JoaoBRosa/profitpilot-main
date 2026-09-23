@@ -27,7 +27,7 @@ const OperationTaskSchema = new Schema(
     position: { type: Number, default: 0 },
     /** Lembrete / prazo (opcional). */
     dueDate: { type: Date, default: null },
-    /** Responsável (membro activo do workspace). */
+    /** Assignee (membro activo do workspace). */
     assigneeId: {
       type: Schema.Types.ObjectId,
       ref: "User",

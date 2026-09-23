@@ -53,7 +53,7 @@ export type AdSpendStoreView = {
   adAccounts: AdAccountRow[];
   workspaceGoogleLogins: WorkspaceGoogleLogin[];
   googleAdsApiReady: boolean;
-  /** Sync automático API pausado (quota) — usar botão «Actualizar». */
+  /** Sync automático API pausado (quota) — usar botão «Refresh». */
   adApiQuotaPaused: boolean;
   collections: TestCollectionView[];
   stores: AdSpendStoreOption[];

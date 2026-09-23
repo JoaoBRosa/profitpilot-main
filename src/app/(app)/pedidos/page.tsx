@@ -8,10 +8,10 @@ import { listStoreOrders } from "@/lib/orders";
 import { scopeQueryFromInput } from "@/lib/scope-query";
 import { CollapsibleSection } from "@/components/collapsible-section";
 
-export const metadata: Metadata = { title: "Pedidos" };
+export const metadata: Metadata = { title: "Orders" };
 export const dynamic = "force-dynamic";
 
-export default async function PedidosPage({
+export default async function OrdersPage({
   searchParams,
 }: {
   searchParams: Promise<{
@@ -35,10 +35,10 @@ export default async function PedidosPage({
   );
 
   const kpis = [
-    { label: "Encomendas", value: String(stats.count) },
-    { label: "Receita", value: stats.revenueFmt },
+    { label: "Orders", value: String(stats.count) },
+    { label: "Revenue", value: stats.revenueFmt },
     { label: "AOV", value: stats.aovFmt },
-    { label: "Reembolsos", value: stats.refundedFmt },
+    { label: "Refunds", value: stats.refundedFmt },
   ];
 
   const scopeQs = scopeQueryFromInput({
@@ -57,10 +57,10 @@ export default async function PedidosPage({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
         <h1 className="text-2xl font-semibold tracking-tight">
-          Pedidos · <span data-sensitive>{storeName || "Loja"}</span>
+          Orders · <span data-sensitive>{storeName || "Store"}</span>
         </h1>
         <p className="text-sm text-muted-foreground">
-          Encomendas no período · {periodLabel}
+          Orders in the period · {periodLabel}
         </p>
         </div>
         <ExportFormatLinks href={exportHref} />
@@ -85,15 +85,15 @@ export default async function PedidosPage({
       {rows.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-surface p-12 text-center">
           <ShoppingBag className="h-8 w-8 text-muted-foreground" />
-          <p className="mt-3 text-sm font-medium">Sem encomendas no período.</p>
+          <p className="mt-3 text-sm font-medium">No orders in the period.</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Altera o período no topo ou sincroniza a loja.
+            Change the period at the top or sync the store.
           </p>
         </div>
       ) : (
         <CollapsibleSection
-          title="Lista de pedidos"
-          description={`${rows.length} encomendas no período.`}
+          title="Order list"
+          description={`${rows.length} orders in the period.`}
           badge={
             <span className="rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
               {rows.length}
@@ -108,10 +108,10 @@ export default async function PedidosPage({
                 <tr className="text-left text-xs font-medium text-muted-foreground">
                   <th className="px-5 py-3">Pedido</th>
                   <th className="px-5 py-3">Data</th>
-                  <th className="px-5 py-3">Estado</th>
-                  <th className="px-5 py-3 text-right">Receita</th>
-                  <th className="px-5 py-3 text-right">Lucro</th>
-                  <th className="px-5 py-3 text-right">Reembolso</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">Revenue</th>
+                  <th className="px-5 py-3 text-right">Profit</th>
+                  <th className="px-5 py-3 text-right">Refund</th>
                 </tr>
               </thead>
               <tbody>
@@ -169,13 +169,13 @@ export default async function PedidosPage({
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
                   <div>
-                    <p className="text-xs text-muted-foreground">Receita</p>
+                    <p className="text-xs text-muted-foreground">Revenue</p>
                     <p className="tabular-nums" data-sensitive>
                       {o.revenueFmt}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Lucro</p>
+                    <p className="text-xs text-muted-foreground">Profit</p>
                     <p
                       className={`tabular-nums ${o.positive ? "text-positive" : "text-negative"}`}
                       data-sensitive
@@ -184,7 +184,7 @@ export default async function PedidosPage({
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Reembolso</p>
+                    <p className="text-xs text-muted-foreground">Refund</p>
                     <p
                       className={`tabular-nums ${o.hasRefund ? "text-negative" : ""}`}
                       data-sensitive

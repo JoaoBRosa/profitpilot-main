@@ -17,8 +17,8 @@ const REVENUE_FILTERS: {
   label: string;
 }[] = [
   { id: "all", label: "Todas" },
-  { id: "with_rev", label: "Com REV" },
-  { id: "no_sales", label: "Sem vendas" },
+  { id: "with_rev", label: "With REV" },
+  { id: "no_sales", label: "No sales" },
 ];
 
 function filterCollections(
@@ -39,7 +39,7 @@ async function fetchCollectionRoas(
   q.set("store", storeId);
   if (refresh) q.set("refresh", "1");
   const res = await fetch(`/api/collections/roas?${q}`, { cache: "no-store" });
-  if (!res.ok) throw new Error("Falha ao carregar ROAS por coleção.");
+  if (!res.ok) throw new Error("Failed to load ROAS by collection.");
   return res.json();
 }
 
@@ -166,7 +166,7 @@ function CollectionRoasCard({ row }: { row: CollectionRoasRow }) {
       {open && (
         <div className="border-t border-border bg-muted/20 px-4 py-3 sm:px-5">
           <p className="mb-2 text-xs font-medium text-muted-foreground">
-            Campanhas com este destino ({row.campaigns.length})
+            Campaigns with this destination ({row.campaigns.length})
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
@@ -320,7 +320,7 @@ function ProductRoasCard({ row }: { row: ProductRoasRow }) {
       {open && (
         <div className="border-t border-border bg-muted/20 px-4 py-3 sm:px-5">
           <p className="mb-2 text-xs font-medium text-muted-foreground">
-            Campanhas com este destino ({row.campaigns.length})
+            Campaigns with this destination ({row.campaigns.length})
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
@@ -459,7 +459,7 @@ export function ColecoesRoasClient({ storeId }: { storeId: string }) {
     router.replace(`${pathname}?${q}`);
   }
 
-  const storeName = data?.storeName || "Loja";
+  const storeName = data?.storeName || "Store";
   const quick5 = !hasCustomRange && activePreset === "5d";
   const quick7 = !hasCustomRange && activePreset === "7d";
 
@@ -468,14 +468,14 @@ export function ColecoesRoasClient({ storeId }: { storeId: string }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            ROAS por coleção
+            ROAS by collection
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             <Sensitive>{storeName}</Sensitive>
             {" — "}
-            URL de destino das ads → coleção Shopify. ROAS real = REV ÷ spend.
-            Seletor de datas no topo ou atalhos 5/7. Briefing EN da loja no
-            fundo (todas as coleções juntas).
+            Ad destination URL → Shopify collection. Real ROAS = REV ÷ spend.
+            Date selector at the top or 5/7 shortcuts. EN store briefing at the
+            bottom (all collections together).
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -511,17 +511,17 @@ export function ColecoesRoasClient({ storeId }: { storeId: string }) {
             disabled={isFetching || autoSyncing}
             className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted/50 hover:text-foreground disabled:opacity-50"
           >
-            {autoSyncing ? "A sincronizar…" : isFetching ? "A actualizar…" : "Actualizar URLs"}
+            {autoSyncing ? "Syncing…" : isFetching ? "Updating…" : "Refresh URLs"}
           </button>
         </div>
       </div>
 
       {isLoading && (
-        <p className="text-sm text-muted-foreground">A carregar…</p>
+        <p className="text-sm text-muted-foreground">Loading…</p>
       )}
       {isError && (
         <p className="text-sm text-muted-foreground">
-          {error instanceof Error ? error.message : "Erro ao carregar."}
+          {error instanceof Error ? error.message : "Failed to load."}
         </p>
       )}
 
@@ -547,18 +547,18 @@ export function ColecoesRoasClient({ storeId }: { storeId: string }) {
           <section className="overflow-hidden rounded-lg border border-border bg-surface">
             <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div>
-                <h2 className="text-lg font-semibold">Coleções com ads</h2>
+                <h2 className="text-lg font-semibold">Collections with ads</h2>
                 <p className="text-sm text-muted-foreground">
                   {filteredCollections.length === data.collections.length
-                    ? `${data.collections.length} coleções`
+                    ? `${data.collections.length} collections`
                     : `${filteredCollections.length} de ${data.collections.length}`}
-                  {" · "}acordeão fechado por defeito
+                  {" · "}accordion closed by default
                 </p>
               </div>
               <div
                 className="inline-flex w-full rounded-lg border border-border p-0.5 sm:w-auto"
                 role="group"
-                aria-label="Filtrar por receita"
+                aria-label="Filter by revenue"
               >
                 {REVENUE_FILTERS.map((f) => (
                   <button
@@ -582,13 +582,13 @@ export function ColecoesRoasClient({ storeId }: { storeId: string }) {
             </div>
             {data.collections.length === 0 ? (
               <p className="px-4 py-8 text-center text-sm text-muted-foreground sm:px-5">
-                Nenhuma coleção com campanha URL associada neste período.
+                No collection with a linked campaign URL in this period.
               </p>
             ) : filteredCollections.length === 0 ? (
               <p className="px-4 py-8 text-center text-sm text-muted-foreground sm:px-5">
                 {revenueFilter === "with_rev"
-                  ? "Nenhuma coleção com receita neste período."
-                  : "Nenhuma coleção sem vendas neste período."}
+                  ? "No collections with revenue in this period."
+                  : "No collections without sales in this period."}
               </p>
             ) : (
               filteredCollections.map((row) => (
@@ -601,9 +601,9 @@ export function ColecoesRoasClient({ storeId }: { storeId: string }) {
             <section className="overflow-hidden rounded-lg border border-border bg-surface">
               <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div>
-                  <h2 className="text-lg font-semibold">Produtos com ads</h2>
+                  <h2 className="text-lg font-semibold">Products com ads</h2>
                   <p className="text-sm text-muted-foreground">
-                    {data.products.length} produtos com campanhas{" "}
+                    {data.products.length} products with campaigns{" "}
                     <span className="font-medium text-foreground">
                       /products/…
                     </span>
@@ -622,7 +622,7 @@ export function ColecoesRoasClient({ storeId }: { storeId: string }) {
                 <div>
                   <h2 className="text-lg font-semibold">Briefing (EN)</h2>
                   <p className="text-sm text-muted-foreground">
-                    Todas as coleções desta loja ·{" "}
+                    All collections on this store ·{" "}
                     <Sensitive>{data.storeDomain || data.storeName}</Sensitive>
                   </p>
                 </div>
@@ -639,10 +639,10 @@ export function ColecoesRoasClient({ storeId }: { storeId: string }) {
               <div className="border-b border-border px-4 py-3 sm:px-5">
                 <h2 className="flex items-center gap-2 text-lg font-semibold">
                   <Link2 className="h-4 w-4 text-muted-foreground" />
-                  Campanhas sem coleção
+                  Campaigns without a collection
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Têm spend no período mas o URL de destino não aponta para{" "}
+                  They have spend in the period but the destination URL does not point to{" "}
                   <span className="font-medium text-foreground">
                     /collections/…
                   </span>
@@ -663,7 +663,7 @@ export function ColecoesRoasClient({ storeId }: { storeId: string }) {
                         {c.platformLabel}
                         {c.landingUrls[0]
                           ? ` · ${c.landingUrls[0]}`
-                          : " · sem URL de coleção"}
+                          : " · no collection URL"}
                         {" · "}
                         <span className="tabular-nums">{c.activeDaysLabel}</span>
                       </p>

@@ -305,7 +305,7 @@ export type ProfitChartPoint = {
   hasNote?: boolean;
   notePreview?: string;
   didScale?: boolean;
-  /** Lucro/faturação por loja (vista consolidada). */
+  /** Profit/faturação por loja (vista consolidada). */
   byStore?: ProfitChartStoreSlice[];
   /** true = dia fora da janela de refunds (consolidado). */
   consolidated?: boolean;
@@ -323,7 +323,7 @@ export type StoreDailyMetricRow = {
   profitPositive: boolean;
   /** Tooltip com breakdown REV − custos − ads. */
   profitTitle?: string;
-  /** Encomendas neste dia (0 = sem vendas). */
+  /** Orders neste dia (0 = no sales). */
   ordersCount?: number;
   sessions: number | null;
   atcPct: string;
@@ -337,19 +337,19 @@ export type StoreDailyMetricRow = {
 export type DashboardSummary = {
   kpis: SummaryKpi[];
   stores: SummaryStore[];
-  /** Nome da loja quando a vista está filtrada por uma só loja. */
+  /** Name da loja quando a vista está filtrada por uma só loja. */
   scopeName: string | null;
   /** Domínio da loja (ex. marie-bruxelles.com) para o título. */
   scopeDomain: string | null;
   /** Top produtos (só na vista de uma loja). */
   topProducts: TopProduct[];
-  /** Ranking por lucro ou por unidades (modos COGS por encomenda/dia). */
+  /** Ranking por lucro ou por unidades (modos COGS by order/dia). */
   topProductsMode: "profit" | "units";
   /** Dados extra da dashboard por loja (waterfall, payout). */
   storeDashboard: StoreDashboardData | null;
-  /** Notas diárias (vista por loja). */
+  /** Notes diárias (vista por loja). */
   dailyNotes: StoreDailyNoteView[];
-  /** Produtos vendidos sem COGS — lucro pode estar incompleto. */
+  /** Products vendidos sem COGS — lucro pode estar incompleto. */
   cogsIncomplete: boolean;
   missingCogsCount: number;
   /** Texto do aviso de COGS (respeita modo por loja). */
@@ -360,15 +360,15 @@ export type DashboardSummary = {
   profitChart: ProfitChartPoint[];
   /** Metadados das linhas por loja (consolidado, 2+ lojas). */
   profitChartSeries?: ProfitChartSeries[];
-  /** Métricas dia a dia (vista por loja). */
+  /** Metrics dia a dia (vista por loja). */
   dailyMetrics: StoreDailyMetricRow[];
-  /** Métricas extra (custos, funil, encomendas…) — painel «Ver mais». */
+  /** Metrics extra (custos, funil, orders…) — painel «Ver mais». */
   extendedKpis: SummaryKpi[];
-  /** Repartição de custos do período (painel lateral da dashboard). */
+  /** Cost breakdown do período (painel lateral da dashboard). */
   costBreakdown: CostBreakdown;
   /** Janela de refunds do workspace (dias). */
   refundWindowDays: number;
-  /** Estado do lucro no período seleccionado. */
+  /** Estado do lucro no período selected. */
   profitWindowStatus: ProfitWindowStatus;
   profitWindowNote: string;
   /** ISO timestamp de quando os dados foram calculados. */
@@ -377,7 +377,7 @@ export type DashboardSummary = {
   lastSyncedAt: string | null;
   /** Metas mensais (MTD vs objectivo), se configuradas. */
   monthlyGoals: import("@/lib/monthly-goals").MonthlyGoalsProgress | null;
-  /** Modo operação → impacto no financeiro (exclusões, lembretes). */
+  /** Operations mode → impacto no financeiro (exclusões, lembretes). */
   operationContext?: {
     exclusionNote: string | null;
     excludedWaiting: number;
@@ -628,7 +628,7 @@ function calcProfit(
   return calcNetProfit(a, adSpend, operatingExpenses, chargebacks, otherIncome);
 }
 
-/** Lucro do dia/período: REV bruta − custos − reembolsos emitidos nesse intervalo. */
+/** Profit do dia/período: REV bruta − custos − reembolsos emitidos nesse intervalo. */
 function calcDailyProfit(
   a: Pick<StoreAgg, "revenue" | "cogs" | "shipping" | "fees" | "refunds">,
   adSpend = 0,
@@ -682,7 +682,7 @@ function buildAdInsightKpis(
       value: cur?.cpc != null ? money(cur.cpc) : "—",
       title:
         cur?.cpc == null
-          ? "Liga contas de ads em Anúncios para ver CPC"
+          ? "Link ad accounts in Ads to see CPC"
           : undefined,
       delta:
         cur?.cpc != null && prev?.cpc != null
@@ -696,7 +696,7 @@ function buildAdInsightKpis(
       value: cur?.ctr != null ? formatPercent(cur.ctr) : "—",
       title:
         cur?.ctr == null
-          ? "Liga contas de ads em Anúncios para ver CTR"
+          ? "Link ad accounts in Ads to see CTR"
           : undefined,
       delta: pctDelta(cur?.ctr ?? null, prev?.ctr ?? null),
       deltaIsPoints: true,
@@ -708,7 +708,7 @@ function buildAdInsightKpis(
       value: cur?.cpm != null ? money(cur.cpm) : "—",
       title:
         cur?.cpm == null
-          ? "Liga contas de ads em Anúncios para ver CPM"
+          ? "Link ad accounts in Ads to see CPM"
           : undefined,
       delta:
         cur?.cpm != null && prev?.cpm != null
@@ -782,10 +782,10 @@ function buildExtendedStoreKpis(
       icon: "euro",
     },
     {
-      label: "Margem contrib. %",
+      label: "Contrib. margin %",
       value: formatPercent(curCm),
       title:
-        "Margem antes do ad spend (REV − COGS − envio − taxas) / REV",
+        "Margin before ad spend (REV − COGS − shipping − fees) / REV",
       delta: curCm - prevCm,
       deltaLabel: deltaSuffix,
       deltaIsPoints: true,
@@ -815,7 +815,7 @@ function buildExtendedStoreKpis(
         ]
       : []),
     {
-      label: "Envio",
+      label: "Shipping",
       value: money(cur.shipping),
       title: fmtMoney(cur.shipping),
       delta: deltaPct(cur.shipping, prev.shipping),
@@ -823,7 +823,7 @@ function buildExtendedStoreKpis(
       icon: "euro",
     },
     {
-      label: "Taxas",
+      label: "Fees",
       value: money(cur.fees),
       title: fmtMoney(cur.fees),
       delta: deltaPct(cur.fees, prev.fees),
@@ -835,7 +835,7 @@ function buildExtendedStoreKpis(
       value: curAdSpendKnown ? money(curAdSpend) : "—",
       title: curAdSpendKnown
         ? fmtMoney(curAdSpend)
-        : "Por preencher em Anúncios — não entra no lucro até registares",
+        : "Fill in Ads — not in profit until you record it",
       delta:
         curAdSpendKnown && prevAdSpendKnown
           ? deltaPct(curAdSpend, prevAdSpend)
@@ -846,13 +846,13 @@ function buildExtendedStoreKpis(
     {
       label: "Refunds",
       value: fmtMoney(cur.refunds),
-      title: "Informativo — já reflectidos na REV líquida",
+      title: "Informational — already reflected in net revenue",
       delta: deltaPct(cur.refunds, prev.refunds),
       deltaLabel: deltaSuffix,
       icon: "euro",
     },
     {
-      label: "Encomendas",
+      label: "Orders",
       value: cur.orders.toLocaleString("pt-PT"),
       delta: deltaPct(cur.orders, prev.orders),
       deltaLabel: deltaSuffix,
@@ -863,7 +863,7 @@ function buildExtendedStoreKpis(
       value: curAov != null ? money(curAov) : "—",
       title:
         curAov != null
-          ? `Valor médio por encomenda · ${fmtMoney(curAov)}`
+          ? `Average order value · ${fmtMoney(curAov)}`
           : undefined,
       delta:
         curAov != null && prevAov != null
@@ -886,7 +886,7 @@ function buildExtendedStoreKpis(
     {
       label: "POAS",
       value: fmtPoas(curPoas),
-      title: "Profit on Ad Spend = lucro líquido / ad spend",
+      title: "Profit on Ad Spend = net profit / ad spend",
       delta:
         curPoas != null && prevPoas != null
           ? deltaPct(curPoas, prevPoas)
@@ -900,7 +900,7 @@ function buildExtendedStoreKpis(
     ...costKpis,
     ...buildFunnelKpis(funnelCur, funnelPrev, deltaSuffix),
     {
-      label: "Despesas",
+      label: "Expenses",
       value: money(curOperatingExpenses),
       title: fmtMoney(curOperatingExpenses),
       delta: deltaPct(curOperatingExpenses, prevOperatingExpenses),
@@ -910,7 +910,7 @@ function buildExtendedStoreKpis(
     ...(curOtherIncome > 0 || prevOtherIncome > 0
       ? [
           {
-            label: "Outras receitas",
+            label: "Other income",
             value: money(curOtherIncome),
             title: fmtMoney(curOtherIncome),
             delta: deltaPct(curOtherIncome, prevOtherIncome),
@@ -971,9 +971,9 @@ function buildExtendedWorkspaceKpis(
 
   return [
     {
-      label: "Margem contrib. %",
+      label: "Contrib. margin %",
       value: formatPercent(curCm),
-      title: "Margem antes do ad spend",
+      title: "Margin before ad spend",
       delta: curCm - prevCm,
       deltaLabel: deltaSuffix,
       deltaIsPoints: true,
@@ -1003,7 +1003,7 @@ function buildExtendedWorkspaceKpis(
         ]
       : []),
     {
-      label: "Envio",
+      label: "Shipping",
       value: money(cur.shipping),
       title: fmtMoney(cur.shipping),
       delta: deltaPct(cur.shipping, prev.shipping),
@@ -1011,7 +1011,7 @@ function buildExtendedWorkspaceKpis(
       icon: "euro",
     },
     {
-      label: "Taxas",
+      label: "Fees",
       value: money(cur.fees),
       title: fmtMoney(cur.fees),
       delta: deltaPct(cur.fees, prev.fees),
@@ -1021,13 +1021,13 @@ function buildExtendedWorkspaceKpis(
     {
       label: "Refunds",
       value: fmtMoney(cur.refunds),
-      title: "Informativo — já na REV líquida",
+      title: "Informational — already in net revenue",
       delta: deltaPct(cur.refunds, prev.refunds),
       deltaLabel: deltaSuffix,
       icon: "euro",
     },
     {
-      label: "Encomendas",
+      label: "Orders",
       value: cur.orders.toLocaleString("pt-PT"),
       delta: deltaPct(cur.orders, prev.orders),
       deltaLabel: deltaSuffix,
@@ -1049,7 +1049,7 @@ function buildExtendedWorkspaceKpis(
       value: curAdSpendKnown ? money(curAdSpend) : "—",
       title: curAdSpendKnown
         ? fmtMoney(curAdSpend)
-        : "Por preencher em Anúncios — não entra no lucro até registares",
+        : "Fill in Ads — not in profit until you record it",
       delta:
         curAdSpendKnown && prevAdSpendKnown
           ? deltaPct(curAdSpend, prevAdSpend)
@@ -1071,7 +1071,7 @@ function buildExtendedWorkspaceKpis(
     {
       label: "POAS",
       value: fmtPoas(curPoas),
-      title: "Profit on Ad Spend = lucro líquido / ad spend",
+      title: "Profit on Ad Spend = net profit / ad spend",
       delta:
         curPoas != null && prevPoas != null
           ? deltaPct(curPoas, prevPoas)
@@ -1096,7 +1096,7 @@ function buildFunnelKpis(
 
   return [
     {
-      label: "Sessões",
+      label: "Sessions",
       value: cur.error ? "—" : sessFmt(cur.sessions),
       title: cur.error,
       delta:
@@ -1142,18 +1142,18 @@ type PeriodSlice = Pick<ResolvedPeriod, "start" | "end" | "specificDates">;
 function missingCogsNote(count: number, mode?: CogsMode | null): string {
   if (count <= 0) return "";
   if (mode == null) {
-    return `COGS em falta (${count}) neste período — lucro pode estar superestimado`;
+    return `Missing COGS (${count}) in this period — profit may be overstated`;
   }
   if (mode === "day") {
-    const n = count === 1 ? "dia com vendas" : "dias com vendas";
-    return `COGS em falta em ${count} ${n} neste período — lucro pode estar superestimado; confirma custos diários`;
+    const n = count === 1 ? "day with sales" : "days with sales";
+    return `Missing COGS on ${count} ${n} in this period — profit may be overstated; confirm daily costs`;
   }
   if (mode === "order") {
-    const n = count === 1 ? "encomenda" : "encomendas";
-    return `COGS em falta em ${count} ${n} neste período — lucro pode estar superestimado`;
+    const n = count === 1 ? "order" : "orders";
+    return `Missing COGS on ${count} ${n} in this period — profit may be overstated`;
   }
   const n = count === 1 ? "produto" : "produtos";
-  return `COGS em falta em ${count} ${n} neste período — lucro pode estar superestimado; confirma custos do fornecedor`;
+  return `Missing COGS on ${count} ${n} in this period — profit may be overstated; confirm supplier costs`;
 }
 
 function adSpendDateMatch(
@@ -1802,12 +1802,12 @@ function annotateProfitChartNotes(
     if (!note) return p;
     const preview =
       note.text.trim() ||
-      (note.didScale ? "Scale registado" : "") ||
+      (note.didScale ? "Scale recorded" : "") ||
       (note.mood === "good"
-        ? "Dia positivo"
+        ? "Good day"
         : note.mood === "bad"
-          ? "Dia negativo"
-          : "Nota");
+          ? "Bad day"
+          : "Note");
     return {
       ...p,
       hasNote: true,
@@ -2123,7 +2123,7 @@ async function buildTopProductsByUnits(
     const netRevBase = order.amountsBase?.netRevenue;
 
     for (const li of order.lineItems ?? []) {
-      const title = li.title || "(sem nome)";
+      const title = li.title || "(untitled)";
       const lineRevStore = lineStoreRevenue(li);
       const rev = allocateBaseFromOrder(
         order,
@@ -2212,7 +2212,7 @@ async function buildTopProductsByProfit(
           : costStore * orderFxRate(order);
       const share = storeBasis > 0 ? lineRevStore / storeBasis : 0;
       const profit = rev - cost - overheadBase * share;
-      const title = li.title || "(sem nome)";
+      const title = li.title || "(untitled)";
       const row = map.get(title) ?? { units: 0, revenue: 0, profit: 0 };
       row.units += li.quantity ?? 0;
       row.revenue += rev;
@@ -2294,7 +2294,7 @@ function dominantStoreTimezone(
 
 /**
  * P&L (lucro real) por workspace a partir das orders sincronizadas.
- * Lucro = revenue líquida − COGS − envio − taxas − ad spend.
+ * Profit = revenue líquida − COGS − envio − taxas − ad spend.
  */
 export async function buildWorkspacePnl(
   workspaceId: string,
@@ -2535,7 +2535,7 @@ function emptyCostBreakdown(currency = "EUR"): CostBreakdown {
   };
 }
 
-/** Repartição de custos do período (painel lateral + KPI «Custos totais»). */
+/** Cost breakdown do período (painel lateral + KPI «Total costs»). */
 export function buildCostBreakdown(
   agg: StoreAgg,
   adSpend: number,
@@ -2549,17 +2549,17 @@ export function buildCostBreakdown(
   const euFee = euCustomsFee > 0 ? euCustomsFee : (agg.euCustomsFee ?? 0);
   const productCogs = productCogsExcludingEuFee(agg.cogs, euFee);
   const items: CostBreakdownItem[] = [
-    { key: "cogs", label: "Custo de produto", value: productCogs },
+    { key: "cogs", label: "Product cost", value: productCogs },
     ...(euFee > 0
       ? [{ key: "eu_tax", label: EU_CUSTOMS_FEE_PNL_LABEL, value: euFee }]
       : []),
-    { key: "shipping", label: "Envio", value: agg.shipping },
-    { key: "fees", label: "Taxas", value: agg.fees },
+    { key: "shipping", label: "Shipping", value: agg.shipping },
+    { key: "fees", label: "Fees", value: agg.fees },
     ...(adSpendKnown
-      ? [{ key: "adspend", label: "Anúncios", value: adSpend }]
+      ? [{ key: "adspend", label: "Ads", value: adSpend }]
       : []),
     ...(operatingExpenses > 0
-      ? [{ key: "opex", label: "Despesas operacionais", value: operatingExpenses }]
+      ? [{ key: "opex", label: "Expenses operacionais", value: operatingExpenses }]
       : []),
     ...(chargebacks > 0
       ? [{ key: "chargebacks", label: "Chargebacks", value: chargebacks }]
@@ -2571,7 +2571,7 @@ export function buildCostBreakdown(
   if (agg.refunds > 0) {
     items.push({
       key: "refunds",
-      label: "Reembolsos",
+      label: "Refunds",
       value: agg.refunds,
       valueFmt: fmtMoney(agg.refunds),
     });
@@ -2598,10 +2598,10 @@ function emptySummary(currency = "EUR"): DashboardSummary {
   const zeroCompact = formatCurrencyCompact(0, currency);
   return {
     kpis: [
-      { label: "Faturamento", value: zeroCompact, title: zero },
+      { label: "Revenue", value: zeroCompact, title: zero },
       { label: "Net Profit", value: zeroCompact, title: zero },
-      { label: "Custos totais", value: zeroCompact, title: zero },
-      { label: "Margem %", value: "0,0%" },
+      { label: "Total costs", value: zeroCompact, title: zero },
+      { label: "Margin %", value: "0,0%" },
       { label: "Ad Spend", value: zeroCompact, title: zero },
       { label: "ROAS", value: "—" },
       { label: "BER", value: "—" },
@@ -2632,7 +2632,7 @@ function emptySummary(currency = "EUR"): DashboardSummary {
 
 /**
  * Calcula o resumo do dashboard para um workspace, a partir das orders
- * sincronizadas. Lucro = revenue líquida − COGS − envio − taxas − ad spend manual.
+ * sincronizadas. Profit = revenue líquida − COGS − envio − taxas − ad spend manual.
  */
 export async function buildWorkspaceSummary(
   workspaceId: string,
@@ -2727,7 +2727,7 @@ export async function buildWorkspaceSummary(
         ...emptySummary(currency),
         operationContext: {
           exclusionNote:
-            "Este período é posterior à data em que a loja foi matada — sem métricas financeiras.",
+            "This period is after the store was killed — no financial metrics.",
           excludedWaiting: 0,
           excludedKilled: 1,
           scopedStoreStatus: "killed",
@@ -3162,7 +3162,7 @@ export async function buildWorkspaceSummary(
 
     kpis = [
       {
-        label: "Faturamento",
+        label: "Revenue",
         value: money(cur.revenue),
         title: fmtMoney(cur.revenue),
         delta: deltaPct(cur.revenue, prev.revenue),
@@ -3185,15 +3185,15 @@ export async function buildWorkspaceSummary(
         icon: "euro",
       },
       {
-        label: "Custos totais",
+        label: "Total costs",
         value: money(totalCostsStore),
-        title: `Produto + envio + taxas${scopedAdSpendKnown ? " + anúncios" : ""}${curOperatingExpenses > 0 ? " + despesas" : ""}${scopedCurCb > 0 ? " + chargebacks" : ""} = ${fmtMoney(totalCostsStore)}`,
+        title: `Product + shipping + fees${scopedAdSpendKnown ? " + ads" : ""}${curOperatingExpenses > 0 ? " + expenses" : ""}${scopedCurCb > 0 ? " + chargebacks" : ""} = ${fmtMoney(totalCostsStore)}`,
         delta: deltaPct(totalCostsStore, prevTotalCostsStore),
         deltaLabel: deltaSuffix,
         icon: "euro",
       },
       {
-        label: "Margem %",
+        label: "Margin %",
         value: formatPercent(curMargin),
         delta: curMargin - prevMargin,
         deltaLabel: deltaSuffix,
@@ -3205,7 +3205,7 @@ export async function buildWorkspaceSummary(
         value: scopedAdSpendKnown ? money(curAdSpend) : "—",
         title: scopedAdSpendKnown
           ? fmtMoney(curAdSpend)
-          : "Por preencher em Anúncios — não entra no lucro até registares",
+          : "Fill in Ads — not in profit until you record it",
         delta:
           scopedAdSpendKnown && scopedPrevAdSpendKnown
             ? deltaPct(curAdSpend, prevAdSpend)
@@ -3234,7 +3234,7 @@ export async function buildWorkspaceSummary(
       curChargebacks;
     kpis = [
       {
-        label: "Faturamento",
+        label: "Revenue",
         value: money(totals.revenue),
         title: fmtMoney(totals.revenue),
       },
@@ -3251,17 +3251,17 @@ export async function buildWorkspaceSummary(
             }),
       },
       {
-        label: "Custos totais",
+        label: "Total costs",
         value: money(totalCostsWorkspace),
-        title: `Produto + envio + taxas${curAdSpendKnownWorkspace ? " + anúncios" : ""}${curOperatingExpenses > 0 ? " + despesas" : ""}${curChargebacks > 0 ? " + chargebacks" : ""} = ${fmtMoney(totalCostsWorkspace)}`,
+        title: `Product + shipping + fees${curAdSpendKnownWorkspace ? " + ads" : ""}${curOperatingExpenses > 0 ? " + expenses" : ""}${curChargebacks > 0 ? " + chargebacks" : ""} = ${fmtMoney(totalCostsWorkspace)}`,
       },
-      { label: "Margem %", value: formatPercent(margin) },
+      { label: "Margin %", value: formatPercent(margin) },
       {
         label: "Ad Spend",
         value: curAdSpendKnownWorkspace ? money(adSpend) : "—",
         title: curAdSpendKnownWorkspace
           ? fmtMoney(adSpend)
-          : "Por preencher em Anúncios — não entra no lucro até registares",
+          : "Fill in Ads — not in profit until you record it",
       },
       {
         label: "ROAS",
@@ -3305,8 +3305,8 @@ export async function buildWorkspaceSummary(
         value: fmtRoasRatio(curBer),
         title:
           curBer != null
-            ? "Break-even ROAS — ROAS mínimo para não perder dinheiro"
-            : "Sem margem de contribuição positiva",
+            ? "Break-even ROAS — minimum ROAS to not lose money"
+            : "No positive contribution margin",
         delta:
           curBer != null && prevBerWorkspace != null
             ? deltaPct(curBer, prevBerWorkspace)
@@ -3457,7 +3457,7 @@ export async function buildWorkspaceSummary(
       scopedCurCb,
       curOtherIncome,
     );
-    /** Waterfall: COGS de produto vs taxa UE (3 €/encomenda) em linha própria. */
+    /** Waterfall: COGS de produto vs taxa UE (3 €/order) em linha própria. */
     const euCustomsFee = cur.euCustomsFee ?? 0;
     const waterfallCogs = productCogsExcludingEuFee(cur.cogs, euCustomsFee);
 
@@ -3484,7 +3484,7 @@ export async function buildWorkspaceSummary(
     if (cur.shipping > 0) {
       waterfallCostSteps.push({
         key: "shipping",
-        label: "Envio",
+        label: "Shipping",
         value: -cur.shipping,
         display: fmtMoney(-cur.shipping),
         type: "negative",
@@ -3502,7 +3502,7 @@ export async function buildWorkspaceSummary(
       ...waterfallCostSteps,
       {
         key: "fees",
-        label: "Taxas",
+        label: "Fees",
         value: -cur.fees,
         display: fmtMoney(-cur.fees),
         type: "negative",
@@ -3522,7 +3522,7 @@ export async function buildWorkspaceSummary(
         ? [
             {
               key: "opex",
-              label: "Despesas",
+              label: "Expenses",
               value: -curOperatingExpenses,
               display: fmtMoney(-curOperatingExpenses),
               type: "negative" as const,
@@ -3533,7 +3533,7 @@ export async function buildWorkspaceSummary(
         ? [
             {
               key: "other_income",
-              label: "Outras receitas",
+              label: "Other income",
               value: curOtherIncome,
               display: fmtMoney(curOtherIncome),
               type: "positive" as const,
@@ -3609,7 +3609,7 @@ export async function buildWorkspaceSummary(
     const sessionErr = scoped.lastSessionMetricsError ?? null;
     let funnelError = funnelCur.error;
     if (sessionErr && funnelCur.sessions === 0) {
-      funnelError = `Falha ao obter sessões: ${sessionErr}`;
+      funnelError = `Failed to load sessions: ${sessionErr}`;
     } else if (sessionErr && funnelCur.error) {
       funnelError = `${funnelCur.error} (${sessionErr})`;
     }
@@ -3641,8 +3641,8 @@ export async function buildWorkspaceSummary(
         value: fmtRoasRatio(curBerExtended),
         title:
           curBerExtended != null
-            ? `Break-even ROAS — abaixo disto há prejuízo (margem contrib. ${formatPercent(curContributionMarginExtended)})`
-            : "Sem margem de contribuição positiva",
+            ? `Break-even ROAS — below this you lose money (contrib. margin ${formatPercent(curContributionMarginExtended)})`
+            : "No positive contribution margin",
         delta:
           curBerExtended != null && prevBerExtended != null
             ? deltaPct(curBerExtended, prevBerExtended)
@@ -3714,7 +3714,7 @@ export async function buildWorkspaceSummary(
           hasKilledPartial,
         )
       : scoped && resolveStoreOperationStatus(scoped) === "killed"
-        ? "Métricas desta loja só incluem dias até à data em que foi matada."
+        ? "This store’s metrics only include days up to the date it was killed."
         : null,
     excludedWaiting: 0,
     excludedKilled: financialSplit?.excludedKilled ?? 0,
@@ -3775,7 +3775,7 @@ export async function buildWorkspaceSummary(
   };
 }
 
-/** Ranking de produtos por lucro (página Produtos da loja). */
+/** Product ranking por lucro (página Products da loja). */
 export async function buildStoreProductRanking(
   workspaceId: string,
   storeId: string,
@@ -3856,7 +3856,7 @@ export type StoreDayFinancials = {
   refunds: number;
   shipping: number;
   fees: number;
-  /** null = dia sem registo manual em Anúncios. */
+  /** null = dia sem registo manual em Ads. */
   adSpend: number | null;
   operatingExpenses: number;
   otherIncome: number;
@@ -3876,7 +3876,7 @@ function pctFromCounts(part: number, total: number): number | null {
   return (part / total) * 100;
 }
 
-/** Métricas financeiras e funil de um único dia (relatório diário). */
+/** Metrics financeiras e funil de um único dia (relatório diário). */
 export async function fetchStoreDayFinancials(
   workspaceId: string,
   storeId: string,
@@ -4040,7 +4040,7 @@ export type StoreRangeFinancials = StoreDayFinancials & {
   dayCount: number;
 };
 
-/** Métricas financeiras e funil agregadas num intervalo de dias (relatório semanal). */
+/** Metrics financeiras e funil agregadas num intervalo de dias (relatório semanal). */
 export async function fetchStoreRangeFinancials(
   workspaceId: string,
   storeId: string,
@@ -4258,7 +4258,7 @@ export type StoreDailyOrderTotals = {
   cogs: number;
 };
 
-/** Totais diários de encomendas (receita bruta, reembolsos emitidos, COGS). */
+/** Totais diários de orders (receita bruta, reembolsos emitidos, COGS). */
 export async function loadStoreDailyOrderTotalsByDay(
   workspaceId: string,
   storeId: string,

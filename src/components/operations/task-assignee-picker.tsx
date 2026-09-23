@@ -76,7 +76,7 @@ export function TaskAssigneePicker({
         onChange={(e) => onChange(e.target.value)}
         className="w-full appearance-none rounded-lg border border-border bg-background py-2 pl-8 pr-3 text-sm"
       >
-        <option value="">Sem responsável</option>
+        <option value="">Unassigned</option>
         {members.map((m) => (
           <option key={m.userId} value={m.userId}>
             {m.isSelf ? `${m.name} (tu)` : m.name}

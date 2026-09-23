@@ -7,8 +7,8 @@ import { sessionCountryKey } from "@/lib/shopify-countries";
 export type { EuCustomsFeeOrderScope };
 
 /**
- * País das sessões (Definições) define o mercado da loja.
- * UE → todas as encomendas pagas; fora UE → nenhuma; vazio → fallback por país de envio.
+ * País das sessões (Settings) define o mercado da loja.
+ * UE → todas as orders pagas; fora UE → nenhuma; vazio → fallback por país de envio.
  */
 export function resolveEuCustomsFeeOrderScope(
   analyticsSessionCountry: string | null | undefined,

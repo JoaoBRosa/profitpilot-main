@@ -63,11 +63,11 @@ export function AdSpendForm({
     >
       {!embedded && (
         <div>
-          <h2 className="text-lg font-semibold">Registar ad spend</h2>
+          <h2 className="text-lg font-semibold">Record ad spend</h2>
           <p className="text-sm text-muted-foreground">
             Por plataforma em <Sensitive as="span">{storeName}</Sensitive> — gasto,
-            fee fixa de agência e % sobre o gasto. Converte para {baseCurrency}{" "}
-            com a taxa do dia.
+            fixed agency fee and % on spend. Converts to {baseCurrency}{" "}
+            at the day’s rate.
           </p>
         </div>
       )}
@@ -107,7 +107,7 @@ export function AdSpendForm({
 
       {isToday && (
         <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-          Hoje ({todayKey}): o gasto é sempre manual — não há sync automático da
+          Today ({todayKey}): spend is always manual — there is no automatic
           API.
         </p>
       )}
@@ -120,7 +120,7 @@ export function AdSpendForm({
       />
 
       <div>
-        <label className={labelCls}>Nota (opcional)</label>
+        <label className={labelCls}>Note (optional)</label>
         <input
           name="note"
           type="text"
@@ -136,7 +136,7 @@ export function AdSpendForm({
           disabled={pending}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
         >
-          {pending ? "A guardar…" : "Guardar"}
+          {pending ? "Saving…" : "Save"}
         </button>
       )}
     </form>

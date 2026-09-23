@@ -13,7 +13,7 @@ import {
 
 const FALLBACK_PRESET = "30d" as const;
 
-/** Período do topbar resolvido com «hoje» no fuso da loja. */
+/** Period do topbar resolvido com «hoje» no fuso da loja. */
 export function resolvePeriodForStore(
   input: PeriodInput,
   timeZone: string,

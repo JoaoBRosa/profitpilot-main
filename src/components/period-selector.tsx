@@ -98,7 +98,7 @@ export function PeriodSelector({
 
   function applyCustom() {
     if (!customFrom || !customTo) {
-      setCustomError("Escolhe as duas datas.");
+      setCustomError("Pick both dates.");
       return;
     }
     const next = new URLSearchParams(params.toString());
@@ -108,7 +108,7 @@ export function PeriodSelector({
 
     const test = periodFromSearchParams(next);
     if (test.preset !== "custom") {
-      setCustomError("Período inválido (máx. 366 dias).");
+      setCustomError("Invalid period (max 366 days).");
       return;
     }
 
@@ -119,15 +119,15 @@ export function PeriodSelector({
   function addSpecificDate() {
     setDatesError(null);
     if (!pickDate) {
-      setDatesError("Escolhe uma data.");
+      setDatesError("Pick a date.");
       return;
     }
     if (specificDates.includes(pickDate)) {
-      setDatesError("Esse dia já está na lista.");
+      setDatesError("That day is already on the list.");
       return;
     }
     if (specificDates.length >= MAX_SPECIFIC_DATES) {
-      setDatesError(`Máximo ${MAX_SPECIFIC_DATES} dias.`);
+      setDatesError(`Maximum ${MAX_SPECIFIC_DATES} days.`);
       return;
     }
     setSpecificDates((prev) => [...prev, pickDate].sort());
@@ -141,7 +141,7 @@ export function PeriodSelector({
 
   function applySpecificDates() {
     if (specificDates.length === 0) {
-      setDatesError("Adiciona pelo menos um dia.");
+      setDatesError("Add at least one day.");
       return;
     }
     const next = new URLSearchParams(params.toString());
@@ -150,7 +150,7 @@ export function PeriodSelector({
 
     const test = periodFromSearchParams(next);
     if (test.preset !== "dates") {
-      setDatesError("Seleção inválida.");
+      setDatesError("Invalid selection.");
       return;
     }
 
@@ -161,7 +161,7 @@ export function PeriodSelector({
   function applySingleDay() {
     setDatesError(null);
     if (!pickDate) {
-      setDatesError("Escolhe um dia.");
+      setDatesError("Pick a day.");
       return;
     }
     const next = new URLSearchParams(params.toString());
@@ -170,7 +170,7 @@ export function PeriodSelector({
 
     const test = periodFromSearchParams(next);
     if (test.preset !== "dates") {
-      setDatesError("Data inválida.");
+      setDatesError("Invalid date.");
       return;
     }
 
@@ -234,7 +234,7 @@ export function PeriodSelector({
             onMouseDown={(e) => e.stopPropagation()}
           >
             <p className="px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
-              Período
+              Period
             </p>
             {PERIOD_PRESETS.map((p) => (
               <button
@@ -255,7 +255,7 @@ export function PeriodSelector({
 
             <div className="space-y-2 p-2">
               <p className="text-xs font-medium text-muted-foreground">
-                Dia específico
+                Specific day
               </p>
               <input
                 type="date"
@@ -283,7 +283,7 @@ export function PeriodSelector({
 
             <div className="space-y-2 p-2">
               <p className="text-xs font-medium text-muted-foreground">
-                Vários dias específicos
+                Several specific days
               </p>
               <div className="flex gap-2">
                 <input
@@ -295,7 +295,7 @@ export function PeriodSelector({
                 />
                 <button
                   type="button"
-                  aria-label="Adicionar dia"
+                  aria-label="Add dia"
                   className={`${btnSecondaryCls} shrink-0 px-2.5`}
                   onClick={addSpecificDate}
                 >
@@ -312,7 +312,7 @@ export function PeriodSelector({
                       {formatChipDate(d)}
                       <button
                         type="button"
-                        aria-label={`Remover ${d}`}
+                        aria-label={`Remove ${d}`}
                         className="text-muted-foreground hover:text-foreground"
                         onClick={() => removeSpecificDate(d)}
                       >
@@ -345,12 +345,12 @@ export function PeriodSelector({
 
             <div className="space-y-2 p-2">
               <p className="text-xs font-medium text-muted-foreground">
-                Intervalo contínuo
+                Continuous range
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="mb-1 block text-[10px] text-muted-foreground">
-                    De
+                    From
                   </label>
                   <input
                     type="date"
@@ -362,7 +362,7 @@ export function PeriodSelector({
                 </div>
                 <div>
                   <label className="mb-1 block text-[10px] text-muted-foreground">
-                    Até
+                    Until
                   </label>
                   <input
                     type="date"

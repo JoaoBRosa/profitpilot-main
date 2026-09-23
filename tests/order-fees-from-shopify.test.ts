@@ -20,7 +20,7 @@ function node(
 }
 
 describe("order fees from Shopify balance transactions", () => {
-  it("soma taxas por encomenda e ignora transferências", () => {
+  it("soma taxas por order e ignora transferências", () => {
     const nodes = [
       node({
         associatedOrderId: "gid://shopify/Order/1",

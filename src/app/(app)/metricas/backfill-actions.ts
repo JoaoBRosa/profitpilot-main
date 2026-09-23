@@ -22,12 +22,12 @@ export async function backfillDailyMetricsAction(
   maxDays = 60,
 ): Promise<BackfillActionState> {
   const user = await getCurrentUser();
-  if (!user?.workspaceId) return { error: "Sessão inválida." };
+  if (!user?.workspaceId) return { error: "Invalid session." };
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
   if (!mongoose.isValidObjectId(storeId)) {
-    return { error: "Loja inválida." };
+    return { error: "Invalid store." };
   }
   assertStoreAccess(user.storeAccess, storeId);
 
@@ -44,7 +44,7 @@ export async function backfillDailyMetricsAction(
     };
   } catch (e) {
     return {
-      error: e instanceof Error ? e.message : "Falha no backfill.",
+      error: e instanceof Error ? e.message : "Backfill failed.",
     };
   }
 }

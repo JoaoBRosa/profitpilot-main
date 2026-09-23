@@ -22,7 +22,7 @@ const statusLabel: Record<string, string> = {
   scheduled: "Agendado",
   in_transit: "A caminho",
   paid: "Pago",
-  failed: "Falhou",
+  failed: "Failed",
   canceled: "Cancelado",
 };
 
@@ -168,14 +168,14 @@ export async function buildPayoutsView(
   }
 
   const kpis = [
-    { label: "Saldo atual (por pagar)", value: formatCurrency(saldoAtual, currency) },
-    { label: "A caminho (período)", value: formatCurrency(aCaminho, currency) },
+    { label: "Current balance (unpaid)", value: formatCurrency(saldoAtual, currency) },
+    { label: "On the way (period)", value: formatCurrency(aCaminho, currency) },
     {
       label: `Recebido (${period.label})`,
       value: formatCurrency(recebidoPeriodo, currency),
     },
     {
-      label: `Taxas Shopify (${period.label})`,
+      label: `Fees Shopify (${period.label})`,
       value: formatCurrency(taxasPeriodo, currency),
     },
   ];

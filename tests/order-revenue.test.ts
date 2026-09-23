@@ -10,7 +10,7 @@ describe("orderNetRevenue", () => {
     );
   });
 
-  it("encomenda editada: subtotal original > total actual sem reembolso", () => {
+  it("order editada: subtotal original > total actual sem reembolso", () => {
     assert.equal(
       orderNetRevenue({ subtotal: 71.42, totalPrice: 39.95, refunded: 0 }),
       39.95,

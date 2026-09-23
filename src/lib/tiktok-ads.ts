@@ -36,7 +36,7 @@ function requireTiktokEnv() {
   const appSecret = process.env.TIKTOK_APP_SECRET?.trim();
   if (!appId || !appSecret) {
     throw new TiktokAdsApiError(
-      "TikTok API não configurada no servidor (TIKTOK_APP_ID, TIKTOK_APP_SECRET).",
+      "TikTok API is not configured on the server (TIKTOK_APP_ID, TIKTOK_APP_SECRET).",
     );
   }
   return { appId, appSecret };
@@ -45,7 +45,7 @@ function requireTiktokEnv() {
 function normalizeAdvertiserId(id: string): string {
   const t = id.trim();
   if (!/^\d+$/.test(t)) {
-    throw new TiktokAdsApiError("Advertiser ID inválido (apenas dígitos).");
+    throw new TiktokAdsApiError("Invalid Advertiser ID (digits only).");
   }
   return t;
 }
@@ -111,7 +111,7 @@ export async function verifyTiktokAdvertiserAccess(
   const match = advertisers.find((a) => a.id === id);
   if (!match) {
     throw new TiktokAdsApiError(
-      "Advertiser não encontrado — confirma o token e o ID.",
+      "Advertiser not found — check the token and ID.",
     );
   }
   return { name: match.name, currency: match.currency };
@@ -366,7 +366,7 @@ function buildTiktokCampaignInsightRows(
       conversionValue: m.conversionValue,
       currency: m.currency,
       status: "ENABLE",
-      statusLabel: "Activa",
+      statusLabel: "Active",
     });
   }
 
@@ -408,7 +408,7 @@ export async function fetchTiktokLiveCampaigns(
       adAccountId: id,
       adAccountName: id,
       status: row.status ?? "ENABLE",
-      statusLabel: row.statusLabel ?? "Activa",
+      statusLabel: row.statusLabel ?? "Active",
       spend: row.spend,
       impressions: row.impressions,
       clicks: row.clicks,

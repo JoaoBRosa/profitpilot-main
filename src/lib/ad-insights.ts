@@ -67,7 +67,7 @@ async function insightsForAccount(
 }
 
 /**
- * Métricas do dia com impressões garantidas para CPM/CTR.
+ * Metrics do dia com impressões garantidas para CPM/CTR.
  * Se a BD tiver spend/cliques mas 0 impressões, complementa via API.
  */
 export async function resolveStoreAdMetricsForDay(

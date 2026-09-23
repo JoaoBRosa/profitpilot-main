@@ -81,7 +81,7 @@ export function WorkspaceSelector({
         error?: string;
       };
       if (!res.ok) {
-        setSwitchError(data.error ?? "Não foi possível trocar.");
+        setSwitchError(data.error ?? "Couldn’t switch.");
         setSwitchingId(null);
         return;
       }
@@ -165,7 +165,7 @@ export function WorkspaceSelector({
           )}
           <input
             name="name"
-            placeholder="Nome do workspace"
+            placeholder="Name do workspace"
             className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm outline-none focus:border-accent"
             required
           />
@@ -174,7 +174,7 @@ export function WorkspaceSelector({
             disabled={creating}
             className="w-full rounded-md bg-accent px-2 py-1.5 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
           >
-            {creating ? "A criar…" : "Criar"}
+            {creating ? "Creating…" : "Criar"}
           </button>
         </form>
       )}

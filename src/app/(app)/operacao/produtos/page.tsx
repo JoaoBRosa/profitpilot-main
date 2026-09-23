@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ProdutosTesteClient } from "./produtos-client";
+import { ProductsTesteClient } from "./produtos-client";
 import { getCurrentUser } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import { roleRank } from "@/lib/rbac";
@@ -8,9 +8,9 @@ import { activeStoreQueryForUser } from "@/lib/store-scope";
 import { Store } from "@/models/Store";
 import { listTestProducts } from "@/lib/operations";
 
-export const metadata: Metadata = { title: "Produtos teste · Operação" };
+export const metadata: Metadata = { title: "Test products · Operations" };
 
-export default async function ProdutosTestePage({
+export default async function ProductsTestePage({
   searchParams,
 }: {
   searchParams: Promise<{ store?: string }>;
@@ -29,7 +29,7 @@ export default async function ProdutosTestePage({
   const canEdit = roleRank(user.role) >= roleRank("editor");
 
   return (
-    <ProdutosTesteClient
+    <ProductsTesteClient
       rows={rows}
       stores={stores}
       canEdit={canEdit}

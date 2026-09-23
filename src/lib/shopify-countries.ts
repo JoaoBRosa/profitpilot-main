@@ -3,7 +3,7 @@ import {
   ISO_COUNTRY_CODE_SET,
 } from "@/lib/iso-country-codes";
 
-/** Nomes em inglês usados pelo ShopifyQL em `session_country` (quando diferem do Intl). */
+/** Names em inglês usados pelo ShopifyQL em `session_country` (quando diferem do Intl). */
 const SHOPIFY_SESSION_NAME_OVERRIDES: Record<string, string> = {
   CZ: "Czech Republic",
   GB: "United Kingdom",
@@ -59,7 +59,7 @@ export function sessionCountryShopifyName(code: string): string {
 }
 
 export function sessionCountryLabel(code: string | null | undefined): string {
-  if (!code) return "Todos os países";
+  if (!code) return "All countries";
   const normalized = normalizeSessionCountry(code);
   if (normalized) {
     return ptRegionNames?.of(normalized) ?? sessionCountryShopifyName(normalized);
@@ -96,7 +96,7 @@ export function sessionCountryKey(code: string | null | undefined): string {
   return normalizeSessionCountry(code) ?? "";
 }
 
-/** Lista de códigos ISO únicos; ignora inválidos. Vazio = mundo. */
+/** Lista de códigos ISO únicos; ignora invalids. Vazio = mundo. */
 export function normalizeSessionCountries(
   values: readonly string[] | null | undefined,
 ): string[] {
@@ -138,7 +138,7 @@ export function mirrorSessionCountry(countries: string[]): string | null {
   return countries[0] ?? null;
 }
 
-/** 2+ países + order noutro país de sessões ⇒ COGS day obrigatório. */
+/** 2+ países + order noutro país de sessões ⇒ COGS day required. */
 export function requiresManualDayCogs(
   countries: string[],
   hasSecondaryMarketOrder = false,
@@ -168,7 +168,7 @@ export function listSessionCountryOptions(): SessionCountryOption[] {
   return SORTED_SESSION_COUNTRY_OPTIONS;
 }
 
-/** Nome em inglês para o filtro ShopifyQL a partir do valor guardado na loja. */
+/** Name em inglês para o filtro ShopifyQL a partir do valor guardado na loja. */
 export function sessionCountryForShopifyQL(
   stored: string | null | undefined,
 ): string | null {

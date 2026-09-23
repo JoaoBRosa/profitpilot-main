@@ -145,7 +145,7 @@ export async function saveManualOrderCogs(
       "storeId orderDate subtotal totalPrice refunded netRevenue shipping fees cogs currency",
     )
     .lean();
-  if (!order) throw new Error("Encomenda não encontrada.");
+  if (!order) throw new Error("Order not found.");
 
   const store = await Store.findById(order.storeId)
     .select("ianaTimezone currency")
@@ -400,8 +400,8 @@ export function formatMissingCogsWarning(
   if (count <= 0) return "";
   const detail = mode
     ? cogsMissingLabel(mode, count)
-    : `${count} ${count === 1 ? "entrada de COGS em falta" : "entradas de COGS em falta"}`;
-  return `${detail} neste período.`;
+    : `${count} ${count === 1 ? "missing COGS entry" : "missing COGS entries"}`;
+  return `${detail} in this period.`;
 }
 
 /** Conta COGS em falta para avisos «Gerir custos» (respeita o modo da loja). */
@@ -439,15 +439,15 @@ export function cogsMissingLabel(
 ): string {
   if (count <= 0) return "";
   if (mode === "order") {
-    return `${count} ${count === 1 ? "encomenda sem COGS" : "encomendas sem COGS"}`;
+    return `${count} ${count === 1 ? "order without COGS" : "orders without COGS"}`;
   }
   if (mode === "percent") {
-    return "percentagem de COGS por definir";
+    return "COGS percentage not set";
   }
   if (mode === "day") {
-    return `${count} ${count === 1 ? "dia com vendas sem COGS" : "dias com vendas sem COGS"}`;
+    return `${count} ${count === 1 ? "day with sales and no COGS" : "days with sales and no COGS"}`;
   }
-  return `${count} ${count === 1 ? "produto vendido sem custo" : "produtos vendidos sem custo"}`;
+  return `${count} ${count === 1 ? "sold product without cost" : "sold products without cost"}`;
 }
 
 export async function countOrdersMissingManualCogs(

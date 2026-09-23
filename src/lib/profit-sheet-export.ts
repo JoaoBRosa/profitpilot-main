@@ -27,7 +27,7 @@ export async function buildProfitSheetXlsx(
 
   if (!fs.existsSync(TEMPLATE_PATH)) {
     throw new Error(
-      "Template Profit Sheet em falta (assets/profit-sheet-template.xlsx).",
+      "Profit Sheet template missing (assets/profit-sheet-template.xlsx).",
     );
   }
 

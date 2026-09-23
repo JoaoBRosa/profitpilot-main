@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-/** Métricas de uma campanha num dia (sync API). */
+/** Metrics de uma campanha num dia (sync API). */
 const AdCampaignDaySchema = new Schema(
   {
     workspaceId: {

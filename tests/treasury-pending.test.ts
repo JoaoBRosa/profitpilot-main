@@ -67,7 +67,7 @@ describe("externalGatewayOrderFilter", () => {
     });
   });
 
-  it("em loja só gateway externo inclui todas as encomendas pagas", () => {
+  it("em loja só gateway externo inclui todas as orders pagas", () => {
     assert.deepEqual(externalGatewayOrderFilter(false), {});
   });
 });

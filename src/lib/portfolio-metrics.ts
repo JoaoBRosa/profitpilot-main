@@ -362,15 +362,15 @@ export async function buildPortfolioSummary(
       label: "Net Profit",
       value: money(netProfit),
       title: cogsIncomplete
-        ? "COGS incompleto — lucro pode estar distorcido"
+        ? "Incomplete COGS — profit may be skewed"
         : undefined,
     },
     {
-      label: "Faturamento",
+      label: "Revenue",
       value: money(totalAgg.revenue),
     },
     {
-      label: "Custos totais",
+      label: "Total costs",
       value: money(
         totalAgg.cogs +
           totalAgg.shipping +
@@ -408,7 +408,7 @@ export async function buildPortfolioSummary(
 
   const label =
     parsePortfolioParam(portfolioParam) === "all"
-      ? `Todos os workspaces (${workspaceIds.length})`
+      ? `All workspaces (${workspaceIds.length})`
       : `${workspaceIds.length} workspaces`;
 
   const wsOids = workspaceIds
@@ -459,7 +459,7 @@ export async function buildPortfolioSummary(
     ),
     refundWindowDays: 30,
     profitWindowStatus: "provisional",
-    profitWindowNote: "Lucro provisório — período dentro da janela de 30 dias; reembolsos ainda podem alterar o resultado.",
+    profitWindowNote: "Provisional profit — period is inside the 30-day window; refunds can still change the result.",
     generatedAt: new Date().toISOString(),
     lastSyncedAt,
     monthlyGoals: null,

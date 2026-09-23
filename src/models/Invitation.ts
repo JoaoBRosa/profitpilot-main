@@ -10,9 +10,9 @@ const InvitationSchema = new Schema(
     },
     /** Convite por email (conta nova ou existente). */
     email: { type: String, trim: true, lowercase: true, sparse: true },
-    /** Convite por utilizador (conta existente, com ou sem email). */
+    /** Convite por user (conta existente, com ou sem email). */
     username: { type: String, trim: true, lowercase: true, sparse: true },
-    /** Utilizador destinatário quando a conta já existe. */
+    /** Username destinatário quando a conta já existe. */
     invitedUserId: {
       type: Schema.Types.ObjectId,
       ref: "User",

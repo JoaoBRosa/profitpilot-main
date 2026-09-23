@@ -25,14 +25,14 @@ export function LoginForm() {
       )}
       <div>
         <label className="mb-1 block text-sm font-medium">
-          Email ou utilizador
+          Email or username
         </label>
         <input
           name="identifier"
           type="text"
           autoComplete="username"
           required
-          placeholder="tu@email.com ou nome.utilizador"
+          placeholder="you@email.com or username"
           className={inputCls}
         />
       </div>
@@ -51,7 +51,7 @@ export function LoginForm() {
         disabled={pending}
         className="w-full rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
       >
-        {pending ? "A entrar…" : "Entrar"}
+        {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>
   );

@@ -52,7 +52,7 @@ function TopbarActions({
       <form action={logoutAction} className={compact ? "hidden md:block" : "block"}>
         <button
           type="submit"
-          aria-label="Terminar sessão"
+          aria-label="Sign out"
           className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted"
         >
           <LogOut className="h-4 w-4" />
@@ -147,7 +147,7 @@ export function Topbar({
           <Suspense
             fallback={
               <span className="rounded-lg border border-border px-3 py-1.5 text-sm text-muted-foreground">
-                Lojas
+                Stores
               </span>
             }
           >

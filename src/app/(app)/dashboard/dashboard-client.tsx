@@ -86,7 +86,7 @@ async function fetchSummary(
   const res = await fetch(withLiveFreshParam(summaryApiUrl(periodQs, storeId)), {
     cache: "no-store",
   });
-  if (!res.ok) throw new Error("Falha ao carregar os dados.");
+  if (!res.ok) throw new Error("Failed to load data.");
   return res.json();
 }
 
@@ -97,7 +97,7 @@ async function fetchPortfolio(
   const res = await fetch(withLiveFreshParam(portfolioApiUrl(periodQs, portfolio)), {
     cache: "no-store",
   });
-  if (!res.ok) throw new Error("Falha ao carregar o portfolio.");
+  if (!res.ok) throw new Error("Failed to load the portfolio.");
   return res.json();
 }
 
@@ -133,7 +133,7 @@ export function DashboardClient() {
     refetchInterval: LIVE_DATA_POLL_MS,
   });
 
-  /** Skeleton só no 1.º carregamento — refetch em background mantém o gráfico (preserva Lucro/Faturação + Total). */
+  /** Skeleton só no 1.º carregamento — refetch em background mantém o gráfico (preserva Profit/Faturação + Total). */
   const showChartSkeleton = isPending && !data;
 
   const portfolioData =
@@ -189,7 +189,7 @@ export function DashboardClient() {
 
         {isError && (
           <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-            Não foi possível carregar o portfolio. A tentar novamente…
+            Couldn’t load the portfolio. Retrying…
           </p>
         )}
 
@@ -221,7 +221,7 @@ export function DashboardClient() {
         <div className="grid gap-4 lg:grid-cols-3">
             <div className="rounded-lg border border-border bg-surface p-4 sm:p-5 lg:col-span-2">
               <div className="mb-4 min-w-0">
-                <h2 className="text-lg font-semibold">Lucro / faturação</h2>
+                <h2 className="text-lg font-semibold">Profit / revenue</h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   Total agregado em {periodLabel}.
                 </p>
@@ -263,7 +263,7 @@ export function DashboardClient() {
           />
           {isError && (
             <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-              Não foi possível carregar os dados. A tentar novamente…
+              Couldn’t load the data. Retrying…
             </p>
           )}
           {workspaceData && (
@@ -300,7 +300,7 @@ export function DashboardClient() {
                 Dashboard
               </h1>
               <p className="text-sm text-muted-foreground">
-                Visão consolidada de todas as lojas · {periodLabel}
+                Consolidated view of all stores · {periodLabel}
               </p>
             </div>
             {liveActions}
@@ -308,14 +308,14 @@ export function DashboardClient() {
 
           {isError && (
             <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-              Não foi possível carregar os dados. A tentar novamente…
+              Couldn’t load the data. Retrying…
             </p>
           )}
 
           {workspaceData && workspaceData.stores.length === 0 && (
             <p className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-              Este workspace ainda não tem lojas ligadas. Os valores abaixo estão
-              a zero.
+              This workspace has no stores linked yet. The values below are
+              zero.
             </p>
           )}
 
@@ -347,11 +347,11 @@ export function DashboardClient() {
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="rounded-lg border border-border bg-surface p-4 sm:p-5 lg:col-span-2">
               <div className="mb-4 min-w-0">
-                <h2 className="text-lg font-semibold">Lucro / faturação</h2>
+                <h2 className="text-lg font-semibold">Profit / revenue</h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {(workspaceData?.profitChart?.length ?? 0) <= 1
                     ? `Valores em ${periodLabel}.`
-                    : `Evolução em ${periodLabel}.`}
+                    : `Trend in ${periodLabel}.`}
                 </p>
                 {workspaceData?.profitWindowStatus !== "consolidated" && (
                   <p className="mt-1 text-xs text-muted-foreground">

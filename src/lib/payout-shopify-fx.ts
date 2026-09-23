@@ -284,7 +284,7 @@ async function shopifyGraphQL<T>(
   if (json.errors?.length) {
     throw new Error(json.errors.map((e) => e.message).join("; "));
   }
-  if (!json.data) throw new Error("Shopify GraphQL sem dados.");
+  if (!json.data) throw new Error("Shopify GraphQL returned no data.");
   return json.data;
 }
 

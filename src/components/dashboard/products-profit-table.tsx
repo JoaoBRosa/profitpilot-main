@@ -23,16 +23,16 @@ export function ProductsProfitTable({
       {!embedded && (
         <div className="border-b border-border p-5">
           <h2 className="text-lg font-semibold">
-            {byUnits ? "Produtos por unidades vendidas" : "Produtos por lucro"}
+            {byUnits ? "Products by units sold" : "Products by profit"}
           </h2>
           {byUnits ? (
             <p className="mt-1 text-sm text-muted-foreground">
-              Modo COGS por encomenda ou por dia — ranking por volume, não por
-              margem.
+              COGS by order or by day — ranking by volume, not by
+              margin.
             </p>
           ) : (
             <p className="mt-1 text-sm text-muted-foreground">
-              BER = break-even ROAS (margem de contribuição antes de ads).
+              BER = break-even ROAS (contribution margin before ads).
             </p>
           )}
         </div>
@@ -40,7 +40,7 @@ export function ProductsProfitTable({
 
       {products.length === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-          Sem produtos no período. Sincroniza a loja.
+          No products in the period. Sync the store.
         </p>
       ) : (
         <>
@@ -54,10 +54,10 @@ export function ProductsProfitTable({
                     <>
                       <th className="px-5 py-3 text-right">Margem</th>
                       <th className="px-5 py-3 text-right">BER</th>
-                      <th className="px-5 py-3 text-right">Lucro</th>
+                      <th className="px-5 py-3 text-right">Profit</th>
                     </>
                   )}
-                  {byUnits && <th className="px-5 py-3 text-right">Receita</th>}
+                  {byUnits && <th className="px-5 py-3 text-right">Revenue</th>}
                 </tr>
               </thead>
               <tbody>
@@ -149,7 +149,7 @@ export function ProductsProfitTable({
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-muted-foreground">Lucro</dt>
+                      <dt className="text-muted-foreground">Profit</dt>
                       <dd
                         className={`mt-0.5 font-semibold tabular-nums ${p.positive ? "text-positive" : "text-negative"}`}
                       >

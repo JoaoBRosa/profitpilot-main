@@ -11,7 +11,7 @@ import {
 export { OTHER_INCOME_CATEGORIES, EXPENSE_FREQUENCIES };
 export type { OtherIncomeCategory, ExpenseFrequency as OtherIncomeFrequency };
 
-/** Receitas extra (créditos, afiliados, reembolsos de fornecedor) — entram no P&L como lucro. */
+/** Extra income (credits, affiliates, supplier refunds) — they enter P&L as profit. */
 const OtherIncomeSchema = new Schema(
   {
     workspaceId: {

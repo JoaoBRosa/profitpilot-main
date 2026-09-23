@@ -21,7 +21,7 @@ export function PayoutPreviewCard({ payout }: { payout: StorePayoutPreview }) {
 
       <div className="mt-auto flex items-center gap-2 pt-6 text-sm text-muted-foreground">
         <Calendar className="h-4 w-4 shrink-0 text-accent" />
-        <span>próximo pagamento</span>
+        <span>next payout</span>
         <span className="font-medium text-foreground tabular-nums">
           {payout.nextDateLabel ?? "—"}
         </span>

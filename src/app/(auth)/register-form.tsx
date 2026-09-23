@@ -25,12 +25,12 @@ export function RegisterForm() {
         </p>
       )}
       <div>
-        <label className="mb-1 block text-sm font-medium">Nome</label>
+        <label className="mb-1 block text-sm font-medium">Name</label>
         <input name="name" type="text" autoComplete="name" required className={inputCls} />
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-medium">Como queres entrar?</p>
+        <p className="mb-2 text-sm font-medium">How do you want to sign in?</p>
         <div className="flex gap-2">
           <button
             type="button"
@@ -42,7 +42,7 @@ export function RegisterForm() {
                 : "border-border text-muted-foreground hover:bg-muted",
             )}
           >
-            Utilizador
+            Username
           </button>
           <button
             type="button"
@@ -61,17 +61,17 @@ export function RegisterForm() {
 
       {mode === "username" ? (
         <div>
-          <label className="mb-1 block text-sm font-medium">Utilizador</label>
+          <label className="mb-1 block text-sm font-medium">Username</label>
           <input
             name="username"
             type="text"
             autoComplete="username"
             required
-            placeholder="nome.unico"
+            placeholder="unique.name"
             className={inputCls}
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            Único na plataforma — 3–30 caracteres (a-z, 0-9, . _ -).
+            Unique on the platform — 3–30 characters (a-z, 0-9, . _ -).
           </p>
           <input type="hidden" name="email" value="" />
         </div>
@@ -101,12 +101,12 @@ export function RegisterForm() {
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">
-          Nome do workspace <span className="text-muted-foreground">(opcional)</span>
+          Name do workspace <span className="text-muted-foreground">(opcional)</span>
         </label>
         <input
           name="workspaceName"
           type="text"
-          placeholder="As minhas lojas"
+          placeholder="My stores"
           className={inputCls}
         />
       </div>
@@ -115,7 +115,7 @@ export function RegisterForm() {
         disabled={pending}
         className="w-full rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
       >
-        {pending ? "A criar conta…" : "Criar conta"}
+        {pending ? "Creating account…" : "Create account"}
       </button>
     </form>
   );

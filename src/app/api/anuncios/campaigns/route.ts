@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const storeId = searchParams.get("store");
     if (!storeId) {
       return NextResponse.json(
-        { error: "Indica a loja (?store=)." },
+        { error: "Provide the store (?store=)." },
         { status: 400 },
       );
     }

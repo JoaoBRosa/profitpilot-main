@@ -13,7 +13,7 @@ export function PageTabs({
   tabs,
   active,
   onChange,
-  ariaLabel = "Secções",
+  ariaLabel = "Sections",
 }: {
   tabs: PageTab[];
   active: string;

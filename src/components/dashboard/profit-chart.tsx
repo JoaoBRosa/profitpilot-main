@@ -536,7 +536,7 @@ function SingleDayProfitView({
                 key={b.storeId}
                 type="button"
                 onClick={() => onStoreClick(b.storeId)}
-                title={`Abrir ${b.name}`}
+                title={`Open ${b.name}`}
                 className={rowCls}
               >
                 {body}
@@ -595,7 +595,7 @@ function SingleDayProfitView({
                 key={b.storeId}
                 type="button"
                 onClick={() => onStoreClick(b.storeId)}
-                title={`Abrir ${b.name}`}
+                title={`Open ${b.name}`}
                 className="flex min-w-[3.25rem] flex-1 flex-col items-center justify-end gap-2 rounded-lg outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {inner}
@@ -701,7 +701,7 @@ function ProfitTooltip({
   if (value == null) return null;
   const positive = value >= 0;
   const slices = point.byStore ?? [];
-  const totalLabel = metric === "revenue" ? "Faturação" : "Lucro";
+  const totalLabel = metric === "revenue" ? "Revenue" : "Profit";
 
   return (
     <div className="max-w-[min(18rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface px-3 py-2 text-sm">
@@ -803,7 +803,7 @@ function ProfitTooltip({
       )}
       {metric === "profit" && point.consolidated === false && (
         <p className="mt-2 text-xs text-muted-foreground">
-          Lucro provisório (janela de refunds)
+          Provisional profit (refund window)
         </p>
       )}
     </div>
@@ -1027,7 +1027,7 @@ export function ProfitChart({
   if (chartData.length === 0) {
     return (
       <div className={CHART_EMPTY_CLASS}>
-        Sem dados no período selecionado.
+        No data in the selected period.
       </div>
     );
   }
@@ -1044,21 +1044,21 @@ export function ProfitChart({
     <div className="mt-4 min-w-0 overflow-hidden" data-sensitive-chart>
       <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
         <SegmentToggle
-          ariaLabel="Métrica do gráfico"
+          ariaLabel="Chart metric"
           value={metric}
           onChange={setMetric}
           options={[
-            { id: "profit", label: "Lucro" },
-            { id: "revenue", label: "Faturação" },
+            { id: "profit", label: "Profit" },
+            { id: "revenue", label: "Revenue" },
           ]}
         />
         {multiStore && (
           <SegmentToggle
-            ariaLabel="Vista do gráfico"
+            ariaLabel="Chart view"
             value={multiView}
             onChange={setMultiView}
             options={[
-              { id: "stores", label: "Por loja" },
+              { id: "stores", label: "By store" },
               { id: "total", label: "Total" },
             ]}
           />
@@ -1066,7 +1066,7 @@ export function ProfitChart({
       </div>
       {multiStore && onStoreClick && (
         <p className="mb-2 text-xs text-muted-foreground sm:mb-3">
-          Clica numa loja para abrir a dashboard.
+          Click a store to open the dashboard.
         </p>
       )}
       {singleDay ? (
@@ -1281,7 +1281,7 @@ export function ProfitChart({
       {metric === "profit" &&
         chartData.some((p) => p.consolidated === false) && (
           <p className="mt-2 text-xs text-muted-foreground">
-            Dias recentes = lucro provisório (reembolsos ainda podem entrar).
+            Recent days = provisional profit (refunds can still land).
           </p>
         )}
     </div>

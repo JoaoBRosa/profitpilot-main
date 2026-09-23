@@ -27,7 +27,7 @@ export type ResolveIncrementalAdDateKeysInput = {
 
 /**
  * Dias a sincronizar — incremental como Shopify:
- * - **Hoje**: sempre.
+ * - **Today**: sempre.
  * - **Passado**: lacunas na janela `maxDays`, **das mais antigas primeiro**,
  *   no máximo `batchSize` por corrida (o cron seguinte continua).
  */

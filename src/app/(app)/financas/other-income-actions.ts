@@ -22,9 +22,9 @@ export type OtherIncomeActionState = { ok?: boolean; error?: string };
 const ROLES_EDIT = ["owner", "admin", "editor"];
 
 const otherIncomeSchema = z.object({
-  name: z.string().trim().min(2, "Nome demasiado curto.").max(120),
+  name: z.string().trim().min(2, "Name is too short.").max(120),
   category: z.enum(OTHER_INCOME_CATEGORIES),
-  amount: z.number().positive("Indica um valor maior que zero."),
+  amount: z.number().positive("Enter an amount greater than zero."),
   currency: z.string().trim().min(3).max(3),
   frequency: z.enum(EXPENSE_FREQUENCIES),
   startDateKey: z.string().trim().min(10),
@@ -52,21 +52,21 @@ function parseOtherIncomeFormData(formData: FormData): {
     storeId: storeRaw || undefined,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const d = parsed.data;
   if (!isAdInputCurrency(d.currency)) {
-    return { error: "Moeda inválida (EUR, USD ou GBP)." };
+    return { error: "Invalid currency (EUR, USD or GBP)." };
   }
   if (!parseDateInput(d.startDateKey)) {
-    return { error: "Data de início inválida." };
+    return { error: "Invalid start date." };
   }
   if (d.endDateKey && !parseDateInput(d.endDateKey)) {
-    return { error: "Data de fim inválida." };
+    return { error: "Invalid end date." };
   }
   if (d.endDateKey && d.endDateKey < d.startDateKey) {
-    return { error: "A data de fim não pode ser anterior ao início." };
+    return { error: "End date cannot be before the start date." };
   }
 
   return { data: d };
@@ -85,7 +85,7 @@ async function resolveIncomeStoreId(
   try {
     assertStoreAccess(userStoreAccess, storeId);
   } catch {
-    return { storeOid: null, error: "Sem acesso a esta loja." };
+    return { storeOid: null, error: "No access to this store." };
   }
   const store = await Store.findOne({
     _id: storeId,
@@ -94,7 +94,7 @@ async function resolveIncomeStoreId(
   })
     .select("_id")
     .lean();
-  if (!store) return { storeOid: null, error: "Loja não encontrada." };
+  if (!store) return { storeOid: null, error: "Store not found." };
   return { storeOid: store._id };
 }
 
@@ -105,12 +105,12 @@ export async function addOtherIncomeAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para registar receitas." };
+    return { error: "You don’t have permission to record income." };
   }
 
   const parsed = parseOtherIncomeFormData(formData);
   if (parsed.error || !parsed.data) {
-    return { error: parsed.error ?? "Dados inválidos." };
+    return { error: parsed.error ?? "Invalid data." };
   }
   const d = parsed.data;
 
@@ -118,7 +118,7 @@ export async function addOtherIncomeAction(
     try {
       assertStoreAccess(user.storeAccess, d.storeId);
     } catch {
-      return { error: "Sem acesso a esta loja." };
+      return { error: "No access to this store." };
     }
   }
 
@@ -169,17 +169,17 @@ export async function updateOtherIncomeAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar receitas." };
+    return { error: "You don’t have permission to edit income." };
   }
 
   const incomeId = String(formData.get("incomeId") ?? "");
   if (!mongoose.isValidObjectId(incomeId)) {
-    return { error: "Registo inválido." };
+    return { error: "Invalid record." };
   }
 
   const parsed = parseOtherIncomeFormData(formData);
   if (parsed.error || !parsed.data) {
-    return { error: parsed.error ?? "Dados inválidos." };
+    return { error: parsed.error ?? "Invalid data." };
   }
   const d = parsed.data;
 
@@ -189,13 +189,13 @@ export async function updateOtherIncomeAction(
     workspaceId: user.workspaceId,
     deletedAt: null,
   }).lean();
-  if (!row) return { error: "Receita não encontrada." };
+  if (!row) return { error: "Income not found." };
 
   if (row.storeId) {
     try {
       assertStoreAccess(user.storeAccess, String(row.storeId));
     } catch {
-      return { error: "Sem acesso a esta loja." };
+      return { error: "No access to this store." };
     }
   }
 
@@ -203,7 +203,7 @@ export async function updateOtherIncomeAction(
     try {
       assertStoreAccess(user.storeAccess, d.storeId);
     } catch {
-      return { error: "Sem acesso a esta loja." };
+      return { error: "No access to this store." };
     }
   }
 
@@ -256,12 +256,12 @@ export async function deleteOtherIncomeAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
 
   const incomeId = String(formData.get("incomeId") ?? "");
   if (!mongoose.isValidObjectId(incomeId)) {
-    return { error: "Registo inválido." };
+    return { error: "Invalid record." };
   }
 
   await connectToDatabase();
@@ -270,13 +270,13 @@ export async function deleteOtherIncomeAction(
     workspaceId: user.workspaceId,
     deletedAt: null,
   }).lean();
-  if (!row) return { error: "Receita não encontrada." };
+  if (!row) return { error: "Income not found." };
 
   if (row.storeId) {
     try {
       assertStoreAccess(user.storeAccess, String(row.storeId));
     } catch {
-      return { error: "Sem acesso a esta loja." };
+      return { error: "No access to this store." };
     }
   }
 

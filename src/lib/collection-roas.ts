@@ -175,8 +175,8 @@ function metricsFromSpend(
 }
 
 function fmtActiveDays(n: number): string {
-  if (n <= 0) return "0 dias activos";
-  return n === 1 ? "1 dia activo" : `${n} dias activos`;
+  if (n <= 0) return "0 active days";
+  return n === 1 ? "1 active day" : `${n} active days`;
 }
 
 function prevDateKey(dateKey: string): string {
@@ -207,7 +207,7 @@ export function computeActiveSpendStreak(
 
 /**
  * ROAS real por coleção: REV Shopify (membership) ÷ spend das campanhas
- * cujo URL de destino é `/collections/{handle}` — nunca a coleção principal.
+ * cujo URL de destino é `/collections/{handle}` — nunca a primary collection.
  */
 export async function buildCollectionRoasReport(
   workspaceId: string,
@@ -301,7 +301,7 @@ export async function buildCollectionRoasReport(
       landingSyncErrors = r.errors;
     } catch (e) {
       landingSyncErrors = [
-        e instanceof Error ? e.message : "Falha a sincronizar URLs das ads.",
+        e instanceof Error ? e.message : "Failed to sync ad URLs.",
       ];
     }
   }
@@ -460,7 +460,7 @@ export async function buildCollectionRoasReport(
     allRelevantKeys.add(key);
   }
 
-  // Spend diário para streaks (lookback independente do período seleccionado)
+  // Spend diário para streaks (lookback independente do período selected)
   const todayKey = dateKeyInTimezone(new Date(), storeTz);
   const lookbackStart = formatDateInput(
     addDays(startOfDay(new Date(`${todayKey}T12:00:00`)), -(ACTIVE_STREAK_LOOKBACK_DAYS - 1)),

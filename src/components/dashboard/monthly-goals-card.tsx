@@ -12,14 +12,14 @@ export function MonthlyGoalsCard({ goals }: { goals: MonthlyGoalsProgress }) {
 
   return (
     <div className="rounded-lg border border-border bg-surface p-5">
-      <h2 className="text-lg font-semibold">Metas do mês</h2>
+      <h2 className="text-lg font-semibold">Monthly goals</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">
         Dia {goals.dayOfMonth} de {goals.daysInMonth} · progresso MTD
       </p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {goals.revenueGoal != null && goals.revenueGoal > 0 && (
           <GoalBar
-            label="Receita"
+            label="Revenue"
             current={goals.revenueMtd}
             goal={goals.revenueGoal}
             fmt={money}
@@ -28,7 +28,7 @@ export function MonthlyGoalsCard({ goals }: { goals: MonthlyGoalsProgress }) {
         )}
         {goals.profitGoal != null && goals.profitGoal > 0 && (
           <GoalBar
-            label="Lucro"
+            label="Profit"
             current={goals.profitMtd}
             goal={goals.profitGoal}
             fmt={money}

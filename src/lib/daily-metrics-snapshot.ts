@@ -117,7 +117,7 @@ async function buildDayMetricPayload(
   };
 }
 
-/** Grava ou actualiza snapshot de um dia com a lógica actual de lucro. */
+/** Grava ou updates snapshot de um dia com a lógica actual de lucro. */
 export async function upsertDayMetrics(
   workspaceId: string,
   storeId: string,

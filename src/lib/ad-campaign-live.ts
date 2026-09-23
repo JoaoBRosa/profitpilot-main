@@ -46,7 +46,7 @@ async function fetchLiveForAccount(
 ): Promise<LiveCampaignRow[]> {
   if (platform === "google" && !googleAdsServerConfigStatus().apiReady) {
     throw new Error(
-      "Google Ads API indisponível — confirma GOOGLE_ADS_DEVELOPER_TOKEN.",
+      "Google Ads API unavailable — check GOOGLE_ADS_DEVELOPER_TOKEN.",
     );
   }
 
@@ -122,7 +122,7 @@ async function fetchLiveCampaignsForToday(
       );
       campaigns.push(...rows);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Falha ao carregar campanhas.";
+      const msg = e instanceof Error ? e.message : "Failed to load campaigns.";
       errors.push(`${AD_PLATFORM_LABELS[platform] ?? platform}: ${msg}`);
     }
   }
@@ -158,14 +158,14 @@ export async function loadStoreCampaignsLive(
   };
 
   if (!mongoose.isValidObjectId(storeId)) {
-    return { ...emptyBase, errors: ["Loja inválida."] };
+    return { ...emptyBase, errors: ["Invalid store."] };
   }
 
   const store = await Store.findById(storeId)
     .select("name ianaTimezone workspaceId importStartDate createdAt")
     .lean();
   if (!store) {
-    return { ...emptyBase, errors: ["Loja não encontrada."] };
+    return { ...emptyBase, errors: ["Store not found."] };
   }
 
   const workspace = await Workspace.findById(store.workspaceId)
@@ -227,7 +227,7 @@ export async function loadStoreCampaignsLive(
       });
       source = "live";
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Falha no sync.";
+      const msg = e instanceof Error ? e.message : "Sync failed.";
       errors.push(msg);
     }
 

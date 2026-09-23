@@ -1,4 +1,4 @@
-/** Catálogo de métricas do painel — ids estáveis para preferências do utilizador. */
+/** Catálogo de métricas do painel — ids estáveis para preferências do user. */
 
 export type MetricCategory =
   | "lucro"
@@ -15,55 +15,55 @@ export type MetricDefinition = {
 };
 
 export const METRIC_CATEGORY_LABEL: Record<MetricCategory, string> = {
-  lucro: "Lucro & margem",
+  lucro: "Profit & margin",
   vendas: "Vendas",
-  custos: "Custos",
-  ads: "Anúncios",
-  funil: "Funil Shopify",
+  custos: "Costs",
+  ads: "Ads",
+  funil: "Shopify funnel",
 };
 
 export const METRIC_CATALOG: MetricDefinition[] = [
   {
     id: "revenue",
-    label: "Faturamento",
+    label: "Revenue",
     category: "vendas",
-    description: "Vendas líquidas no período",
+    description: "Net sales in the period",
   },
   {
     id: "net_profit",
     label: "Net Profit",
     category: "lucro",
-    description: "Lucro real após todos os custos",
+    description: "Real profit after all costs",
   },
   {
     id: "total_costs",
-    label: "Custos totais",
+    label: "Total costs",
     category: "custos",
-    description: "Produto + envio + taxas + anúncios + despesas",
+    description: "Product + shipping + fees + ads + expenses",
   },
   {
     id: "margin_pct",
-    label: "Margem %",
+    label: "Margin %",
     category: "lucro",
-    description: "Margem líquida sobre a receita",
+    description: "Net margin on revenue",
   },
   {
     id: "contribution_margin",
-    label: "Margem contrib. %",
+    label: "Contrib. margin %",
     category: "lucro",
-    description: "Margem antes do ad spend",
+    description: "Margin before ad spend",
   },
   {
     id: "roas",
     label: "ROAS",
     category: "ads",
-    description: "Receita / ad spend",
+    description: "Revenue / ad spend",
   },
   {
     id: "ber",
     label: "BER",
     category: "ads",
-    description: "Break-even ROAS mínimo",
+    description: "Minimum break-even ROAS",
   },
   {
     id: "mer",
@@ -75,79 +75,79 @@ export const METRIC_CATALOG: MetricDefinition[] = [
     id: "poas",
     label: "POAS",
     category: "ads",
-    description: "Lucro / ad spend",
+    description: "Profit / ad spend",
   },
   {
     id: "ad_spend",
     label: "Ad Spend",
     category: "ads",
-    description: "Gasto em anúncios",
+    description: "Ad spend",
   },
   {
     id: "cogs",
     label: "COGS",
     category: "custos",
-    description: "Custo dos produtos vendidos",
+    description: "Cost of goods sold",
   },
   {
     id: "shipping",
-    label: "Envio",
+    label: "Shipping",
     category: "custos",
-    description: "Custos de envio",
+    description: "Shipping costs",
   },
   {
     id: "fees",
-    label: "Taxas",
+    label: "Fees",
     category: "custos",
-    description: "Taxas de pagamento",
+    description: "Payment fees",
   },
   {
     id: "refunds",
     label: "Refunds",
     category: "vendas",
-    description: "Reembolsos (informativo)",
+    description: "Refunds (informational)",
   },
   {
     id: "orders",
-    label: "Encomendas",
+    label: "Orders",
     category: "vendas",
-    description: "Número de encomendas",
+    description: "Number of orders",
   },
   {
     id: "aov",
     label: "AOV",
     category: "vendas",
-    description: "Valor médio por encomenda",
+    description: "Average order value",
   },
   {
     id: "cpc",
     label: "CPC",
     category: "ads",
-    description: "Custo por clique (contas ads ligadas)",
+    description: "Cost per click (linked ad accounts)",
   },
   {
     id: "ctr_pct",
     label: "CTR %",
     category: "ads",
-    description: "Taxa de cliques nas campanhas",
+    description: "Campaign click-through rate",
   },
   {
     id: "cpm",
     label: "CPM",
     category: "ads",
-    description: "Custo por mil impressões",
+    description: "Cost per thousand impressions",
   },
   {
     id: "operating_expenses",
-    label: "Despesas",
+    label: "Expenses",
     category: "custos",
-    description: "Despesas fixas e subscrições do período",
+    description: "Fixed expenses and subscriptions in the period",
   },
   {
     id: "sessions",
-    label: "Sessões",
+    label: "Sessions",
     category: "funil",
-    description: "Sessões Shopify no país configurado",
+    description: "Shopify sessions in the configured country",
   },
   {
     id: "atc_pct",
@@ -165,7 +165,7 @@ export const METRIC_CATALOG: MetricDefinition[] = [
     id: "cvr_pct",
     label: "CVR %",
     category: "funil",
-    description: "Taxa de conversão",
+    description: "Conversion rate",
   },
 ];
 
@@ -192,13 +192,13 @@ export const METRIC_PANEL_PRESETS: MetricPanelPreset[] = [
   {
     id: "completo",
     name: "Completo",
-    description: "Todas as métricas disponíveis",
+    description: "All available metrics",
     metricIds: [...ALL_METRIC_IDS],
   },
   {
     id: "dropshipping",
     name: "Dropshipping",
-    description: "Lucro, ROAS, BER e custos essenciais",
+    description: "Profit, ROAS, BER and essential costs",
     metricIds: [
       "revenue",
       "net_profit",
@@ -215,8 +215,8 @@ export const METRIC_PANEL_PRESETS: MetricPanelPreset[] = [
   },
   {
     id: "lucro",
-    name: "Lucro & margem",
-    description: "Foco no que sobra depois dos custos",
+    name: "Profit & margin",
+    description: "Focus on what’s left after costs",
     metricIds: [
       "net_profit",
       "margin_pct",
@@ -231,8 +231,8 @@ export const METRIC_PANEL_PRESETS: MetricPanelPreset[] = [
   },
   {
     id: "funil",
-    name: "Funil & conversão",
-    description: "Sessões e taxas de conversão Shopify",
+    name: "Funnel & conversion",
+    description: "Shopify sessions and conversion rates",
     metricIds: [
       "net_profit",
       "revenue",
@@ -247,7 +247,7 @@ export const METRIC_PANEL_PRESETS: MetricPanelPreset[] = [
   {
     id: "ads",
     name: "Ads & escala",
-    description: "Eficiência de anúncios e escala",
+    description: "Ad efficiency and scale",
     metricIds: [
       "net_profit",
       "roas",
@@ -263,7 +263,7 @@ export const METRIC_PANEL_PRESETS: MetricPanelPreset[] = [
 
 export type MetricPanelPreferences = {
   presetId: MetricPanelPresetId | "custom";
-  /** Métricas visíveis, por ordem de exibição no painel. */
+  /** Metrics visíveis, por ordem de exibição no painel. */
   orderedIds: string[];
 };
 

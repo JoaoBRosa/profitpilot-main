@@ -48,9 +48,9 @@ export function TestedCollectionsPanel({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold">Coleções testadas</h2>
+        <h2 className="text-lg font-semibold">Tested collections</h2>
         <p className="text-sm text-muted-foreground">
-          Link da coleção, data do teste e resultado
+          Collection link, data do teste e resultado
           {storeName ? ` · ${storeName}` : ""}.
         </p>
       </div>
@@ -66,11 +66,11 @@ export function TestedCollectionsPanel({
             <p className="text-sm text-negative">{addState.error}</p>
           )}
           {addState.ok && (
-            <p className="text-sm text-positive">Coleção registada.</p>
+            <p className="text-sm text-positive">Collection saved.</p>
           )}
           {!storeId && (
             <label className="block text-sm font-medium">
-              Loja
+              Store
               <select
                 name="storeId"
                 required
@@ -87,7 +87,7 @@ export function TestedCollectionsPanel({
           )}
           {storeId && <input type="hidden" name="storeId" value={storeId} />}
           <label className="block text-sm font-medium">
-            Link da coleção
+            Collection link
             <input
               name="url"
               type="url"
@@ -121,14 +121,14 @@ export function TestedCollectionsPanel({
               </select>
             </label>
           </div>
-          <SubmitButton label="Adicionar" />
+          <SubmitButton label="Add" />
         </form>
       )}
 
       {visible.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Ainda não há coleções testadas
-          {storeId ? " nesta loja" : ""}.
+          No tested collections yet
+          {storeId ? " on this store" : ""}.
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border">
@@ -150,7 +150,7 @@ export function TestedCollectionsPanel({
                   )}
                   <p className="mt-1 text-xs text-muted-foreground">
                     {!storeId ? `${row.storeName} · ` : ""}
-                    {row.scheduledStartLabel ?? "sem data"}
+                    {row.scheduledStartLabel ?? "no date"}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -238,7 +238,7 @@ function SubmitButton({ label }: { label: string }) {
       disabled={pending}
       className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
     >
-      {pending ? "A guardar…" : label}
+      {pending ? "Saving…" : label}
     </button>
   );
 }

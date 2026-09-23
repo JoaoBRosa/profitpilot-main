@@ -1,4 +1,4 @@
-/** Win-Win: €3 por encomenda enviada para a UE — vigência desde 26/06/2026 (hora China). */
+/** Win-Win: €3 por order enviada para a UE — vigência desde 26/06/2026 (hora China). */
 export const EU_CUSTOMS_FEE_EFFECTIVE_FROM = "2026-06-26";
 
 /** @deprecated use EU_CUSTOMS_FEE_EFFECTIVE_FROM */

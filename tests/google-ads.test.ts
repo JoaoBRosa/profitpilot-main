@@ -94,8 +94,8 @@ describe("explainGoogleAdsLinkFailure", () => {
       mccId: "2277291786",
       accessibleIds: ["9999999999"],
     });
-    assert.match(msg, /gestora/);
-    assert.match(msg, /FALHOU/);
+    assert.match(msg, /manager account/);
+    assert.match(msg, /FAILED/);
   });
 
   it("quando o Gmail não acede à MCC", () => {
@@ -104,8 +104,8 @@ describe("explainGoogleAdsLinkFailure", () => {
       mccId: "1111111111",
       accessibleIds: ["9999999999"],
     });
-    assert.match(msg, /não abre a MCC/);
-    assert.match(msg, /FALHOU/);
+    assert.match(msg, /cannot open MCC/);
+    assert.match(msg, /FAILED/);
   });
 
   it("quando a MCC não lista o cliente", () => {
@@ -115,7 +115,7 @@ describe("explainGoogleAdsLinkFailure", () => {
       accessibleIds: ["1111111111"],
       clientIdsUnderMcc: ["5555555555"],
     });
-    assert.match(msg, /não lista 227-729-1786 como cliente/);
+    assert.match(msg, /does not list 227-729-1786 as a client/);
   });
 
   it("quando MCC vê o cliente mas o Search recusa — não culpa o token Test", () => {
@@ -132,7 +132,7 @@ describe("explainGoogleAdsLinkFailure", () => {
         },
       ],
     });
-    assert.match(msg, /ATENÇÃO/);
+    assert.match(msg, /WARNING/);
     assert.doesNotMatch(msg, /Quase sempre o developer token está em Test/);
     assert.doesNotMatch(msg, /muda este Gmail para Admin/);
   });
@@ -142,7 +142,7 @@ describe("explainGoogleAdsLinkFailure", () => {
       customerId: "2277291786",
       accessibleIds: ["2277291786", "6647197893", "2841280099"],
     });
-    assert.match(msg, /Diagnóstico Google Ads/);
+    assert.match(msg, /Google Ads diagnosis/);
     assert.match(msg, /227-729-1786/);
     assert.doesNotMatch(msg, /Test só lê/);
     assert.doesNotMatch(msg, /6647197893 ou 2841280099/);
@@ -157,7 +157,7 @@ describe("formatGoogleCustomerId", () => {
 });
 
 describe("uniqueCustomerIds", () => {
-  it("normaliza, ignora inválidos e duplicados", () => {
+  it("normaliza, ignora invalids e duplicados", () => {
     assert.deepEqual(
       uniqueCustomerIds(["307-150-8958", "2277291786"], ["3071508958", "abc"]),
       ["3071508958", "2277291786"],
@@ -223,7 +223,7 @@ describe("explainIncompleteGoogleAccountList", () => {
       accountCount: 3,
     });
     assert.match(msg ?? "", /307-150-8958/);
-    assert.match(msg ?? "", /utilizador directo/);
+    assert.match(msg ?? "", /direct user/);
   });
 
   it("explica quando a MCC não abre na API", () => {
@@ -234,7 +234,7 @@ describe("explainIncompleteGoogleAccountList", () => {
       failedManagerIds: ["3071508958"],
       accountCount: 2,
     });
-    assert.match(msg ?? "", /Não foi possível abrir a MCC 307-150-8958/);
+    assert.match(msg ?? "", /Couldn’t open MCC 307-150-8958/);
     assert.match(msg ?? "", /227-729-1786/);
   });
 
@@ -247,14 +247,14 @@ describe("explainIncompleteGoogleAccountList", () => {
       accountCount: 2,
       expansionError: "UNRECOGNIZED_FIELD",
     });
-    assert.match(msg ?? "", /acede à MCC 307-150-8958/);
+    assert.match(msg ?? "", /can access MCC 307-150-8958/);
     assert.match(msg ?? "", /UNRECOGNIZED_FIELD/);
     assert.doesNotMatch(msg ?? "", /authuser/);
   });
 });
 
 describe("googleAdsLoginAttemptOrder", () => {
-  it("se o Gmail é utilizador directo, tenta a conta cliente antes dos outros IDs", () => {
+  it("se o Gmail é user directo, tenta a conta cliente antes dos outros IDs", () => {
     assert.deepEqual(
       googleAdsLoginAttemptOrder({
         customerId: "2277291786",
@@ -343,14 +343,14 @@ describe("interpretGoogleAdsPermissionChecks", () => {
       "ok",
     );
     const summary = formatGoogleAdsPermissionChecklist(interpreted, facts);
-    assert.match(summary, /\(1\) Gmail em Definições: ATENÇÃO/);
+    assert.match(summary, /\(1\) Gmail in Settings: WARNING/);
     assert.match(summary, /\(2\) Developer token Basic\/Standard: OK/);
-    assert.match(summary, /\(3\) MCC ao ligar: ATENÇÃO/);
+    assert.match(summary, /\(3\) MCC when connecting: WARNING/);
     assert.match(summary, /\(4\) Customer ID: OK/);
-    assert.match(summary, /não devolveu ACTION_NOT_PERMITTED/);
-    assert.match(summary, /gasto manual continua/);
-    assert.match(summary, /não precisas de Admin/);
-    assert.match(summary, /Standard chega/);
+    assert.match(summary, /did not return ACTION_NOT_PERMITTED/);
+    assert.match(summary, /Manual spend still works/);
+    assert.match(summary, /don’t need Admin/);
+    assert.match(summary, /Standard is enough/);
     assert.doesNotMatch(summary, /muda este Gmail para Admin/);
     assert.doesNotMatch(summary, /Pede Basic\/Standard no Google Ads API Center/);
   });

@@ -124,7 +124,7 @@ export function MetricsPanelConfig({
         className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted"
       >
         <LayoutGrid className="h-4 w-4" />
-        Personalizar painel
+        Customize panel
       </button>
 
       {open && (
@@ -141,17 +141,17 @@ export function MetricsPanelConfig({
                   id="metric-panel-title"
                   className="text-lg font-semibold tracking-tight"
                 >
-                  Painel de métricas
+                  Metrics panel
                 </h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  Presets, métricas visíveis e ordem — guardado na tua conta.
+                  Presets, visible metrics and order — saved to your account.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 className="rounded-lg border border-border p-1.5 hover:bg-muted"
-                aria-label="Fechar"
+                aria-label="Close"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -178,7 +178,7 @@ export function MetricsPanelConfig({
               {orderedVisible.length > 0 && (
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">
-                    Ordem no painel
+                    Panel order
                   </p>
                   <ul className="space-y-1 rounded-lg border border-border">
                     {orderedVisible.map((m, idx) => (
@@ -215,7 +215,7 @@ export function MetricsPanelConfig({
 
               <div className="space-y-4">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Métricas disponíveis
+                  Available metrics
                   {draft.presetId === "custom" && (
                     <span className="ml-1 text-foreground">(personalizado)</span>
                   )}
@@ -268,7 +268,7 @@ export function MetricsPanelConfig({
                 className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Repor defeito
+                Reby default
               </button>
               <button
                 type="button"
@@ -279,7 +279,7 @@ export function MetricsPanelConfig({
                 }}
                 className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
               >
-                {saving ? "A guardar…" : "Guardar"}
+                {saving ? "Saving…" : "Save"}
               </button>
             </div>
           </div>

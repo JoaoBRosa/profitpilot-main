@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "ProfitPilot",
     short_name: "ProfitPilot",
     description:
-      "Gestão e análise de lucro real de múltiplas lojas de dropshipping.",
+      "Real net-profit management and analytics across multiple dropshipping stores.",
     start_url: "/",
     display: "standalone",
     background_color: "#09090b",

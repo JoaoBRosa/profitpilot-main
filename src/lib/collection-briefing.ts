@@ -1,5 +1,5 @@
 /**
- * Nome base da campanha: tira prefixo de data (`04-07 - `) e sufixos #2, #3, etc.
+ * Name base da campanha: tira prefixo de data (`04-07 - `) e sufixos #2, #3, etc.
  * Ex. "04-07 - Mocassins #3" → "Mocassins"
  * Ex. "robes-d-ete #2" → "robes-d-ete"
  */
@@ -42,7 +42,7 @@ export type CollectionBriefingInput = {
   spendFmt: string;
   roasFmt: string;
   collectionTitle: string;
-  /** Dias do período seleccionado (ex. 5 ou 7). */
+  /** Dias do período selected (ex. 5 ou 7). */
   periodDays?: number;
   /**
    * Dias activos seguidos da campanha/coleção (mínimo entre as campanhas).

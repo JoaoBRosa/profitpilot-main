@@ -7,10 +7,10 @@ import { storeQueryForUser } from "@/lib/store-scope";
 import { canAccessStore } from "@/lib/store-access";
 import { AlertsList } from "./alerts-list";
 
-export const metadata: Metadata = { title: "Alertas" };
+export const metadata: Metadata = { title: "Alerts" };
 export const dynamic = "force-dynamic";
 
-export default async function AlertasPage({
+export default async function AlertsPage({
   searchParams,
 }: {
   searchParams: Promise<{ store?: string }>;
@@ -36,12 +36,12 @@ export default async function AlertasPage({
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
-          {store ? `Alertas · ${store.name}` : "Alertas"}
+          {store ? `Alerts · ${store.name}` : "Alerts"}
         </h1>
         <p className="text-sm text-muted-foreground">
           {store
-            ? "Sync, COGS, ad spend e lucro desta loja."
-            : "Problemas de dados e operação em todas as lojas acessíveis."}
+            ? "Sync, COGS, ad spend and profit for this store."
+            : "Data and operations issues across all accessible stores."}
         </p>
       </div>
       <AlertsList alerts={alerts} />

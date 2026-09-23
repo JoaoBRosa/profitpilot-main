@@ -232,7 +232,7 @@ export async function buildCollectionSalesReport(
       const colId = cat?.primaryCollectionId ?? UNKNOWN_COLLECTION_ID;
       const colTitle =
         cat?.primaryCollectionTitle ??
-        (productId ? "(coleção por mapear)" : "(sem produto)");
+        (productId ? "(unmapped collection)" : "(no product)");
       const handle = cat?.primaryCollectionHandle ?? null;
 
       const lineRevStore = lineStoreRevenue(li);
@@ -262,7 +262,7 @@ export async function buildCollectionSalesReport(
       day.revenue += rev;
       col.byDay.set(dateKey, day);
 
-      const title = li.title || cat?.title || "(sem nome)";
+      const title = li.title || cat?.title || "(untitled)";
       const prodKey = `${colId}:${title}`;
       const prod = productAgg.get(prodKey) ?? {
         title,
@@ -349,7 +349,7 @@ export type CollectionMembershipRevenue = {
  * não só pela coleção «principal». Necessário para ROAS: campanha → /collections/mocassins
  * enquanto a primary do produto é «chaussures».
  *
- * A REV de cada line item é a fatia do netRevenue da encomenda (como no resto da app).
+ * A REV de cada line item é a fatia do netRevenue da order (como no resto da app).
  * Um produto em N coleções conta a REV completa em cada uma (métrica por coleção, não soma global).
  */
 export async function buildCollectionMembershipRevenue(
@@ -496,7 +496,7 @@ export type ProductRevenue = {
 
 /**
  * REV Shopify por produto (para cruzar com URLs /products/{handle}).
- * A REV de cada line item é a fatia do netRevenue da encomenda.
+ * A REV de cada line item é a fatia do netRevenue da order.
  */
 export async function buildProductRevenue(
   workspaceId: string,
@@ -600,7 +600,7 @@ export async function buildProductRevenue(
       row.units += qty;
       row.revenue += rev;
 
-      // Actualizar título se encontrado
+      // Refresh título se encontrado
       const cat = catalog.get(productId);
       if (cat?.title && row.productTitle === handle) {
         row.productTitle = cat.title;

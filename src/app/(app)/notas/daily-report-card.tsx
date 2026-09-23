@@ -47,7 +47,7 @@ export function DailyReportCard({
           <div>
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <FileText className="h-4 w-4 text-muted-foreground" />
-              Relatório diário
+              Daily report
             </h2>
             <p className="text-sm text-muted-foreground">
               <Sensitive>

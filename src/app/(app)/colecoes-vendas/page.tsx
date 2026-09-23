@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { canAccessStore } from "@/lib/store-access";
 import { ColecoesVendasClient } from "./colecoes-vendas-client";
 
-export const metadata: Metadata = { title: "Vendas por coleção" };
+export const metadata: Metadata = { title: "Sales by collection" };
 
 export default async function ColecoesVendasPage({
   searchParams,

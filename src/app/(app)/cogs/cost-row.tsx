@@ -61,12 +61,12 @@ export function CostRow({ row }: { row: CostRowData }) {
       <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
         <Sensitive>{row.unitsSold}</Sensitive>
         <span className="block text-xs">
-          {row.orderCount} {row.orderCount === 1 ? "encomenda" : "encomendas"}
+          {row.orderCount} {row.orderCount === 1 ? "order" : "orders"}
         </span>
       </td>
       <td className="px-4 py-3 text-right tabular-nums">
         {missing ? (
-          <span className="text-warning">Sem custo</span>
+          <span className="text-warning">No cost</span>
         ) : (
           <Sensitive>{fmt(effective, row.currency)}</Sensitive>
         )}
@@ -85,7 +85,7 @@ export function CostRow({ row }: { row: CostRowData }) {
             <input type="hidden" name="variantId" value={row.variantId} />
             <DecimalInput
               name="manualCost"
-              placeholder={`custo (${row.inputCurrency})`}
+              placeholder={`cost (${row.inputCurrency})`}
               className={inputCls}
               data-sensitive
               required
@@ -94,16 +94,16 @@ export function CostRow({ row }: { row: CostRowData }) {
               name="effectiveFrom"
               type="date"
               defaultValue={dateDefault}
-              title="Deixar vazio aplica a todas as vendas em falta de custo"
+              title="Leave empty to apply to every sale still missing a cost"
               className="rounded-lg border border-border bg-background px-2 py-1.5 text-sm outline-none focus:border-accent"
             />
-            <span className="text-xs text-muted-foreground">desde (opcional)</span>
+            <span className="text-xs text-muted-foreground">from (optional)</span>
             <button
               type="submit"
               disabled={setting}
               className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
             >
-              {setting ? "…" : "Guardar"}
+              {setting ? "…" : "Save"}
             </button>
             {setState.ok && <Check className="h-4 w-4 text-positive" />}
             {setState.error && (
@@ -112,7 +112,7 @@ export function CostRow({ row }: { row: CostRowData }) {
           </form>
         ) : (
           <span className="text-xs text-muted-foreground">
-            Custo aplicado automaticamente
+            Cost applied automatically
           </span>
         )}
         {isManual && (
@@ -124,7 +124,7 @@ export function CostRow({ row }: { row: CostRowData }) {
               disabled={clearing}
               className="text-xs text-muted-foreground hover:text-negative disabled:opacity-60"
             >
-              {clearing ? "…" : "Limpar custo manual"}
+              {clearing ? "…" : "Clear manual cost"}
             </button>
           </form>
         )}

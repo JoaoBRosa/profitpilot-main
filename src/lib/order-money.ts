@@ -82,7 +82,7 @@ export const cogsSumStoreExpr = {
   $sum: { $ifNull: ["$cogs", 0] },
 } as const;
 
-/** COGS por encomenda: manual > convertido > linha. */
+/** COGS by order: manual > convertido > linha. */
 export const orderModeCogsSumExpr = {
   $sum: {
     $ifNull: ["$manualCogs", { $ifNull: ["$amountsBase.cogs", "$cogs"] }],
@@ -93,7 +93,7 @@ export const orderModeCogsSumStoreExpr = {
   $sum: { $ifNull: ["$manualCogs", { $ifNull: ["$cogs", 0] }] },
 } as const;
 
-/** Expressão MongoDB de COGS conforme o modo da loja (day = 0 na agregação por encomenda). */
+/** Expressão MongoDB de COGS conforme o modo da loja (day = 0 na agregação por order). */
 export function cogsSumExprForMode(
   mode?: CogsMode | null,
   inStoreCurrency = false,
@@ -232,7 +232,7 @@ export function orderProfitBase(order: OrderMoneyFields): number {
 
 export { orderMerchantPayoutBase } from "@/lib/order-merchant-payout";
 
-/** Converte entrada manual de COGS para a moeda da loja (linhas de encomenda). */
+/** Converte entrada manual de COGS para a moeda da loja (linhas de order). */
 export async function convertCogsInputToStoreCurrency(
   inputAmount: number,
   inputCurrency: string,

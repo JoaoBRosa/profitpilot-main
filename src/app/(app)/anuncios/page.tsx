@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AnunciosClient } from "./anuncios-client";
 
-export const metadata: Metadata = { title: "Anúncios" };
+export const metadata: Metadata = { title: "Ads" };
 
 export default function AnunciosPage() {
   return (

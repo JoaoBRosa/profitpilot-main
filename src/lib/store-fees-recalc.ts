@@ -26,14 +26,14 @@ function num(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-/** Recalcula taxas e amountsBase de todas as encomendas importadas (ignora preserve). */
+/** Recalcula taxas e amountsBase de todas as orders importadas (ignora preserve). */
 export async function recalculateStoreOrderFees(
   storeId: string,
 ): Promise<number> {
   await connectToDatabase();
   const storeOid = new mongoose.Types.ObjectId(storeId);
   const store = await Store.findById(storeOid).lean();
-  if (!store) throw new Error("Loja não encontrada.");
+  if (!store) throw new Error("Store not found.");
 
   const workspace = await Workspace.findById(store.workspaceId)
     .select("baseCurrency")
@@ -121,14 +121,14 @@ export async function recalculateStoreOrderFees(
   return updated;
 }
 
-/** Remove encomendas anteriores à nova data de importação. */
+/** Remove orders anteriores à nova data de importação. */
 export async function deleteOrdersBeforeImportDate(
   storeId: string,
   importStartDate: Date,
 ): Promise<number> {
   await connectToDatabase();
   const store = await Store.findById(storeId).select("ianaTimezone").lean();
-  if (!store) throw new Error("Loja não encontrada.");
+  if (!store) throw new Error("Store not found.");
   const tz = normalizeStoreTimezone(store.ianaTimezone);
   const floorKey = dateKeyInTimezone(importStartDate, tz);
   const day = parseDateInput(floorKey);

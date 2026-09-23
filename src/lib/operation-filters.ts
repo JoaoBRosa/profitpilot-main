@@ -68,7 +68,7 @@ export function storeActiveInFinancialPeriod(
 }
 
 /**
- * Lojas no consolidado: running + waiting + matadas (com recorte por data).
+ * Stores no consolidado: running + waiting + matadas (com recorte por data).
  * waiting NÃO é excluída.
  */
 export function storesForFinancialConsolidated<T extends StoreWithOperation>(
@@ -120,10 +120,10 @@ export function operationExclusionNote(
   hasKilledWithPartialPeriod = false,
 ): string | null {
   if (excludedKilled > 0) {
-    return `${excludedKilled} loja${excludedKilled === 1 ? "" : "s"} matada${excludedKilled === 1 ? "" : "s"} sem dados neste período (matadas antes do intervalo seleccionado).`;
+    return `${excludedKilled} killed store${excludedKilled === 1 ? "" : "s"} with no data in this period (killed before the selected range).`;
   }
   if (hasKilledWithPartialPeriod) {
-    return "Lojas matadas contam no consolidado só até ao dia em que foram matadas.";
+    return "Killed stores count in the consolidated view only up to the day they were killed.";
   }
   return null;
 }

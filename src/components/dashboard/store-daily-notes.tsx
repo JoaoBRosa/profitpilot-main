@@ -36,7 +36,7 @@ function NoteBody({ note }: { note: StoreDailyNoteView }) {
         </Sensitive>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Sem observações escritas.
+          No notes written.
         </p>
       )}
     </div>
@@ -60,19 +60,19 @@ export function StoreDailyNotes({
         <div>
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <NotebookPen className="h-4 w-4 text-muted-foreground" />
-            Nota do dia
+            Note for the day
           </h2>
           <p className="text-sm text-muted-foreground">
             {periodIsSingleDay
-              ? "Diário de operação para o dia selecionado."
-              : `Notas registadas em ${periodLabel ?? "este período"}.`}
+              ? "Operations log for the selected day."
+              : `Notes logged in ${periodLabel ?? "this period"}.`}
           </p>
         </div>
         <Link
           href="/notas"
           className="text-sm font-medium text-accent hover:underline"
         >
-          Abrir Notas
+          Open Notes
         </Link>
       </div>
 
@@ -80,8 +80,8 @@ export function StoreDailyNotes({
         {!hasNotes && (
           <p className="text-sm text-muted-foreground">
             {periodIsSingleDay
-              ? "Ainda não há nota para este dia nesta loja."
-              : "Nenhuma nota neste período para esta loja."}{" "}
+              ? "There is no note for this day on this store yet."
+              : "No notes in this period for this store."}{" "}
             <Link href="/notas" className="font-medium text-accent hover:underline">
               Registar nota
             </Link>

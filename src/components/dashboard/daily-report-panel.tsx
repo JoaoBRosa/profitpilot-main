@@ -23,7 +23,7 @@ type ReportPeriod = "day" | "week";
 type DailyReportPanelProps = {
   /** Omitir para relatório de todas as lojas acessíveis. */
   storeId?: string;
-  /** Mostrar aberto por defeito (ex. dashboard consolidada). */
+  /** Mostrar aberto by default (ex. dashboard consolidada). */
   defaultOpen?: boolean;
 };
 
@@ -58,14 +58,14 @@ export function DailyReportPanel({ storeId, defaultOpen = false }: DailyReportPa
       const json = (await res.json()) as ReportPayload & { error?: string };
       if (!res.ok) {
         setReport(null);
-        setError(json.error ?? "Não foi possível gerar o resumo.");
+        setError(json.error ?? "Couldn’t generate the summary.");
         return;
       }
       setReport(json);
       if (multiStore) setViewMode("text");
     } catch {
       setReport(null);
-      setError("Erro de rede ao carregar o resumo.");
+      setError("Network error while loading the summary.");
     } finally {
       setLoading(false);
     }
@@ -100,20 +100,20 @@ export function DailyReportPanel({ storeId, defaultOpen = false }: DailyReportPa
             )}
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Diário ou semanal — REV, funil, ads (CPC/CTR/CPM), profit
-            {multiStore ? " (um bloco por loja)." : "."}
+            Journal ou semanal — REV, funil, ads (CPC/CTR/CPM), profit
+            {multiStore ? " (one block per store)." : "."}
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-sm font-medium text-muted-foreground">
           {open ? (
             <>
               <ChevronUp className="h-4 w-4" />
-              <span className="hidden sm:inline">Fechar</span>
+              <span className="hidden sm:inline">Close</span>
             </>
           ) : (
             <>
               <ChevronDown className="h-4 w-4" />
-              <span className="hidden sm:inline">Abrir</span>
+              <span className="hidden sm:inline">Open</span>
             </>
           )}
         </span>
@@ -140,7 +140,7 @@ export function DailyReportPanel({ storeId, defaultOpen = false }: DailyReportPa
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    Diário
+                    Journal
                   </button>
                   <button
                     type="button"
@@ -158,16 +158,16 @@ export function DailyReportPanel({ storeId, defaultOpen = false }: DailyReportPa
                 <p className="text-sm text-muted-foreground">
                   {period === "week"
                     ? multiStore
-                      ? "7 dias até à data — um bloco por loja. TXT, PDF ou imprimir."
-                      : "Agregado dos 7 dias até à data — TXT, PDF ou imprimir."
+                      ? "Last 7 days — one block per store. TXT, PDF or print."
+                      : "Last 7 days rolled up — TXT, PDF or print."
                     : multiStore
-                      ? "Gera um bloco por loja — TXT, PDF ou imprimir."
-                      : "Escolhe o dia — TXT, PDF ou imprimir."}
+                      ? "Generates one block per store — TXT, PDF or print."
+                      : "Pick the day — TXT, PDF or print."}
                 </p>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                  {period === "week" ? "Último dia da semana" : "Dia do relatório"}
+                  {period === "week" ? "Last day of the week" : "Report day"}
                 </label>
                 <input
                   type="date"
@@ -201,7 +201,7 @@ export function DailyReportPanel({ storeId, defaultOpen = false }: DailyReportPa
                         : "border-border text-muted-foreground",
                     )}
                   >
-                    Cartão
+                    Card
                   </button>
                   <button
                     type="button"

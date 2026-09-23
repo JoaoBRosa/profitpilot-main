@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const storeId = params.get("store")?.trim();
     if (!storeId) {
-      return NextResponse.json({ error: "Loja em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Store is missing." }, { status: 400 });
     }
     await requireWorkspaceStore(user, storeId, { activeOnly: true });
 
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
       from <= to ? to : from,
     );
     if (!sheet) {
-      return NextResponse.json({ error: "Loja não encontrada." }, { status: 404 });
+      return NextResponse.json({ error: "Store not found." }, { status: 404 });
     }
 
     return NextResponse.json(

@@ -9,15 +9,15 @@ export const STORE_OPERATION_STATUSES: StoreOperationStatus[] = [
 ];
 
 export const STORE_OPERATION_LABEL: Record<StoreOperationStatus, string> = {
-  running: "A rodar",
-  waiting: "Em espera",
-  killed: "Matada",
+  running: "Running",
+  waiting: "Waiting",
+  killed: "Killed",
 };
 
 export const STORE_OPERATION_HINT: Record<StoreOperationStatus, string> = {
-  running: "Loja activa na operação — a escalar ou a gerar dados",
-  waiting: "Preparada ou pausada — ainda não está a rodar",
-  killed: "Descontinuada — teste terminado sem escalar",
+  running: "Store active in operations — scaling or generating data",
+  waiting: "Ready or paused — not running yet",
+  killed: "Discontinued — test ended without scaling",
 };
 
 export type CollectionPipelineStatus =
@@ -39,11 +39,11 @@ export const COLLECTION_PIPELINE_LABEL: Record<
   CollectionPipelineStatus,
   string
 > = {
-  queue: "Por testar",
-  testing: "A testar",
-  skipped: "Não vai testar",
-  winner: "Performou",
-  failed: "Matada",
+  queue: "To test",
+  testing: "In test",
+  skipped: "Won’t test",
+  winner: "Winner",
+  failed: "Killed",
 };
 
 export type ProductPipelineStatus =
@@ -60,10 +60,10 @@ export const PRODUCT_PIPELINE_STATUSES: ProductPipelineStatus[] = [
 ];
 
 export const PRODUCT_PIPELINE_LABEL: Record<ProductPipelineStatus, string> = {
-  testing: "A testar",
-  tested: "Já testado",
-  winner: "Performou",
-  failed: "Falhou",
+  testing: "In test",
+  tested: "Already tested",
+  winner: "Winner",
+  failed: "Failed",
 };
 
 export function normalizeStoreOperationStatus(

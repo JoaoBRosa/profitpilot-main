@@ -32,7 +32,7 @@ async function fetchCollectionSales(
   const q = new URLSearchParams(periodQueryFromSearchParams(params));
   q.set("store", storeId);
   const res = await fetch(`/api/collections/sales?${q}`, { cache: "no-store" });
-  if (!res.ok) throw new Error("Falha ao carregar vendas por coleção.");
+  if (!res.ok) throw new Error("Failed to load sales by collection.");
   return res.json();
 }
 
@@ -98,9 +98,9 @@ function CollectionRow({ row }: { row: CollectionSalesRow }) {
             <table className="w-full min-w-[280px] text-sm">
               <thead>
                 <tr className="text-left text-xs text-muted-foreground">
-                  <th className="pb-2 pr-4 font-medium">Dia</th>
+                  <th className="pb-2 pr-4 font-medium">Day</th>
                   <th className="pb-2 pr-4 text-right font-medium">Unidades</th>
-                  <th className="pb-2 text-right font-medium">Receita</th>
+                  <th className="pb-2 text-right font-medium">Revenue</th>
                 </tr>
               </thead>
               <tbody>
@@ -149,7 +149,7 @@ export function ColecoesVendasClient({ storeId }: { storeId: string }) {
   if (isError || !data) {
     return (
       <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-        Não foi possível carregar as vendas por coleção.
+        Couldn’t load sales by collection.
       </p>
     );
   }
@@ -168,11 +168,11 @@ export function ColecoesVendasClient({ storeId }: { storeId: string }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Vendas por coleção ·{" "}
-            <Sensitive as="span">{data.storeName || "Loja"}</Sensitive>
+            Sales by collection ·{" "}
+            <Sensitive as="span">{data.storeName || "Store"}</Sensitive>
           </h1>
           <p className="text-sm text-muted-foreground">
-            Top coleções Shopify · {data.periodLabel}
+            Top Shopify collections · {data.periodLabel}
           </p>
         </div>
         <ExportFormatLinks href={exportUrl(storeId, searchParams)} />
@@ -180,29 +180,29 @@ export function ColecoesVendasClient({ storeId }: { storeId: string }) {
 
       <div className="rounded-lg border border-border bg-surface px-4 py-3 text-sm text-muted-foreground sm:px-5">
         <p>
-          Cada venda conta na <span className="font-medium text-foreground">coleção principal</span>{" "}
-          do produto (primeira coleção manual da Shopify, excluindo «All»). Cruza estes
-          números com as campanhas Google Ads pelo nome da coleção.
+          Each sale counts in the <span className="font-medium text-foreground">primary collection</span>{" "}
+          of the product (first manual Shopify collection, excluding “All”). Cross these
+          numbers with Google Ads campaigns by collection name.
         </p>
         {lastSync && (
           <p className="mt-2 text-xs">
-            Coleções actualizadas no último sync de produtos: {lastSync}.
+            Collections updated on the last product sync: {lastSync}.
           </p>
         )}
         {data.unmappedProductCount > 0 && (
           <p className="mt-2 text-xs text-warning">
             {data.unmappedProductCount}{" "}
             {data.unmappedProductCount === 1
-              ? "produto vendido ainda sem coleção mapeada"
-              : "produtos vendidos ainda sem coleção mapeada"}
-            — corre um sync da loja para actualizar o catálogo.
+              ? "sold product still without a mapped collection"
+              : "sold products still without a mapped collection"}
+            — run a store sync to update the catalog.
           </p>
         )}
       </div>
 
       <CollapsibleSection
-        title="Top coleções"
-        description="Unidades e receita no período. Expande para ver vendas por dia."
+        title="Top collections"
+        description="Units and revenue in the period. Expand to see sales by day."
         badge={
           data.collections.length > 0 ? (
             <span className="rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
@@ -215,12 +215,12 @@ export function ColecoesVendasClient({ storeId }: { storeId: string }) {
       >
         {data.collections.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-            Sem vendas no período ou catálogo ainda por sincronizar.
+            No sales in the period, or the catalog is not synced yet.
           </p>
         ) : (
           <div>
             <div className="hidden border-b border-border px-5 py-2 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-[1fr_auto_auto] sm:gap-4">
-              <span>Coleção</span>
+              <span>Collection</span>
               <span className="text-right">Unidades</span>
               <span className="w-5" />
             </div>
@@ -232,8 +232,8 @@ export function ColecoesVendasClient({ storeId }: { storeId: string }) {
       </CollapsibleSection>
 
       <CollapsibleSection
-        title="Produtos vendidos"
-        description="Cada produto com a coleção principal associada."
+        title="Products vendidos"
+        description="Each product with its primary collection."
         badge={
           data.products.length > 0 ? (
             <span className="rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
@@ -245,7 +245,7 @@ export function ColecoesVendasClient({ storeId }: { storeId: string }) {
       >
         {data.products.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-            Sem produtos vendidos no período.
+            No products sold in the period.
           </p>
         ) : (
           <>
@@ -254,9 +254,9 @@ export function ColecoesVendasClient({ storeId }: { storeId: string }) {
                 <thead>
                   <tr className="text-left text-xs font-medium text-muted-foreground">
                     <th className="px-5 py-3">Produto</th>
-                    <th className="px-5 py-3">Coleção</th>
+                    <th className="px-5 py-3">Collection</th>
                     <th className="px-5 py-3 text-right">Unidades</th>
-                    <th className="px-5 py-3 text-right">Receita</th>
+                    <th className="px-5 py-3 text-right">Revenue</th>
                   </tr>
                 </thead>
                 <tbody>

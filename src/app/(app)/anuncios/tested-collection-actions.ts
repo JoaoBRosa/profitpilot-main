@@ -41,16 +41,16 @@ export async function saveTestedCollectionAction(
   const outcome = String(formData.get("outcome") ?? "testing").trim();
   const notes = String(formData.get("notes") ?? "").trim();
 
-  if (!storeId) return { error: "Escolhe uma loja." };
-  if (!id && !url) return { error: "Cola o link da coleção." };
+  if (!storeId) return { error: "Pick a store." };
+  if (!id && !url) return { error: "Paste the collection link." };
   if (url) {
     try {
       const parsed = new URL(url);
       if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-        return { error: "O link tem de começar por http:// ou https://." };
+        return { error: "The link must start with http:// or https://." };
       }
     } catch {
-      return { error: "Link inválido." };
+      return { error: "Invalid link." };
     }
   }
 
@@ -74,7 +74,7 @@ export async function saveTestedCollectionAction(
     return result.error ? { error: result.error } : { ok: true, nonce: Date.now() };
   }
 
-  if (!name) return { error: "Cola o link da coleção." };
+  if (!name) return { error: "Paste the collection link." };
 
   const result = await createTestCollectionAction({
     storeId,
@@ -84,7 +84,7 @@ export async function saveTestedCollectionAction(
     notes,
     scheduledStartDate: testDate || undefined,
   });
-  if (result.error?.includes("Já existe") && name) {
+  if (result.error?.includes("Already exists") && name) {
     const dated = await createTestCollectionAction({
       storeId,
       name: `${name} (${testDate || new Date().toISOString().slice(0, 10)})`,
@@ -105,7 +105,7 @@ export async function removeTestedCollectionAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const id = String(formData.get("id") ?? "").trim();
-  if (!id) return { error: "Registo inválido." };
+  if (!id) return { error: "Invalid record." };
   const result = await deleteTestCollectionAction(id);
   revalidatePath("/anuncios");
   return result.error ? { error: result.error } : { ok: true, nonce: Date.now() };

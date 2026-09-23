@@ -56,7 +56,7 @@ export async function ensureShopifyWebhooksRegistered(
     return {
       registered: 0,
       skipped: true,
-      error: "APP_URL / NEXT_PUBLIC_APP_URL não configurado.",
+      error: "APP_URL / NEXT_PUBLIC_APP_URL is not set.",
     };
   }
 

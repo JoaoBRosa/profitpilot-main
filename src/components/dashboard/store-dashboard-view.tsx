@@ -11,7 +11,7 @@ export function StoreDashboardView({ data }: { data: DashboardSummary }) {
   const productsDescription =
     data.topProductsMode === "units"
       ? "Ranking por unidades vendidas."
-      : "Ranking por lucro real.";
+      : "Ranking by real profit.";
 
   return (
     <div className="space-y-6">
@@ -30,7 +30,7 @@ export function StoreDashboardView({ data }: { data: DashboardSummary }) {
             <div>
               <h2 className="text-lg font-semibold">Para onde vai o dinheiro</h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                Waterfall do período: receita líquida, custos e lucro final.
+                Period waterfall: net revenue, costs and final profit.
               </p>
             </div>
             <WaterfallChart steps={dashboard.waterfall} />
@@ -43,7 +43,7 @@ export function StoreDashboardView({ data }: { data: DashboardSummary }) {
       <section className="rounded-lg border border-border bg-surface">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border p-4 sm:p-5">
           <div>
-            <h2 className="text-lg font-semibold">Produtos</h2>
+            <h2 className="text-lg font-semibold">Products</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {productsDescription}
             </p>

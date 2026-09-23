@@ -5,13 +5,13 @@ export type AppViewMode = "financial" | "operations";
 export const DEFAULT_APP_VIEW_MODE: AppViewMode = "financial";
 
 export const APP_VIEW_MODE_LABEL: Record<AppViewMode, string> = {
-  financial: "Financeiro",
-  operations: "Operação",
+  financial: "Finance",
+  operations: "Operations",
 };
 
 export const APP_VIEW_MODE_LABEL_SHORT: Record<AppViewMode, string> = {
   financial: "Fin.",
-  operations: "Op.",
+  operations: "Ops",
 };
 
 export function normalizeAppViewMode(

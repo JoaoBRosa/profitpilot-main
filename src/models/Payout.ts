@@ -21,7 +21,7 @@ const PayoutSchema = new Schema(
     // SCHEDULED, IN_TRANSIT, PAID, FAILED, CANCELED…
     status: { type: String },
     net: { type: Number, default: 0 },
-    // Taxas reais do Shopify Payments (charges + refunds + adjustments).
+    // Fees reais do Shopify Payments (charges + refunds + adjustments).
     fee: { type: Number, default: 0 },
     // Bruto das vendas incluídas no payout.
     gross: { type: Number, default: 0 },

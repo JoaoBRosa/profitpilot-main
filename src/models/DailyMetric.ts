@@ -36,7 +36,7 @@ const DailyMetricSchema = new Schema(
     sessions: { type: Number, default: null },
     atcPct: { type: Number, default: null },
     cvrPct: { type: Number, default: null },
-    /** Quando foi gravado — não actualizar depois. */
+    /** Quando foi gravado — não update depois. */
     snapshottedAt: { type: Date, required: true },
   },
   { timestamps: false },

@@ -8,10 +8,10 @@ import { listStoreRefunds } from "@/lib/orders";
 import { scopeQueryFromInput } from "@/lib/scope-query";
 import { CollapsibleSection } from "@/components/collapsible-section";
 
-export const metadata: Metadata = { title: "Reembolsos" };
+export const metadata: Metadata = { title: "Refunds" };
 export const dynamic = "force-dynamic";
 
-export default async function ReembolsosPage({
+export default async function RefundsPage({
   searchParams,
 }: {
   searchParams: Promise<{
@@ -37,8 +37,8 @@ export default async function ReembolsosPage({
   const kpis = [
     { label: "Refund rate", value: stats.refundRateFmt },
     { label: "Total reembolsado", value: stats.refundedFmt },
-    { label: "Receita no período", value: stats.revenueFmt },
-    { label: "Encomendas c/ refund", value: String(rows.length) },
+    { label: "Revenue in the period", value: stats.revenueFmt },
+    { label: "Orders with refund", value: String(rows.length) },
   ];
 
   const scopeQs = scopeQueryFromInput({
@@ -57,10 +57,10 @@ export default async function ReembolsosPage({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
         <h1 className="text-2xl font-semibold tracking-tight">
-          Reembolsos · <span data-sensitive>{storeName || "Loja"}</span>
+          Refunds · <span data-sensitive>{storeName || "Store"}</span>
         </h1>
         <p className="text-sm text-muted-foreground">
-          Refunds e impacto no lucro · {periodLabel}
+          Refunds and profit impact · {periodLabel}
         </p>
         </div>
         {rows.length > 0 && (
@@ -87,15 +87,15 @@ export default async function ReembolsosPage({
       {rows.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-surface p-12 text-center">
           <RotateCcw className="h-8 w-8 text-muted-foreground" />
-          <p className="mt-3 text-sm font-medium">Sem reembolsos no período.</p>
+          <p className="mt-3 text-sm font-medium">No refunds in the period.</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Boa notícia — nenhuma encomenda com refund registado.
+            Good news — no orders with a recorded refund.
           </p>
         </div>
       ) : (
         <CollapsibleSection
-          title="Lista de reembolsos"
-          description={`${rows.length} encomendas com refund no período.`}
+          title="Refund list"
+          description={`${rows.length} refunded orders in the period.`}
           badge={
             <span className="rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
               {rows.length}
@@ -110,10 +110,10 @@ export default async function ReembolsosPage({
                 <tr className="text-left text-xs font-medium text-muted-foreground">
                   <th className="px-5 py-3">Pedido</th>
                   <th className="px-5 py-3">Data</th>
-                  <th className="px-5 py-3">Estado</th>
-                  <th className="px-5 py-3 text-right">Receita</th>
-                  <th className="px-5 py-3 text-right">Reembolso</th>
-                  <th className="px-5 py-3 text-right">Lucro líquido</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">Revenue</th>
+                  <th className="px-5 py-3 text-right">Refund</th>
+                  <th className="px-5 py-3 text-right">Net profit</th>
                 </tr>
               </thead>
               <tbody>
@@ -168,19 +168,19 @@ export default async function ReembolsosPage({
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
                   <div>
-                    <p className="text-xs text-muted-foreground">Receita</p>
+                    <p className="text-xs text-muted-foreground">Revenue</p>
                     <p className="tabular-nums" data-sensitive>
                       {o.revenueFmt}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Reembolso</p>
+                    <p className="text-xs text-muted-foreground">Refund</p>
                     <p className="tabular-nums text-negative" data-sensitive>
                       {o.refundedFmt}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Lucro</p>
+                    <p className="text-xs text-muted-foreground">Profit</p>
                     <p
                       className={`tabular-nums ${o.positive ? "text-positive" : "text-negative"}`}
                       data-sensitive

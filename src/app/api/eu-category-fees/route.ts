@@ -20,7 +20,7 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const storeId = url.searchParams.get("store")?.trim();
     if (!storeId) {
-      return NextResponse.json({ error: "Loja em falta." }, { status: 400 });
+      return NextResponse.json({ error: "Store is missing." }, { status: 400 });
     }
 
     await requireWorkspaceStore(user, storeId, { activeOnly: true });
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
       { activeOnly: true },
     );
     if (!store) {
-      return NextResponse.json({ error: "Loja não encontrada." }, { status: 404 });
+      return NextResponse.json({ error: "Store not found." }, { status: 404 });
     }
 
     const mode = (store.cogsMode ?? "shopify") as CogsMode;

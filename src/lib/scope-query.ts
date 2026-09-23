@@ -63,7 +63,7 @@ export function hrefGoogleOAuthStart(
   return `/api/oauth/google/start?${q.toString()}`;
 }
 
-/** OAuth start — garante `store` no query string sem URLs inválidas. */
+/** OAuth start — garante `store` no query string sem URLs invalids. */
 export function hrefOAuthStart(
   apiPath: "/api/oauth/google/start" | "/api/oauth/meta/start",
   storeId: string,

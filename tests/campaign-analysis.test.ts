@@ -53,7 +53,7 @@ function classifyForTest(
 }
 
 describe("campaign-analysis — janela de dias com gasto", () => {
-  it("7 dias com gasto e zero conv. → sem vendas", () => {
+  it("7 dias com gasto e zero conv. → no sales", () => {
     const days = Array.from({ length: 7 }, () => ({
       spend: 10,
       conversions: 0,
@@ -62,7 +62,7 @@ describe("campaign-analysis — janela de dias com gasto", () => {
     assert.equal(classifyForTest(days, 7, 2), "no_conversions");
   });
 
-  it("Google: valor de conversão sem contagem → não é sem vendas", () => {
+  it("Google: valor de conversão sem contagem → não é no sales", () => {
     const days = Array.from({ length: 7 }, () => ({
       spend: 10,
       conversions: 0,
@@ -71,7 +71,7 @@ describe("campaign-analysis — janela de dias com gasto", () => {
     assert.notEqual(classifyForTest(days, 7, 2), "no_conversions");
   });
 
-  it("menos de 7 dias com gasto — bucket sem vendas mas em teste", () => {
+  it("menos de 7 dias com gasto — bucket no sales mas em teste", () => {
     const days = Array.from({ length: 3 }, () => ({
       spend: 10,
       conversions: 0,
@@ -89,7 +89,7 @@ describe("campaign-analysis — janela de dias com gasto", () => {
     assert.equal(classifyForTest(days, 7, 2), "performing");
   });
 
-  it("ROAS abaixo do BER → marginal", () => {
+  it("ROAS below BER → marginal", () => {
     const days = Array.from({ length: 7 }, () => ({
       spend: 10,
       conversions: 1,
@@ -216,7 +216,7 @@ describe("buildNoConversionsPauseCopyMessage", () => {
 });
 
 describe("buildMediaBuyerPauseCopyMessage", () => {
-  it("inclui sem vendas e abaixo do BER sem ROAS na mensagem", () => {
+  it("inclui no sales e below BER sem ROAS na mensagem", () => {
     const msg = buildMediaBuyerPauseCopyMessage(
       [
         {
@@ -249,19 +249,19 @@ describe("buildMediaBuyerPauseCopyMessage", () => {
 });
 
 describe("isRoasClearlyBelowBer", () => {
-  it("ROAS ligeiramente abaixo do BER → não é pausa clara", () => {
+  it("ROAS ligeiramente below BER → não é pausa clara", () => {
     assert.equal(isRoasClearlyBelowBer(1.44, 1.58), false);
     assert.equal(isRoasClearlyBelowBer(1.54, 1.58), false);
   });
 
-  it("ROAS bem abaixo do BER → pausa clara", () => {
+  it("ROAS bem below BER → pausa clara", () => {
     assert.equal(isRoasClearlyBelowBer(0.34, 1.58), true);
     assert.equal(isRoasClearlyBelowBer(1.58 * PAUSE_ROAS_BELOW_BER_RATIO - 0.01, 1.58), true);
   });
 });
 
 describe("classifyDecisionViewSection", () => {
-  it("ROAS bem abaixo do BER → pause", () => {
+  it("ROAS bem below BER → pause", () => {
     assert.equal(
       classifyDecisionViewSection({
         hasFullWindow: true,
@@ -274,7 +274,7 @@ describe("classifyDecisionViewSection", () => {
     );
   });
 
-  it("ROAS ligeiramente abaixo do BER → watch", () => {
+  it("ROAS ligeiramente below BER → watch", () => {
     assert.equal(
       classifyDecisionViewSection({
         hasFullWindow: true,

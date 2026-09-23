@@ -50,7 +50,7 @@ export const ALLOCATED_PAYOUT_STATUSES = new Set([
 ]);
 
 /**
- * Loja com Shopify Payments activo (saldo/payouts sincronizados).
+ * Store com Shopify Payments activo (saldo/payouts sincronizados).
  */
 export function isShopifyPaymentsActive(
   paymentsBalanceUpdatedAt: Date | string | null | undefined,
@@ -114,7 +114,7 @@ export type StoreTreasuryLine = {
   outflowsShippingFmt: string;
   outflowsAdSpend: number;
   outflowsAdSpendFmt: string;
-  /** Apps / mensalidades / despesas manuais (Finanças) desde `sinceDate`. */
+  /** Apps / mensalidades / despesas manuais (Finance) desde `sinceDate`. */
   outflowsOpEx: number;
   outflowsOpExFmt: string;
   outflowsTotal: number;
@@ -131,7 +131,7 @@ export type StoreTreasuryLine = {
   shopifyPendingTitle: string;
   /** Dias úteis configurados para payout de gateway externo (null = só Shopify Payments). */
   externalGatewayPayoutBusinessDays: number | null;
-  /** Saldo em conta ≈ inicial + recebido − saídas conhecidas. */
+  /** Account balance ≈ inicial + recebido − saídas conhecidas. */
   cashOnHand: number;
   cashOnHandFmt: string;
   cashOnHandTitle: string;
@@ -335,7 +335,7 @@ async function buildIncomingByDay(
         amountFmt: fmt(amounts.payout),
         kind: "payout",
         kindLabel: "Payout agendado",
-        detailLabel: "Previsto na conta neste dia",
+        detailLabel: "Expected in the account on this day",
       });
     }
     if (amounts.pending > 0) {
@@ -345,8 +345,8 @@ async function buildIncomingByDay(
         amount: amounts.pending,
         amountFmt: fmt(amounts.pending),
         kind: "pending",
-        kindLabel: "Vendas por liquidar",
-        detailLabel: "Data da venda — payout num dia útil",
+        kindLabel: "Unsettled sales",
+        detailLabel: "Sale date — payout on a business day",
       });
     }
   }
@@ -694,7 +694,7 @@ export async function buildWorkspaceTreasury(
     const warnings: string[] = [];
     if (startingBalanceRaw !== 0 && !startDate) {
       warnings.push(
-        "Saldo inicial sem data — define a data do saldo em Definições ou o valor pode estar inflacionado.",
+        "Starting balance has no date — set the balance date in Settings or the amount may be inflated.",
       );
     }
 
@@ -703,8 +703,8 @@ export async function buildWorkspaceTreasury(
     let receivedExternal = 0;
 
     /**
-     * Gateway externo: estimativa por encomenda (Stripe, PayPal, MB, etc.).
-     * Com Shopify Payments activo, exclui encomendas shopify_payments / feesSource real.
+     * Gateway externo: estimativa por order (Stripe, PayPal, MB, etc.).
+     * Com Shopify Payments activo, exclui orders shopify_payments / feesSource real.
      */
     let incomingByDayFinal = mergeIncomingByDay(incomingByDay, currency);
     let receivedByDayFinal = mergeIncomingByDay(receivedByDay, currency);
@@ -754,7 +754,7 @@ export async function buildWorkspaceTreasury(
     /**
      * Shopify: vendas por liquidar (unallocated) + payouts agendados/a caminho.
      * Não somar status «pending» nos payouts — sobrepõe-se ao saldo API.
-     * Linhas «Vendas por liquidar» no timeline são breakdown do unallocated.
+     * Linhas «Unsettled sales» no timeline são breakdown do unallocated.
      */
     const shopifyPending =
       externalGateway && !shopifyActive
@@ -827,7 +827,7 @@ export async function buildWorkspaceTreasury(
   }),
   );
 
-  /** Despesas workspace uma vez no consolidado (não repartidas por loja). */
+  /** Expenses workspace uma vez no consolidado (não repartidas por loja). */
   let workspaceOpExTotal = 0;
   if (stores.length > 1 && lines.length > 0) {
     const sinceKeys = lines

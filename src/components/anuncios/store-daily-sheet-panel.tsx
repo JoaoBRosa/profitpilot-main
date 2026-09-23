@@ -13,9 +13,9 @@ import { withLiveFreshParam } from "@/lib/refresh-live-queries";
 import { cn } from "@/lib/utils";
 
 const RANGES = [
-  { days: 7, label: "7 dias" },
-  { days: 30, label: "30 dias" },
-  { days: 90, label: "90 dias" },
+  { days: 7, label: "7 days" },
+  { days: 30, label: "30 days" },
+  { days: 90, label: "90 days" },
 ] as const;
 
 function isoDateOffset(daysBack: number) {
@@ -35,7 +35,7 @@ async function fetchSheet(
     withLiveFreshParam(`/api/anuncios/daily-sheet?${qs.toString()}`),
     { cache: "no-store" },
   );
-  if (!res.ok) throw new Error("Falha ao carregar a folha diária.");
+  if (!res.ok) throw new Error("Failed to load the daily sheet.");
   return res.json();
 }
 
@@ -78,7 +78,7 @@ export function StoreDailySheetPanel({
   if (isError) {
     return (
       <p className="text-sm text-negative">
-        Não foi possível carregar os dias. Tenta outra vez.
+        Couldn’t load the days. Try again.
       </p>
     );
   }
@@ -86,21 +86,21 @@ export function StoreDailySheetPanel({
   const canEdit = data?.canEdit ?? canEditFallback;
   const usdNote =
     data?.currency === "USD"
-      ? "Ad spend e receita nesta loja ficam em USD (sem conversão)."
-      : "Ad spend entra em USD e converte-se para EUR à taxa do dia, para bater certo com a receita.";
+      ? "Ad spend and revenue on this store stay in USD (no conversion)."
+      : "Ad spend is entered in USD and converted to EUR at the day’s rate, so it matches revenue.";
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">
-            {mode === "performance" ? "Performance diária" : "P&L diário"}
+            {mode === "performance" ? "Daily performance" : "Daily P&L"}
           </h2>
           <p className="text-sm text-muted-foreground">
             {mode === "performance"
-              ? `CTR e ad spend à mão em USD. ATC, checkout e CVR vêm da Shopify (duas casas, ex. 0,16 %). ${usdNote}`
-              : `Lucro do dia com ad spend manual em USD. ${usdNote}`}
-            {isFetching || importPending ? " · a actualizar…" : ""}
+              ? `CTR and ad spend are entered by hand in USD. ATC, checkout and CVR come from Shopify (two decimals, e.g. 0,16%). ${usdNote}`
+              : `Profit do dia com ad spend manual em USD. ${usdNote}`}
+            {isFetching || importPending ? " · a update…" : ""}
           </p>
           {importState.error && (
             <p className="mt-1 text-xs text-negative">{importState.error}</p>
@@ -121,7 +121,7 @@ export function StoreDailySheetPanel({
                 disabled={importPending}
                 className="rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted disabled:opacity-60"
               >
-                {importPending ? "A importar…" : "Importar folha USD"}
+                {importPending ? "Importing…" : "Import folha USD"}
               </button>
             </form>
           )}

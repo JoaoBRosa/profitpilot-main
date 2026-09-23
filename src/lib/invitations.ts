@@ -89,7 +89,7 @@ function inviteeLabel(inv: {
   return "—";
 }
 
-/** Resolve email ou @utilizador para o alvo do convite. */
+/** Resolve email ou @user para o alvo do convite. */
 export async function resolveInviteIdentifier(
   identifier: string,
 ): Promise<{ ok: true; target: InviteTarget } | { ok: false; error: string }> {
