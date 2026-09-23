@@ -5,7 +5,7 @@ export const TEAM_INVITES_ENABLED = true;
 export const TEAM_MEMBERSHIP_ENABLED = true;
 
 export const TEAM_INVITES_DISABLED_MESSAGE =
-  "Convites estão indisponíveis por agora.";
+  "Invitations are unavailable for now.";
 
 /** @deprecated usar TEAM_INVITES_DISABLED_MESSAGE */
 export const TEAM_MEMBERSHIP_DISABLED_MESSAGE = TEAM_INVITES_DISABLED_MESSAGE;

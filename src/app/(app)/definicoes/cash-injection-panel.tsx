@@ -46,10 +46,10 @@ export function CashInjectionPanel({
     <Wrapper {...wrapperProps} className="space-y-4">
       {!embedded && (
         <div>
-          <h2 className="text-lg font-semibold">Capital no negócio</h2>
+          <h2 className="text-lg font-semibold">Capital in the business</h2>
           <p className="text-sm text-muted-foreground">
-            Regista quando depositas ou levantas dinheiro da conta do negócio —
-            separado do saldo inicial para não alterares a caixa por engano.
+            Record when you deposit or withdraw money from the business account —
+            separate from starting balance so you don’t change cash by mistake.
           </p>
         </div>
       )}
@@ -60,10 +60,10 @@ export function CashInjectionPanel({
           className="space-y-4 rounded-lg border border-border bg-surface p-5"
         >
           <div>
-            <p className="text-sm font-medium">Novo movimento</p>
+            <p className="text-sm font-medium">New movement</p>
             <p className="text-xs text-muted-foreground">
-              Ex.: chegaste a €0 e no dia 12 depositaste mais €500 na conta do
-              negócio.
+              E.g. you hit €0 and on the 12th you deposited another €500 into the
+              business account.
             </p>
           </div>
 
@@ -74,13 +74,13 @@ export function CashInjectionPanel({
           )}
           {addState.ok && (
             <p className="rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-sm text-positive">
-              Movimento registado. A tesouraria actualiza automaticamente.
+              Movement saved. Treasury updates automatically.
             </p>
           )}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className={labelCls}>Loja</label>
+              <label className={labelCls}>Store</label>
               <select
                 name="storeId"
                 defaultValue={defaultStore.id}
@@ -95,14 +95,14 @@ export function CashInjectionPanel({
               </select>
             </div>
             <div>
-              <label className={labelCls}>Tipo</label>
+              <label className={labelCls}>Type</label>
               <select name="type" defaultValue="manual_in" className={inputCls}>
-                <option value="manual_in">Injeção — entrei dinheiro</option>
-                <option value="manual_out">Levantamento — saiu da conta</option>
+                <option value="manual_in">Injection — money in</option>
+                <option value="manual_out">Withdrawal — money out</option>
               </select>
             </div>
             <div>
-              <label className={labelCls}>Data do movimento</label>
+              <label className={labelCls}>Movement date</label>
               <input
                 name="dueDateKey"
                 type="date"
@@ -113,7 +113,7 @@ export function CashInjectionPanel({
               />
             </div>
             <div>
-              <label className={labelCls}>Valor</label>
+              <label className={labelCls}>Amount</label>
               <DecimalInput
                 name="amount"
                 placeholder="0,00"
@@ -123,11 +123,11 @@ export function CashInjectionPanel({
               />
             </div>
             <div className="sm:col-span-2">
-              <label className={labelCls}>Motivo</label>
+              <label className={labelCls}>Reason</label>
               <input
                 name="description"
                 type="text"
-                placeholder="Ex.: Reforço de caixa via transferência MB"
+                placeholder="E.g. Cash top-up via bank transfer"
                 className={inputCls}
                 required
                 maxLength={500}
@@ -142,8 +142,8 @@ export function CashInjectionPanel({
               className="mt-0.5 h-4 w-4 rounded border-border"
             />
             <span>
-              Confirmo que este valor entrou ou saiu da conta do negócio nesta
-              data (não é lucro nem payout da Shopify).
+              I confirm this amount entered or left the business account on this
+              date (it’s not profit or a Shopify payout).
             </span>
           </label>
 
@@ -152,21 +152,21 @@ export function CashInjectionPanel({
             disabled={adding}
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
           >
-            {adding ? "A registar…" : "Registar movimento"}
+            {adding ? "Saving…" : "Save movement"}
           </button>
         </form>
       )}
 
       <div className="rounded-lg border border-border bg-surface">
         <div className="border-b border-border p-5">
-          <h3 className="text-sm font-semibold">Histórico</h3>
+          <h3 className="text-sm font-semibold">History</h3>
           <p className="text-xs text-muted-foreground">
-            Injeções e levantamentos registados neste workspace.
+            Injections and withdrawals recorded in this workspace.
           </p>
         </div>
         {entries.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-            Ainda não há movimentos de capital.
+            No capital movements yet.
           </p>
         ) : (
           <ul className="divide-y divide-border">
@@ -224,8 +224,8 @@ function DeleteEntryButton({ entryId }: { entryId: string }) {
       <button
         type="submit"
         disabled={pending}
-        aria-label="Remover movimento"
-        title={state.error ?? "Remover"}
+        aria-label="Remove movement"
+        title={state.error ?? "Remove"}
         className="rounded-lg border border-border p-1.5 text-muted-foreground hover:bg-muted hover:text-negative disabled:opacity-60"
       >
         <Trash2 className="h-4 w-4" />

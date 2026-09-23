@@ -5,9 +5,9 @@ import { Sensitive } from "@/components/privacy-mode";
 import { SettingsCollapsibleSection } from "@/components/settings-collapsible-section";
 
 const statusLabel: Record<string, string> = {
-  active: "Ativa",
-  paused: "Pausada",
-  archived: "Arquivada",
+  active: "Active",
+  paused: "Paused",
+  archived: "Archived",
 };
 
 const statusTone: Record<string, string> = {

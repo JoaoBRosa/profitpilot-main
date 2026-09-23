@@ -90,32 +90,32 @@ export async function backfillOrderShippingCountriesAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para actualizar encomendas." };
+    return { error: "You don’t have permission to update orders." };
   }
 
   const storeId = String(formData.get("storeId") ?? "").trim();
-  if (!storeId) return { error: "Loja em falta." };
+  if (!storeId) return { error: "Store is missing." };
 
   await connectToDatabase();
   const store = await findStoreForUser(user, storeId, "cogsMode syncState");
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   if (!syncsShopifyProductCosts(store.cogsMode)) {
     return {
       error:
-        "Esta acção só está disponível em lojas com COGS automático (Shopify).",
+        "This action is only available on stores with automatic COGS (Shopify).",
     };
   }
 
   if (store.syncState?.status === "running") {
     return {
-      error: "Há um sync em curso nesta loja — espera que termine e tenta de novo.",
+      error: "A sync is already running on this store — wait for it to finish and try again.",
     };
   }
 
   const missingBefore = await countMissingEuCustomsOrdersWithoutCountry(store._id);
   if (missingBefore <= 0) {
-    return { ok: true, message: "Todas as encomendas já têm país de envio." };
+    return { ok: true, message: "All orders already have a shipping country." };
   }
 
   try {
@@ -138,20 +138,20 @@ export async function backfillOrderShippingCountriesAction(
     if (missingAfter <= 0) {
       return {
         ok: true,
-        message: `Países de envio actualizados em ${result.updated} encomenda${result.updated === 1 ? "" : "s"}. COGS e custos guardados mantêm-se.`,
+        message: `Shipping countries updated on ${result.updated} order${result.updated === 1 ? "" : "s"}. Saved COGS and costs are unchanged.`,
       };
     }
 
     return {
       ok: true,
-      message: `Actualizadas ${result.updated} encomenda${result.updated === 1 ? "" : "s"}; ainda faltam ${missingAfter}. Tenta de novo ou verifica a ligação Shopify.`,
+      message: `Updated ${result.updated} order${result.updated === 1 ? "" : "s"}; ${missingAfter} still missing. Try again or check the Shopify connection.`,
     };
   } catch (e) {
     return {
       error:
         e instanceof Error
           ? e.message
-          : "Não foi possível buscar países de envio na Shopify.",
+          : "Couldn’t fetch shipping countries from Shopify.",
     };
   }
 }
@@ -163,7 +163,7 @@ export async function reconfigureStoreImportAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para reconfigurar lojas." };
+    return { error: "You don’t have permission to reconfigure stores." };
   }
 
   const parsed = reconfigureSchema.safeParse({
@@ -176,16 +176,16 @@ export async function reconfigureStoreImportAction(
     trimOrdersBeforeDate: formData.get("trimOrdersBeforeDate") === "on",
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const d = parsed.data;
 
   const importDay = parseDateInput(d.importStartDate);
-  if (!importDay) return { error: "Data de importação inválida." };
+  if (!importDay) return { error: "Invalid import date." };
   const today = new Date();
   today.setHours(23, 59, 59, 999);
   if (importDay > today) {
-    return { error: "A data de importação não pode ser no futuro." };
+    return { error: "The import date can’t be in the future." };
   }
 
   await connectToDatabase();
@@ -194,7 +194,7 @@ export async function reconfigureStoreImportAction(
     d.storeId,
     "importStartDate createdAt ianaTimezone feeConfig feeSchedule currency",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const tz = normalizeStoreTimezone(store.ianaTimezone);
   const newFloorKey = dateKeyInTimezone(importDay, tz);
@@ -230,7 +230,7 @@ export async function reconfigureStoreImportAction(
     if (conflict) {
       return {
         error:
-          "Já existe uma taxa com esta data no calendário. Ajusta em Taxas de processamento ou escolhe outra data.",
+          "A fee already exists for this date on the calendar. Adjust it under Processing fees or pick another date.",
       };
     }
     schedule = sortFeeSchedule([
@@ -265,15 +265,15 @@ export async function reconfigureStoreImportAction(
 
   revalidateStorePaths();
 
-  const parts: string[] = ["Importação reconfigurada."];
+  const parts: string[] = ["Import reconfigured."];
   if (recalculated > 0) {
     parts.push(
-      `${recalculated} encomenda${recalculated === 1 ? "" : "s"} com taxas actualizadas.`,
+      `${recalculated} order${recalculated === 1 ? "" : "s"} with updated fees.`,
     );
   }
   if (trimmed > 0) {
     parts.push(
-      `${trimmed} encomenda${trimmed === 1 ? "" : "s"} anteriores à nova data removidas.`,
+      `${trimmed} order${trimmed === 1 ? "" : "s"} before the new date removed.`,
     );
   }
 
@@ -287,7 +287,7 @@ export async function updateStoreTimezoneAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para alterar o fuso horário." };
+    return { error: "You don’t have permission to change the timezone." };
   }
 
   const parsed = timezoneSchema.safeParse({
@@ -295,13 +295,13 @@ export async function updateStoreTimezoneAction(
     timezone: formData.get("timezone") ?? "",
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const { storeId, timezone } = parsed.data;
 
   await connectToDatabase();
   const store = await findStoreForUser(user, storeId, "name ianaTimezone");
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   if (timezone.length === 0) {
     // Voltar ao fuso automático da Shopify (re-sincroniza no próximo sync).
@@ -312,12 +312,12 @@ export async function updateStoreTimezoneAction(
     revalidateStorePaths();
     return {
       ok: true,
-      message: "Fuso horário automático (Shopify) reativado.",
+      message: "Automatic timezone (Shopify) restored.",
     };
   }
 
   if (!isValidIanaTimezone(timezone)) {
-    return { error: "Fuso horário inválido. Usa um identificador IANA (ex. Europe/Lisbon)." };
+    return { error: "Invalid timezone. Use an IANA identifier (e.g. Europe/Lisbon)." };
   }
 
   await Store.updateOne(
@@ -325,7 +325,7 @@ export async function updateStoreTimezoneAction(
     { $set: { ianaTimezone: timezone, timezoneSource: "manual" } },
   );
   revalidateStorePaths();
-  return { ok: true, message: `Fuso horário definido para ${timezone}.` };
+  return { ok: true, message: `Timezone set to ${timezone}.` };
 }
 
 export async function permanentlyDeleteStoreAction(
@@ -335,7 +335,7 @@ export async function permanentlyDeleteStoreAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_ADMIN.includes(user.role)) {
-    return { error: "Só o proprietário ou administrador pode apagar lojas." };
+    return { error: "Only the owner or admin can delete stores." };
   }
 
   const parsed = deleteSchema.safeParse({
@@ -344,15 +344,15 @@ export async function permanentlyDeleteStoreAction(
     acknowledge: formData.get("acknowledge") === "on" ? "yes" : undefined,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Confirmação inválida." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid confirmation." };
   }
 
   await connectToDatabase();
   const store = await findStoreForUser(user, parsed.data.storeId, "name");
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   if (parsed.data.confirmName.trim() !== store.name) {
-    return { error: "O nome escrito não coincide com o nome da loja." };
+    return { error: "The name you typed doesn’t match the store name." };
   }
 
   await purgeStoreCompletely(parsed.data.storeId, user.workspaceId);

@@ -101,9 +101,9 @@ export function tracksVariantCogs(
 }
 
 export const COGS_MODE_LABELS: Record<CogsMode, string> = {
-  shopify: "Automático (Shopify)",
-  variant: "Por variante (manual)",
-  order: "Por encomenda",
-  day: "Por dia",
-  percent: "Percentagem da receita",
+  shopify: "Automatic (Shopify)",
+  variant: "By variant (manual)",
+  order: "By order",
+  day: "By day",
+  percent: "Percent of revenue",
 };

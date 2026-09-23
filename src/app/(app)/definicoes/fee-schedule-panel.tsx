@@ -30,7 +30,7 @@ function DeleteFeeEntryButton({
     <form
       action={action}
       onSubmit={(e) => {
-        if (!confirm("Remover esta taxa do histórico?")) e.preventDefault();
+        if (!confirm("Remove this fee from the history?")) e.preventDefault();
       }}
     >
       <input type="hidden" name="storeId" value={storeId} />
@@ -38,10 +38,10 @@ function DeleteFeeEntryButton({
       <button
         type="submit"
         disabled={pending || disabled}
-        title={disabled ? "Não é possível remover a única taxa." : "Remover"}
+        title={disabled ? "You can’t remove the only fee." : "Remove"}
         className="text-xs font-medium text-negative hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline"
       >
-        {pending ? "…" : "Remover"}
+        {pending ? "…" : "Remove"}
       </button>
       {state.error && (
         <p className="mt-1 text-xs text-negative">{state.error}</p>
@@ -81,21 +81,21 @@ export function FeeSchedulePanel({
   return (
     <div className="rounded-lg border border-border bg-surface p-5">
       <div className="mb-4">
-        <p className="text-sm font-medium">Taxas de processamento (fallback)</p>
+        <p className="text-sm font-medium">Processing fees (fallback)</p>
         <p className="text-xs text-muted-foreground">
-          Com Shopify Payments, as taxas reais vêm automaticamente das balance
-          transactions no sync. Este calendário só se aplica a encomendas sem
-          taxa real (gateway externo ou sem dados da Shopify).
+          With Shopify Payments, actual fees come automatically from balance
+          transactions on sync. This calendar only applies to orders without a
+          real fee (external gateway or missing Shopify data).
         </p>
         <p className="mt-2 text-sm">
-          Taxa actual:{" "}
+          Current fee:{" "}
           <span className="font-medium tabular-nums">{currentLabel}</span>
         </p>
         {currencyConversionPercent > 0 && (
           <p className="mt-1 text-xs text-muted-foreground">
-            Inclui automaticamente{" "}
-            {currencyConversionPercent.toFixed(2).replace(".", ",")}% de conversão
-            de moeda Shopify (loja ≠ moeda de payout).
+            Automatically includes{" "}
+            {currencyConversionPercent.toFixed(2)}% Shopify currency conversion
+            (store ≠ payout currency).
           </p>
         )}
       </div>
@@ -104,7 +104,7 @@ export function FeeSchedulePanel({
         <div className="mb-4 rounded-lg border border-border">
           <div className="border-b border-border px-4 py-2">
             <p className="text-xs font-medium text-muted-foreground">
-              Histórico de taxas
+              Fee history
             </p>
           </div>
           <ul className="divide-y divide-border">
@@ -114,10 +114,10 @@ export function FeeSchedulePanel({
                 className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm"
               >
                 <span className="tabular-nums text-muted-foreground">
-                  Desde {e.effectiveFromLabel}
+                  From {e.effectiveFromLabel}
                   {e.isLatest ? (
                     <span className="ml-2 text-xs font-medium text-accent">
-                      actual
+                      current
                     </span>
                   ) : null}
                 </span>
@@ -139,7 +139,7 @@ export function FeeSchedulePanel({
 
       {canEdit && (
         <form action={action} className="space-y-4 border-t border-border pt-4">
-          <p className="text-sm font-medium">Nova taxa a partir de…</p>
+          <p className="text-sm font-medium">New fee from…</p>
 
           {state.error && (
             <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
@@ -148,8 +148,7 @@ export function FeeSchedulePanel({
           )}
           {state.ok && (
             <p className="rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-sm text-positive">
-              Taxa registada. Só encomendas a partir dessa data usam o valor
-              novo.
+              Fee saved. Only orders from that date onward use the new value.
             </p>
           )}
 
@@ -157,7 +156,7 @@ export function FeeSchedulePanel({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className={labelCls}>Válida a partir de</label>
+              <label className={labelCls}>Effective from</label>
               <input
                 name="effectiveFromKey"
                 type="date"
@@ -167,12 +166,12 @@ export function FeeSchedulePanel({
                 required
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                Ex.: a comissão mudou hoje — escolhe a data de hoje. Dias
-                anteriores ficam com a taxa anterior.
+                E.g. the commission changed today — pick today’s date. Earlier
+                days keep the previous fee.
               </p>
             </div>
             <div>
-              <label className={labelCls}>Percentagem (%)</label>
+              <label className={labelCls}>Percent (%)</label>
               <DecimalInput
                 name="processingPercent"
                 placeholder="1.5"
@@ -182,7 +181,7 @@ export function FeeSchedulePanel({
               />
             </div>
             <div>
-              <label className={labelCls}>Fixo por encomenda</label>
+              <label className={labelCls}>Fixed per order</label>
               <DecimalInput
                 name="processingFixed"
                 placeholder="0.30"
@@ -193,7 +192,7 @@ export function FeeSchedulePanel({
             </div>
             <div>
               <label className={labelCls}>
-                Taxa extra gateway externo (%)
+                Extra external gateway fee (%)
               </label>
               <DecimalInput
                 name="transactionFeePercent"
@@ -209,7 +208,7 @@ export function FeeSchedulePanel({
             disabled={pending}
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
           >
-            {pending ? "A guardar…" : "Registar nova taxa"}
+            {pending ? "Saving…" : "Save new fee"}
           </button>
         </form>
       )}

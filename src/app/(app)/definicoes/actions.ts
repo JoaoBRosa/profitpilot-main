@@ -44,8 +44,8 @@ const ROLES_EDIT = ["owner", "admin", "editor"];
 const numOpt = (v: FormDataEntryValue | null) => parseLocaleNumberOrZero(v);
 
 const workspaceSchema = z.object({
-  name: z.string().trim().min(1, "Dá um nome ao workspace."),
-  baseCurrency: z.string().trim().length(3, "Moeda em formato ISO (ex.: EUR)."),
+  name: z.string().trim().min(1, "Give the workspace a name."),
+  baseCurrency: z.string().trim().length(3, "Currency in ISO format (e.g. EUR)."),
   taxReservePercent: z.number().min(0).max(100),
   netMarginMin: z.number(),
   refundRateMax: z.number(),
@@ -63,7 +63,7 @@ export async function updateWorkspaceAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_ADMIN.includes(user.role)) {
-    return { error: "Sem permissão para editar o workspace." };
+    return { error: "You don’t have permission to edit the workspace." };
   }
 
   const parsed = workspaceSchema.safeParse({
@@ -79,7 +79,7 @@ export async function updateWorkspaceAction(
     monthlyProfitGoal: numOpt(formData.get("monthlyProfitGoal")) || undefined,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const d = parsed.data;
 
@@ -109,7 +109,7 @@ export async function updateWorkspaceAction(
 
 const storeSchema = z.object({
   storeId: z.string().trim().min(1),
-  name: z.string().trim().min(1, "Dá um nome à loja."),
+  name: z.string().trim().min(1, "Give the store a name."),
   status: z.enum(["active", "paused", "archived"]),
   autoSync: z.boolean(),
   freeShipping: z.boolean(),
@@ -119,10 +119,10 @@ const storeSchema = z.object({
   displayUrl: z
     .string()
     .trim()
-    .min(1, "Indica o URL público da loja.")
+    .min(1, "Enter the store’s public URL.")
     .refine(
       (v) => !isMyshopifyDomain(v),
-      "Usa o domínio público (.com), não o .myshopify.com.",
+      "Use the public domain (.com), not .myshopify.com.",
     ),
   cogsMode: z.enum(COGS_MODES).optional(),
   cogsPercent: z.preprocess(
@@ -151,7 +151,7 @@ export async function updateStoreSettingsAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar lojas." };
+    return { error: "You don’t have permission to edit stores." };
   }
 
   const parsed = storeSchema.safeParse({
@@ -174,17 +174,17 @@ export async function updateStoreSettingsAction(
       formData.get("externalGatewayPayoutBusinessDays") ?? "",
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const d = parsed.data;
   if (d.startingBalance > 0 && !d.startingBalanceDate.trim()) {
     return {
       error:
-        "Com saldo inicial > 0, indica também a data do saldo (dia em que tinhas esse valor na conta).",
+        "When starting balance is > 0, also enter the balance date (the day you had that amount in the account).",
     };
   }
   if (!isValidSessionCountries(d.analyticsSessionCountries)) {
-    return { error: "País de sessões inválido." };
+    return { error: "Invalid session country." };
   }
   const analyticsSessionCountries = normalizeSessionCountries(
     d.analyticsSessionCountries,
@@ -203,7 +203,7 @@ export async function updateStoreSettingsAction(
     d.cogsMode && isCogsMode(d.cogsMode) ? d.cogsMode : undefined;
   if (requestedCogsMode === "percent" && !isValidCogsPercent(d.cogsPercent)) {
     return {
-      error: "Indica a percentagem da receita a usar como COGS (0–100).",
+      error: "Enter the percent of revenue to use as COGS (0–100).",
     };
   }
 
@@ -213,7 +213,7 @@ export async function updateStoreSettingsAction(
     d.storeId,
     "_id analyticsSessionCountry analyticsSessionCountries platform cogsMode cogsDayFromKey cogsModePriorToDayForce",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const storeCogsMode: CogsMode | undefined =
     typeof store.cogsMode === "string" && isCogsMode(store.cogsMode)
@@ -274,7 +274,7 @@ export async function updateStoreSettingsAction(
     },
   );
   if (res.matchedCount === 0) {
-    return { error: "Loja não encontrada." };
+    return { error: "Store not found." };
   }
 
   // Portes grátis: zera o envio já sincronizado imediatamente (sem esperar
@@ -327,7 +327,7 @@ export async function updateStoreSettingsAction(
 const removeBankrollSchema = z.object({
   storeId: z.string().trim().min(1),
   confirm: z.literal("yes", {
-    message: "Confirma a remoção da banca antes de continuar.",
+    message: "Confirm removing the bankroll before continuing.",
   }),
 });
 
@@ -339,7 +339,7 @@ export async function removeStoreBankrollAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar lojas." };
+    return { error: "You don’t have permission to edit stores." };
   }
 
   const parsed = removeBankrollSchema.safeParse({
@@ -347,7 +347,7 @@ export async function removeStoreBankrollAction(
     confirm: formData.get("confirm") === "on" ? "yes" : undefined,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   await connectToDatabase();
@@ -356,13 +356,13 @@ export async function removeStoreBankrollAction(
     parsed.data.storeId,
     "startingBalance startingBalanceDate",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const balance = (store as { startingBalance?: number }).startingBalance ?? 0;
   const balanceDate = (store as { startingBalanceDate?: Date | null })
     .startingBalanceDate;
   if (balance === 0 && !balanceDate) {
-    return { error: "Esta loja já não tem banca definida." };
+    return { error: "This store no longer has a bankroll set." };
   }
 
   await Store.updateOne(
@@ -392,7 +392,7 @@ export async function assignStoreWorkspaceAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_ADMIN.includes(user.role)) {
-    return { error: "Sem permissão para mover lojas." };
+    return { error: "You don’t have permission to move stores." };
   }
 
   const parsed = assignWorkspaceSchema.safeParse({
@@ -400,7 +400,7 @@ export async function assignStoreWorkspaceAction(
     workspaceId: formData.get("workspaceId"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const { storeId, workspaceId: targetWsId } = parsed.data;
 
@@ -409,7 +409,7 @@ export async function assignStoreWorkspaceAction(
   try {
     assertStoreAccess(user.storeAccess, storeId);
   } catch {
-    return { error: "Sem acesso a esta loja." };
+    return { error: "No access to this store." };
   }
 
   const store = await Store.findOne({
@@ -417,7 +417,7 @@ export async function assignStoreWorkspaceAction(
     workspaceId: user.workspaceId,
     deletedAt: null,
   });
-  if (!store) return { error: "Loja não encontrada neste workspace." };
+  if (!store) return { error: "Store not found in this workspace." };
 
   const sourceWsId = String(store.workspaceId);
   if (targetWsId === sourceWsId) {
@@ -435,7 +435,7 @@ export async function assignStoreWorkspaceAction(
   };
 
   if (!(await canManage(sourceWsId)) || !(await canManage(targetWsId))) {
-    return { error: "Sem permissão para mover entre estes workspaces." };
+    return { error: "You don’t have permission to move between these workspaces." };
   }
 
   await Store.updateOne({ _id: storeId }, { $set: { workspaceId: targetWsId } });

@@ -26,8 +26,8 @@ export type ManualCashTotals = {
 };
 
 const TYPE_LABEL: Record<"manual_in" | "manual_out", string> = {
-  manual_in: "Injeção de capital",
-  manual_out: "Levantamento",
+  manual_in: "Capital injection",
+  manual_out: "Withdrawal",
 };
 
 export function cashEntryTypeLabel(type: "manual_in" | "manual_out"): string {
@@ -125,7 +125,7 @@ export async function listCashEntriesForWorkspace(
       description: e.description ?? "",
       dueDateKey: e.dueDateKey,
       dueDateLabel: day
-        ? day.toLocaleDateString("pt-PT")
+        ? day.toLocaleDateString("en-US")
         : e.dueDateKey,
     };
   });

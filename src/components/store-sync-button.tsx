@@ -32,7 +32,7 @@ async function parseSyncResponse(
     res.status === 504
   ) {
     throw new Error(
-      "O servidor demorou demasiado (limite Vercel). A continuar no próximo passo…",
+      "The server took too long (Vercel limit). Continuing on the next step…",
     );
   }
   let data: ChunkedSyncStatus & { error?: string };
@@ -43,11 +43,11 @@ async function parseSyncResponse(
     throw new Error(
       preview && !preview.startsWith("{")
         ? preview
-        : `Resposta inválida do servidor (${res.status}).`,
+        : `Invalid server response (${res.status}).`,
     );
   }
   if (!res.ok) {
-    throw new Error(data.error ?? `Erro ${res.status}`);
+    throw new Error(data.error ?? `Error ${res.status}`);
   }
   if (data.status === "error" && data.error) {
     throw new Error(data.error);
@@ -117,7 +117,7 @@ export function StoreSyncButton({
           } catch (e) {
             const msg = e instanceof Error ? e.message : "";
             if (
-              msg.includes("limite Vercel") &&
+              msg.includes("Vercel limit") &&
               !abortRef.current &&
               retries < 5
             ) {
@@ -140,7 +140,7 @@ export function StoreSyncButton({
       setState((prev) => ({
         ...prev,
         status: "error",
-        error: e instanceof Error ? e.message : "Falha na sincronização.",
+        error: e instanceof Error ? e.message : "Sync failed.",
         continue: false,
       }));
     } finally {
@@ -193,7 +193,7 @@ export function StoreSyncButton({
               } catch (e) {
                 const msg = e instanceof Error ? e.message : "";
                 if (
-                  msg.includes("limite Vercel") &&
+                  msg.includes("Vercel limit") &&
                   !abortRef.current &&
                   retries < 5
                 ) {
@@ -275,12 +275,12 @@ export function StoreSyncButton({
         >
           <RefreshCw className={cn("h-3.5 w-3.5", syncing && "animate-spin")} />
           {syncing
-            ? state.message || "A sincronizar…"
+            ? state.message || "Syncing…"
             : mode === "orders_resync"
-              ? "Reimportar encomendas"
+              ? "Reimport orders"
               : incremental
-                ? "Atualizar dados"
-                : "Sincronizar agora"}
+                ? "Update data"
+                : "Sync now"}
         </button>
         {syncing && (
           <button
@@ -289,7 +289,7 @@ export function StoreSyncButton({
             className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" />
-            Cancelar
+            Cancel
           </button>
         )}
       </div>
@@ -297,7 +297,7 @@ export function StoreSyncButton({
       {syncing && (
         <div className="w-full min-w-[12rem] max-w-sm space-y-1">
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span className="truncate">{state.message || "A sincronizar…"}</span>
+            <span className="truncate">{state.message || "Syncing…"}</span>
             <span className="shrink-0 tabular-nums">{Math.round(progress)}%</span>
           </div>
           <div

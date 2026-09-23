@@ -66,11 +66,11 @@ export async function renameOwnedWorkspace(
   const wsOid = new mongoose.Types.ObjectId(workspaceId);
   const workspace = await Workspace.findById(wsOid).select("ownerId name").lean();
   if (!workspace || String(workspace.ownerId) !== userId) {
-    throw new Error("Sem permissão para editar este workspace.");
+    throw new Error("You don’t have permission to edit this workspace.");
   }
 
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("Dá um nome ao workspace.");
+  if (!trimmed) throw new Error("Give the workspace a name.");
 
   await Workspace.updateOne({ _id: wsOid }, { $set: { name: trimmed } });
 }
@@ -93,7 +93,7 @@ export async function deleteOwnedWorkspace(
 
   const workspace = await Workspace.findById(wsOid).select("name ownerId").lean();
   if (!workspace || String(workspace.ownerId) !== userId) {
-    throw new Error("Sem permissão para apagar este workspace.");
+    throw new Error("You don’t have permission to delete this workspace.");
   }
 
   const totalMemberships = await Membership.countDocuments({
@@ -102,7 +102,7 @@ export async function deleteOwnedWorkspace(
   });
   if (totalMemberships <= 1) {
     throw new Error(
-      "Não podes apagar o único workspace a que tens acesso. Cria outro primeiro.",
+      "You can’t delete the only workspace you have access to. Create another one first.",
     );
   }
 
@@ -113,10 +113,10 @@ export async function deleteOwnedWorkspace(
 
   if (storeCount > 0) {
     if (!confirmation.acknowledgeDataLoss) {
-      throw new Error("Confirma que compreendes a remoção das lojas e dados.");
+      throw new Error("Confirm that you understand stores and data will be removed.");
     }
     if ((confirmation.confirmName ?? "").trim() !== workspace.name) {
-      throw new Error("O nome escrito não coincide com o workspace.");
+      throw new Error("The name you typed doesn’t match the workspace.");
     }
   }
 

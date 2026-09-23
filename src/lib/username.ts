@@ -18,33 +18,33 @@ export function isValidUsername(username: string): boolean {
 export function validateUsername(username: string): string | null {
   const normalized = normalizeUsername(username);
   if (normalized.length < 3) {
-    return "O utilizador tem de ter pelo menos 3 caracteres.";
+    return "Username must be at least 3 characters.";
   }
   if (normalized.length > 30) {
-    return "O utilizador pode ter no máximo 30 caracteres.";
+    return "Username can be at most 30 characters.";
   }
   if (!USERNAME_RE.test(normalized)) {
-    return "Só letras minúsculas, números, ponto, hífen e underscore; tem de começar com letra ou número.";
+    return "Only lowercase letters, numbers, period, hyphen and underscore; must start with a letter or number.";
   }
   return null;
 }
 
 export function validateEmail(email: string): string | null {
   const parsed = z.string().email().safeParse(email.trim().toLowerCase());
-  if (!parsed.success) return "Email inválido.";
+  if (!parsed.success) return "Invalid email.";
   return null;
 }
 
 export function validateLoginIdentifier(identifier: string): string | null {
   const raw = identifier.trim();
-  if (!raw) return "Preenche o email ou utilizador.";
+  if (!raw) return "Enter an email or username.";
   if (isEmailLike(raw)) return validateEmail(raw);
   return validateUsername(raw);
 }
 
 export function validateInviteIdentifier(identifier: string): string | null {
   const raw = identifier.trim();
-  if (!raw) return "Preenche o email ou utilizador.";
+  if (!raw) return "Enter an email or username.";
   if (isEmailLike(raw)) return validateEmail(raw);
   return validateUsername(raw);
 }
@@ -63,7 +63,7 @@ export function parseRegistrationContact(
   const eRaw = email.trim().toLowerCase();
 
   if (!uRaw && !eRaw) {
-    return { ok: false, error: "Preenche o email ou o utilizador." };
+    return { ok: false, error: "Enter an email or username." };
   }
 
   const contact: RegistrationContact = {};

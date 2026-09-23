@@ -56,51 +56,51 @@ export function GoogleWorkspaceLoginsPanel({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Autoriza cada Gmail <strong>por workspace</strong>
+        Authorize each Gmail <strong>per workspace</strong>
         {workspaceName ? (
           <>
             {" "}
             (<span data-sensitive>{workspaceName}</span>)
           </>
         ) : null}
-        . Podes usar o <strong>mesmo Gmail</strong> em vários workspaces — autoriza
-        uma vez em cada um. Nas lojas só escolhes Gmail + Customer ID.
+        . You can use the <strong>same Gmail</strong> in multiple workspaces — authorize
+        once in each. On stores you just pick Gmail + Customer ID.
       </p>
 
       {oauthOk && logins.length > 0 && (
         <p className="rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-sm text-positive">
-          Gmail guardado neste workspace.
+          Gmail saved in this workspace.
         </p>
       )}
       {oauthOk && logins.length === 0 && (
         <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-          O login Google voltou mas o Gmail não foi guardado. Autoriza outra vez
-          — aceita o acesso ao email quando o Google pedir.
+          Google login returned but the Gmail wasn’t saved. Authorize again
+          — accept email access when Google asks.
         </p>
       )}
       {oauthErr && (
         <p className="rounded-lg border border-negative/30 bg-negative/10 px-3 py-2 text-sm text-negative">
-          OAuth falhou: {oauthErr}
+          OAuth failed: {oauthErr}
         </p>
       )}
 
       {apiStatus && (
         <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
           <p>
-            API Google Ads:{" "}
+            Google Ads API:{" "}
             {apiStatus.apiReady ? (
-              <span className="font-medium text-positive">configurada</span>
+              <span className="font-medium text-positive">configured</span>
             ) : (
               <span className="font-medium text-warning">
-                incompleta no servidor
+                incomplete on the server
               </span>
             )}
             {apiStatus.apiVersion ? ` · ${apiStatus.apiVersion}` : ""}
           </p>
           {!apiStatus.developerTokenConfigured && (
             <p className="mt-1">
-              Falta <code className="text-foreground">GOOGLE_ADS_DEVELOPER_TOKEN</code>{" "}
-              no ambiente onde a app corre (Vercel → Settings → Environment
+              Missing <code className="text-foreground">GOOGLE_ADS_DEVELOPER_TOKEN</code>{" "}
+              in the environment where the app runs (Vercel → Settings → Environment
               Variables → <strong>Redeploy</strong>).
             </p>
           )}
@@ -109,7 +109,7 @@ export function GoogleWorkspaceLoginsPanel({
           )}
           {apiStatus.apiProbe?.ok && (
             <p className="mt-1 text-positive">
-              Ligação à API Google Ads OK com o Gmail autorizado.
+              Google Ads API connection OK with the authorized Gmail.
             </p>
           )}
         </div>
@@ -133,7 +133,7 @@ export function GoogleWorkspaceLoginsPanel({
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Nenhum Gmail autorizado ainda.
+          No Gmail authorized yet.
         </p>
       )}
 
@@ -143,16 +143,16 @@ export function GoogleWorkspaceLoginsPanel({
             href="/api/oauth/google/start?returnTo=definicoes"
             className="inline-flex rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90"
           >
-            Autorizar novo Gmail
+            Authorize new Gmail
           </Link>
           <form action={saveAction} className="space-y-2 border-t border-border pt-3">
             <p className="text-xs text-muted-foreground">
-              Ou colar refresh token + email (avançado)
+              Or paste refresh token + email (advanced)
             </p>
             <input
               name="loginEmail"
               type="email"
-              placeholder="gmail@exemplo.com"
+              placeholder="gmail@example.com"
               className={inputCls}
               required
             />
@@ -168,7 +168,7 @@ export function GoogleWorkspaceLoginsPanel({
               disabled={saving}
               className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted disabled:opacity-50"
             >
-              {saving ? "A guardar…" : "Guardar"}
+              {saving ? "Saving…" : "Save"}
             </button>
             {saveState.error && (
               <p className="text-xs text-negative">{saveState.error}</p>
@@ -197,7 +197,7 @@ function RemoveGoogleLoginButton({ credentialId }: { credentialId: string }) {
       onSubmit={(e) => {
         if (
           !confirm(
-            "Remover este Gmail do workspace? As lojas já ligadas mantêm sync até desligares a conta em Anúncios.",
+            "Remove this Gmail from the workspace? Linked stores keep syncing until you disconnect the account in Ads.",
           )
         ) {
           e.preventDefault();
@@ -211,7 +211,7 @@ function RemoveGoogleLoginButton({ credentialId }: { credentialId: string }) {
         className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-negative disabled:opacity-50"
       >
         <Trash2 className="h-3.5 w-3.5" />
-        {pending ? "…" : "Remover"}
+        {pending ? "…" : "Remove"}
       </button>
       {state.error && (
         <p className="mt-1 text-xs text-negative">{state.error}</p>

@@ -30,8 +30,8 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   return (
     <button
       type="button"
-      aria-label={`Copiar ${label}`}
-      title={`Copiar ${label}`}
+      aria-label={`Copy ${label}`}
+      title={`Copy ${label}`}
       onClick={() => {
         void navigator.clipboard.writeText(value).then(() => {
           setCopied(true);
@@ -73,7 +73,7 @@ function SecretField({
       </Sensitive>
       <button
         type="button"
-        aria-label={visible ? `Ocultar ${label}` : `Mostrar ${label}`}
+        aria-label={visible ? `Hide ${label}` : `Show ${label}`}
         onClick={() => setVisible((v) => !v)}
         className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-muted"
       >
@@ -122,7 +122,7 @@ function AccessVaultForm({
         <input type="hidden" name="entryId" value={initial.id} />
       )}
       <p className="text-sm font-medium">
-        {initial ? "Editar acesso" : "Novo acesso"}
+        {initial ? "Edit login" : "New login"}
       </p>
 
       {state.error && (
@@ -132,13 +132,13 @@ function AccessVaultForm({
       )}
       {state.ok && (
         <p className="rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-sm text-positive">
-          {initial ? "Acesso actualizado." : "Acesso guardado."}
+          {initial ? "Login updated." : "Login saved."}
         </p>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className={labelCls}>Tipo</label>
+          <label className={labelCls}>Type</label>
           <select
             name="category"
             defaultValue={initial?.category ?? "shopify"}
@@ -153,14 +153,14 @@ function AccessVaultForm({
           </select>
         </div>
         <div>
-          <label className={labelCls}>Loja (opcional)</label>
+          <label className={labelCls}>Store (optional)</label>
           <select
             name="storeId"
             defaultValue={initial?.storeId ?? ""}
             className={inputCls}
             data-sensitive
           >
-            <option value="">Todo o workspace</option>
+            <option value="">Entire workspace</option>
             {stores.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -169,32 +169,32 @@ function AccessVaultForm({
           </select>
         </div>
         <div className="sm:col-span-2">
-          <label className={labelCls}>Nome / descrição</label>
+          <label className={labelCls}>Name / description</label>
           <input
             name="title"
             type="text"
             required
             maxLength={120}
             defaultValue={initial?.title ?? ""}
-            placeholder="Ex.: Meta Business Manager"
+            placeholder="E.g. Meta Business Manager"
             className={inputCls}
             data-sensitive
           />
         </div>
         <div>
-          <label className={labelCls}>Utilizador / email</label>
+          <label className={labelCls}>Username / email</label>
           <input
             name="username"
             type="text"
             autoComplete="off"
             defaultValue={initial?.username ?? ""}
-            placeholder="conta@exemplo.com"
+            placeholder="account@example.com"
             className={inputCls}
             data-sensitive
           />
         </div>
         <div>
-          <label className={labelCls}>Palavra-passe</label>
+          <label className={labelCls}>Password</label>
           <input
             name="password"
             type="password"
@@ -206,7 +206,7 @@ function AccessVaultForm({
           />
         </div>
         <div className="sm:col-span-2">
-          <label className={labelCls}>URL (opcional)</label>
+          <label className={labelCls}>URL (optional)</label>
           <input
             name="url"
             type="url"
@@ -217,7 +217,7 @@ function AccessVaultForm({
           />
         </div>
         <div className="sm:col-span-2">
-          <label className={labelCls}>Notas (opcional)</label>
+          <label className={labelCls}>Notes (optional)</label>
           <textarea
             name="notes"
             rows={2}
@@ -235,7 +235,7 @@ function AccessVaultForm({
           disabled={pending}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
         >
-          {pending ? "A guardar…" : initial ? "Guardar" : "Adicionar"}
+          {pending ? "Saving…" : initial ? "Save" : "Add"}
         </button>
         {onCancel && (
           <button
@@ -243,7 +243,7 @@ function AccessVaultForm({
             onClick={onCancel}
             className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
           >
-            Cancelar
+            Cancel
           </button>
         )}
       </div>
@@ -263,7 +263,7 @@ function DeleteAccessButton({ entryId, title }: { entryId: string; title: string
       onSubmit={(e) => {
         if (
           !confirm(
-            `Remover o acesso «${title}»? Os sócios deixam de o ver neste workspace.`,
+            `Remove the “${title}” login? Partners will no longer see it in this workspace.`,
           )
         ) {
           e.preventDefault();
@@ -275,7 +275,7 @@ function DeleteAccessButton({ entryId, title }: { entryId: string; title: string
         type="submit"
         disabled={pending}
         className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-muted hover:text-negative disabled:opacity-50"
-        aria-label="Remover acesso"
+        aria-label="Remove login"
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>
@@ -318,7 +318,7 @@ function AccessVaultCard({
               type="button"
               onClick={onEdit}
               className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-muted"
-              aria-label="Editar acesso"
+              aria-label="Edit login"
             >
               <Pencil className="h-3.5 w-3.5" />
             </button>
@@ -329,15 +329,15 @@ function AccessVaultCard({
 
       <dl className="mt-3 space-y-2 text-sm">
         <div>
-          <dt className="text-xs text-muted-foreground">Utilizador</dt>
+          <dt className="text-xs text-muted-foreground">Username</dt>
           <dd className="mt-0.5">
-            <SecretField value={entry.username} label="utilizador" />
+            <SecretField value={entry.username} label="username" />
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Palavra-passe</dt>
+          <dt className="text-xs text-muted-foreground">Password</dt>
           <dd className="mt-0.5">
-            <SecretField value={entry.password} label="palavra-passe" />
+            <SecretField value={entry.password} label="password" />
           </dd>
         </div>
         {entry.url ? (
@@ -357,7 +357,7 @@ function AccessVaultCard({
         ) : null}
         {entry.notes ? (
           <div>
-            <dt className="text-xs text-muted-foreground">Notas</dt>
+            <dt className="text-xs text-muted-foreground">Notes</dt>
             <dd className="mt-0.5">
               <Sensitive as="p" className="whitespace-pre-wrap text-sm">
                 {entry.notes}
@@ -395,12 +395,12 @@ export function AccessVaultPanel({
   return (
     <section id="acessos-equipa" className="space-y-4">
       <div>
-        <h3 className="text-sm font-semibold">Cofre de acessos</h3>
+        <h3 className="text-sm font-semibold">Access vault</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Guarda palavras-passe partilhadas do workspace (Shopify, banco, ads,
-          fornecedores…). Encriptadas na base de dados — visíveis a todos os
-          membros deste workspace.
-          {!canEdit && " Só proprietário, admin ou editor podem adicionar."}
+          Store shared workspace passwords (Shopify, bank, ads,
+          suppliers…). Encrypted in the database — visible to every
+          member of this workspace.
+          {!canEdit && " Only owner, admin or editor can add them."}
         </p>
       </div>
 
@@ -415,7 +415,7 @@ export function AccessVaultPanel({
               : "border-border text-muted-foreground hover:bg-muted",
           )}
         >
-          Todos ({entries.length})
+          All ({entries.length})
         </button>
         {ACCESS_VAULT_CATEGORIES.map((c) => {
           const count = entries.filter((e) => e.category === c).length;
@@ -444,7 +444,7 @@ export function AccessVaultPanel({
           onClick={() => setShowForm(true)}
           className="w-full rounded-lg border border-dashed border-border px-4 py-3 text-sm font-medium text-muted-foreground hover:border-accent/40 hover:text-accent sm:w-auto"
         >
-          Adicionar acesso
+          Add login
         </button>
       )}
 
@@ -466,8 +466,8 @@ export function AccessVaultPanel({
       {filtered.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
           {entries.length === 0
-            ? "Ainda não há acessos guardados neste workspace."
-            : "Nenhum acesso neste filtro."}
+            ? "No logins saved in this workspace yet."
+            : "No logins in this filter."}
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">

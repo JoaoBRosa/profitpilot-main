@@ -149,21 +149,21 @@ export function formatFeeConfigLabel(
     config.processingPercent +
     config.transactionFeePercent +
     currencyConversionPercent;
-  if (pct > 0) parts.push(`${pct.toFixed(2).replace(".", ",")}%`);
+  if (pct > 0) parts.push(`${pct.toFixed(2)}%`);
   if (currencyConversionPercent > 0) {
     parts.push(
-      `incl. ${currencyConversionPercent.toFixed(2).replace(".", ",")}% conversão`,
+      `incl. ${currencyConversionPercent.toFixed(2)}% conversion`,
     );
   }
   if (config.processingFixed > 0) {
     try {
-      const fixed = new Intl.NumberFormat("pt-PT", {
+      const fixed = new Intl.NumberFormat("en-US", {
         style: "currency",
         currency,
       }).format(config.processingFixed);
-      parts.push(`${fixed}/enc.`);
+      parts.push(`${fixed}/ord.`);
     } catch {
-      parts.push(`${config.processingFixed} ${currency}/enc.`);
+      parts.push(`${config.processingFixed} ${currency}/ord.`);
     }
   }
   return parts.length > 0 ? parts.join(" + ") : "0%";
@@ -172,7 +172,7 @@ export function formatFeeConfigLabel(
 function formatDateKeyLabel(dateKey: string): string {
   const [y, m, d] = dateKey.split("-").map(Number);
   if (!y || !m || !d) return dateKey;
-  return new Date(y, m - 1, d).toLocaleDateString("pt-PT");
+  return new Date(y, m - 1, d).toLocaleDateString("en-US");
 }
 
 export type FeeScheduleEntryView = {

@@ -28,13 +28,13 @@ const entrySchema = z.object({
   title: z
     .string()
     .trim()
-    .min(2, "Indica um nome para este acesso (mín. 2 caracteres).")
+    .min(2, "Enter a name for this login (min. 2 characters).")
     .max(120),
   username: z.string().trim().max(200).optional(),
   password: z
     .string()
     .trim()
-    .min(1, "A palavra-passe é obrigatória.")
+    .min(1, "Password is required.")
     .max(500),
   url: z.string().trim().max(500).optional(),
   notes: z.string().trim().max(2000).optional(),
@@ -61,12 +61,12 @@ async function resolveStoreId(
 ): Promise<{ storeId: string | null } | { error: string }> {
   if (!storeId) return { storeId: null };
   if (!mongoose.isValidObjectId(storeId)) {
-    return { error: "Loja inválida." };
+    return { error: "Invalid store." };
   }
   try {
     assertStoreAccess(storeAccess, storeId);
   } catch {
-    return { error: "Sem acesso a esta loja." };
+    return { error: "No access to this store." };
   }
   await connectToDatabase();
   const store = await Store.findOne({
@@ -76,7 +76,7 @@ async function resolveStoreId(
   })
     .select("_id")
     .lean();
-  if (!store) return { error: "Loja não encontrada." };
+  if (!store) return { error: "Store not found." };
   return { storeId };
 }
 
@@ -87,12 +87,12 @@ export async function addAccessVaultEntryAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para adicionar acessos." };
+    return { error: "You don’t have permission to add logins." };
   }
 
   const parsed = parseEntryForm(formData);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const d = parsed.data;
 
@@ -104,7 +104,7 @@ export async function addAccessVaultEntryAction(
   if ("error" in storeRes) return { error: storeRes.error };
 
   const category = parseAccessVaultCategory(d.category);
-  if (!category) return { error: "Tipo de acesso inválido." };
+  if (!category) return { error: "Invalid access type." };
 
   await createAccessVaultEntry(user.workspaceId, user.id, {
     category,
@@ -127,17 +127,17 @@ export async function updateAccessVaultEntryAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para editar acessos." };
+    return { error: "You don’t have permission to edit logins." };
   }
 
   const entryId = String(formData.get("entryId") ?? "");
   if (!mongoose.isValidObjectId(entryId)) {
-    return { error: "Registo inválido." };
+    return { error: "Invalid record." };
   }
 
   const parsed = parseEntryForm(formData);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const d = parsed.data;
 
@@ -149,7 +149,7 @@ export async function updateAccessVaultEntryAction(
   if ("error" in storeRes) return { error: storeRes.error };
 
   const category = parseAccessVaultCategory(d.category);
-  if (!category) return { error: "Tipo de acesso inválido." };
+  if (!category) return { error: "Invalid access type." };
 
   const ok = await updateAccessVaultEntry(
     user.workspaceId,
@@ -165,7 +165,7 @@ export async function updateAccessVaultEntryAction(
       storeId: storeRes.storeId,
     },
   );
-  if (!ok) return { error: "Registo não encontrado." };
+  if (!ok) return { error: "Record not found." };
 
   revalidatePath("/definicoes");
   return { ok: true };
@@ -178,16 +178,16 @@ export async function deleteAccessVaultEntryAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
 
   const entryId = String(formData.get("entryId") ?? "");
   if (!mongoose.isValidObjectId(entryId)) {
-    return { error: "Registo inválido." };
+    return { error: "Invalid record." };
   }
 
   const ok = await softDeleteAccessVaultEntry(user.workspaceId, entryId);
-  if (!ok) return { error: "Registo não encontrado." };
+  if (!ok) return { error: "Record not found." };
 
   revalidatePath("/definicoes");
   return { ok: true };

@@ -14,13 +14,13 @@ export type AccessVaultCategory = (typeof ACCESS_VAULT_CATEGORIES)[number];
 
 export const ACCESS_VAULT_CATEGORY_LABELS: Record<AccessVaultCategory, string> =
   {
-    shopify: "Shopify / loja",
-    anuncios: "Anúncios",
-    banco: "Banco / pagamentos",
-    email: "Email / conta",
-    fornecedor: "Fornecedor",
-    dominio: "Domínio / hosting",
-    outro: "Outro",
+    shopify: "Shopify / store",
+    anuncios: "Ads",
+    banco: "Bank / payments",
+    email: "Email / account",
+    fornecedor: "Supplier",
+    dominio: "Domain / hosting",
+    outro: "Other",
   };
 
 export type AccessVaultRow = {

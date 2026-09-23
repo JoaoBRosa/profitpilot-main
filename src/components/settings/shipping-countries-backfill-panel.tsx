@@ -33,13 +33,13 @@ export function ShippingCountriesBackfillPanel({
       <div className="flex items-start gap-2">
         <Globe className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">Países de envio em falta</p>
+          <p className="text-sm font-medium">Missing shipping countries</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Faltam países em {missingCountryOrders} encomenda
-            {missingCountryOrders === 1 ? "" : "s"} (desde{" "}
-            {EU_CUSTOMS_FEE_EFFECTIVE_FROM}). Sem país não contamos a taxa UE
-            nessas vendas. O sync normal preenche automaticamente em lotes — usa
-            este botão só se quiseres forçar já, sem esperar pelo próximo sync.
+            {missingCountryOrders} order
+            {missingCountryOrders === 1 ? " is" : "s are"} missing a country (since{" "}
+            {EU_CUSTOMS_FEE_EFFECTIVE_FROM}). Without a country we don’t count the EU fee
+            on those sales. Regular sync fills this in automatically in batches — use
+            this button only if you want to force it now, without waiting for the next sync.
           </p>
         </div>
       </div>
@@ -56,11 +56,11 @@ export function ShippingCountriesBackfillPanel({
           ) : (
             <Globe className="h-4 w-4" />
           )}
-          Atualizar países de envio
+          Update shipping countries
         </button>
         <p className="mt-2 text-xs text-muted-foreground">
-          Só busca o país na Shopify — não reimporta encomendas nem altera COGS,
-          taxas nem custos já guardados.
+          Only fetches the country from Shopify — doesn’t reimport orders or change COGS,
+          fees or costs already saved.
         </p>
         {state.error && (
           <p className="mt-2 text-sm text-negative">{state.error}</p>

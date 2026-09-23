@@ -194,14 +194,14 @@ export async function listStoreWritableWorkspaces(
 export async function switchWorkspace(workspaceId: string): Promise<void> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
-  if (!token) throw new Error("Não autenticado.");
+  if (!token) throw new Error("Not authenticated.");
 
   await connectToDatabase();
   const session = await Session.findOne({
     tokenHash: hashToken(token),
     expiresAt: { $gt: new Date() },
   });
-  if (!session) throw new Error("Sessão inválida.");
+  if (!session) throw new Error("Invalid session.");
 
   const wsOid = new mongoose.Types.ObjectId(workspaceId);
   const membership = await Membership.findOne({
@@ -209,7 +209,7 @@ export async function switchWorkspace(workspaceId: string): Promise<void> {
     workspaceId: wsOid,
     status: "active",
   });
-  if (!membership) throw new Error("Sem acesso a este workspace.");
+  if (!membership) throw new Error("No access to this workspace.");
 
   // Atualização atómica — evita sobrescrever activeWorkspaceId num save concorrente.
   await Session.updateOne(
@@ -340,7 +340,7 @@ export async function registerUser(input: {
 
   if (!input.password) {
     recordAuthRateLimitFailure(rateKey);
-    throw new Error("Preenche a password.");
+    throw new Error("Enter a password.");
   }
   const { validatePasswordStrength } = await import("@/lib/password-policy");
   const pwdErr = validatePasswordStrength(input.password);
@@ -353,7 +353,7 @@ export async function registerUser(input: {
     const existingEmail = await User.findOne({ email }).lean();
     if (existingEmail) {
       recordAuthRateLimitFailure(rateKey);
-      throw new Error("Já existe uma conta com este email.");
+      throw new Error("An account with this email already exists.");
     }
   }
 
@@ -361,7 +361,7 @@ export async function registerUser(input: {
     const existingUsername = await User.findOne({ username }).lean();
     if (existingUsername) {
       recordAuthRateLimitFailure(rateKey);
-      throw new Error("Este utilizador já está em uso. Escolhe outro.");
+      throw new Error("This username is already taken. Choose another.");
     }
   }
 
@@ -374,7 +374,7 @@ export async function registerUser(input: {
   });
 
   const workspace = await Workspace.create({
-    name: input.workspaceName?.trim() || `Workspace de ${input.name.trim()}`,
+    name: input.workspaceName?.trim() || `${input.name.trim()}’s workspace`,
     ownerId: user._id,
   });
 
@@ -403,12 +403,12 @@ export async function loginUser(input: {
   const user = await findUserByLoginIdentifier(input.identifier);
   if (!user) {
     recordAuthRateLimitFailure(rateKey);
-    throw new Error("Utilizador ou password incorretos.");
+    throw new Error("Incorrect username or password.");
   }
   const ok = await verifyPassword(user.passwordHash, input.password);
   if (!ok) {
     recordAuthRateLimitFailure(rateKey);
-    throw new Error("Utilizador ou password incorretos.");
+    throw new Error("Incorrect username or password.");
   }
 
   clearAuthRateLimit(rateKey);
@@ -421,7 +421,7 @@ export async function loginUser(input: {
 
   if (!membership) {
     throw new Error(
-      "Esta conta não tem workspace activo. Pede um convite ou cria uma conta nova.",
+      "This account has no active workspace. Ask for an invitation or create a new account.",
     );
   }
 
@@ -430,7 +430,7 @@ export async function loginUser(input: {
     .lean();
   if (!workspace) {
     throw new Error(
-      "O workspace desta conta já não existe. Pede um convite ou cria uma conta nova.",
+      "This account’s workspace no longer exists. Ask for an invitation or create a new account.",
     );
   }
 

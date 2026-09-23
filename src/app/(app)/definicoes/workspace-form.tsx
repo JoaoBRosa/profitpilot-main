@@ -42,17 +42,17 @@ export function WorkspaceForm({
       )}
       {state.ok && (
         <p className="rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-sm text-positive">
-          Definições guardadas.
+          Settings saved.
         </p>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className={labelCls}>Nome do workspace</label>
+          <label className={labelCls}>Workspace name</label>
           <input name="name" defaultValue={values.name} disabled={!canEdit} className={inputCls} data-sensitive />
         </div>
         <div>
-          <label className={labelCls}>Moeda base</label>
+          <label className={labelCls}>Base currency</label>
           <input
             name="baseCurrency"
             defaultValue={values.baseCurrency}
@@ -62,7 +62,7 @@ export function WorkspaceForm({
           />
         </div>
         <div>
-          <label className={labelCls}>Reserva para impostos (%)</label>
+          <label className={labelCls}>Tax reserve (%)</label>
           <DecimalInput
             name="taxReservePercent"
             defaultValue={values.taxReservePercent}
@@ -70,17 +70,17 @@ export function WorkspaceForm({
             className={inputCls}
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            Política global aplicada à tesouraria de cada loja. O saldo inicial é
-            definido por loja.
+            Policy applied to each store’s treasury. Starting balance is set
+            per store.
           </p>
         </div>
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-medium">Metas / alertas</p>
+        <p className="mb-2 text-sm font-medium">Targets / alerts</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label className={labelCls}>Margem mín. (%)</label>
+            <label className={labelCls}>Min. margin (%)</label>
             <DecimalInput
               name="netMarginMin"
               defaultValue={values.netMarginMin}
@@ -89,7 +89,7 @@ export function WorkspaceForm({
             />
           </div>
           <div>
-            <label className={labelCls}>Refund rate máx. (%)</label>
+            <label className={labelCls}>Max. refund rate (%)</label>
             <DecimalInput
               name="refundRateMax"
               defaultValue={values.refundRateMax}
@@ -98,7 +98,7 @@ export function WorkspaceForm({
             />
           </div>
           <div>
-            <label className={labelCls}>Chargeback máx. (%)</label>
+            <label className={labelCls}>Max. chargeback (%)</label>
             <DecimalInput
               name="chargebackRateMax"
               defaultValue={values.chargebackRateMax}
@@ -107,7 +107,7 @@ export function WorkspaceForm({
             />
           </div>
           <div>
-            <label className={labelCls}>POAS mín.</label>
+            <label className={labelCls}>Min. POAS</label>
             <DecimalInput
               name="poasMin"
               defaultValue={values.poasMin}
@@ -116,7 +116,7 @@ export function WorkspaceForm({
             />
           </div>
           <div>
-            <label className={labelCls}>Janela refunds (dias)</label>
+            <label className={labelCls}>Refund window (days)</label>
             <DecimalInput
               name="refundWindowDays"
               defaultValue={values.refundWindowDays}
@@ -124,17 +124,17 @@ export function WorkspaceForm({
               className={inputCls}
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              Dias até o lucro de um dia ser considerado consolidado.
+              Days until a day’s profit is considered consolidated.
             </p>
           </div>
         </div>
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-medium">Metas mensais (dashboard)</p>
+        <p className="mb-2 text-sm font-medium">Monthly targets (dashboard)</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelCls}>Receita alvo (mês)</label>
+            <label className={labelCls}>Revenue target (month)</label>
             <DecimalInput
               name="monthlyRevenueGoal"
               defaultValue={values.monthlyRevenueGoal}
@@ -143,7 +143,7 @@ export function WorkspaceForm({
             />
           </div>
           <div>
-            <label className={labelCls}>Lucro alvo (mês)</label>
+            <label className={labelCls}>Profit target (month)</label>
             <DecimalInput
               name="monthlyProfitGoal"
               defaultValue={values.monthlyProfitGoal}
@@ -153,7 +153,7 @@ export function WorkspaceForm({
           </div>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
-          Deixa a 0 para ocultar. Progresso MTD nos snapshots diários.
+          Leave at 0 to hide. MTD progress on daily snapshots.
         </p>
       </div>
 
@@ -163,7 +163,7 @@ export function WorkspaceForm({
           disabled={pending}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
         >
-          {pending ? "A guardar…" : "Guardar"}
+          {pending ? "Saving…" : "Save"}
         </button>
       )}
     </form>

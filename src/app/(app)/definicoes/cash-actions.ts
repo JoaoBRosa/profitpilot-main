@@ -20,11 +20,11 @@ const ROLES_EDIT = ["owner", "admin", "editor"];
 const addSchema = z.object({
   storeId: z.string().trim().min(1),
   type: z.enum(["manual_in", "manual_out"]),
-  amount: z.number().positive("Indica um valor maior que zero."),
+  amount: z.number().positive("Enter an amount greater than zero."),
   dueDateKey: z.string().trim().min(1),
-  description: z.string().trim().min(2, "Descreve o motivo (mín. 2 caracteres).").max(500),
+  description: z.string().trim().min(2, "Describe the reason (min. 2 characters).").max(500),
   confirm: z.literal("yes", {
-    message: "Confirma o movimento antes de registar.",
+    message: "Confirm the movement before saving.",
   }),
 });
 
@@ -35,7 +35,7 @@ export async function addCashEntryAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para registar movimentos de capital." };
+    return { error: "You don’t have permission to record capital movements." };
   }
 
   const parsed = addSchema.safeParse({
@@ -47,23 +47,23 @@ export async function addCashEntryAction(
     confirm: formData.get("confirm") === "on" ? "yes" : undefined,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const d = parsed.data;
 
   const day = parseDateInput(d.dueDateKey);
-  if (!day) return { error: "Data inválida." };
+  if (!day) return { error: "Invalid date." };
 
   const today = new Date();
   today.setHours(23, 59, 59, 999);
   if (day > today) {
-    return { error: "Não podes registar movimentos em dias futuros." };
+    return { error: "You can’t record movements on future days." };
   }
 
   try {
     assertStoreAccess(user.storeAccess, d.storeId);
   } catch {
-    return { error: "Sem acesso a esta loja." };
+    return { error: "No access to this store." };
   }
 
   await connectToDatabase();
@@ -74,10 +74,10 @@ export async function addCashEntryAction(
   })
     .select("currency")
     .lean();
-  if (!store) return { error: "Loja não encontrada." };
+  if (!store) return { error: "Store not found." };
 
   if (!isManualCashType(d.type)) {
-    return { error: "Tipo de movimento inválido." };
+    return { error: "Invalid movement type." };
   }
 
   await CashEntry.create({
@@ -105,12 +105,12 @@ export async function deleteCashEntryAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão." };
+    return { error: "You don’t have permission." };
   }
 
   const entryId = String(formData.get("entryId") ?? "");
   if (!mongoose.isValidObjectId(entryId)) {
-    return { error: "Registo inválido." };
+    return { error: "Invalid record." };
   }
 
   await connectToDatabase();
@@ -120,12 +120,12 @@ export async function deleteCashEntryAction(
     deletedAt: null,
     type: { $in: ["manual_in", "manual_out"] },
   }).lean();
-  if (!entry) return { error: "Registo não encontrado." };
+  if (!entry) return { error: "Record not found." };
 
   try {
     assertStoreAccess(user.storeAccess, String(entry.storeId));
   } catch {
-    return { error: "Sem acesso a esta loja." };
+    return { error: "No access to this store." };
   }
 
   await CashEntry.updateOne(

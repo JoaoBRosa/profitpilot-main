@@ -59,13 +59,13 @@ import { SentInvitations } from "./sent-invitations";
 import { AccessVaultPanel } from "@/components/settings/access-vault-panel";
 import { listAccessVaultForWorkspace } from "@/lib/workspace-access-vault";
 
-export const metadata: Metadata = { title: "Definições" };
+export const metadata: Metadata = { title: "Settings" };
 
 const roleLabel: Record<string, string> = {
-  owner: "Proprietário",
-  admin: "Administrador",
+  owner: "Owner",
+  admin: "Admin",
   editor: "Editor",
-  viewer: "Visualizador",
+  viewer: "Viewer",
 };
 
 export default async function DefinicoesPage() {
@@ -213,9 +213,9 @@ export default async function DefinicoesPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Definições</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="text-sm text-muted-foreground">
-          Conta, workspaces e configuração das lojas.
+          Account, workspaces and store configuration.
         </p>
       </div>
 
@@ -250,7 +250,7 @@ export default async function DefinicoesPage() {
                   className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted sm:w-auto"
                 >
                   <LogOut className="h-4 w-4" />
-                  Terminar sessão
+                  Sign out
                 </button>
               </form>
             </div>
@@ -258,9 +258,9 @@ export default async function DefinicoesPage() {
           workspace: (
             <>
               <section id="meus-workspaces">
-                <h3 className="text-sm font-semibold">Os teus workspaces</h3>
+                <h3 className="text-sm font-semibold">Your workspaces</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Cria, renomeia ou apaga workspaces de que és proprietário.
+                  Create, rename or delete workspaces you own.
                 </p>
                 <div className="mt-4">
                   <OwnedWorkspacesPanel
@@ -270,9 +270,9 @@ export default async function DefinicoesPage() {
                 </div>
               </section>
               <section id="workspace-activo">
-                <h3 className="text-sm font-semibold">Workspace activo</h3>
+                <h3 className="text-sm font-semibold">Active workspace</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Moeda base, metas e impostos do workspace que estás a ver agora.
+                  Base currency, targets and tax settings for the workspace you’re viewing.
                 </p>
                 <div className="mt-4">
                   <WorkspaceForm
@@ -294,9 +294,9 @@ export default async function DefinicoesPage() {
               </section>
               {canAssignStores && (
                 <section id="lojas-workspaces">
-                  <h3 className="text-sm font-semibold">Mover lojas entre workspaces</h3>
+                  <h3 className="text-sm font-semibold">Move stores between workspaces</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Reorganiza lojas entre workspaces que geres.
+                    Reorganize stores across workspaces you manage.
                   </p>
                   <div className="mt-4">
                     <StoreWorkspaceManager
@@ -319,7 +319,7 @@ export default async function DefinicoesPage() {
             <div className="space-y-6">
               {TEAM_INVITES_ENABLED && pendingInvitations.length > 0 && (
                 <section id="convites">
-                  <h3 className="text-sm font-semibold">Convites pendentes</h3>
+                  <h3 className="text-sm font-semibold">Pending invitations</h3>
                   <div className="mt-4">
                     <PendingInvitations invitations={pendingInvitations} embedded />
                   </div>
@@ -327,7 +327,7 @@ export default async function DefinicoesPage() {
               )}
               {TEAM_INVITES_ENABLED && canInvite && !TEAM_MEMBERSHIP_ENABLED && (
                 <section id="convidar">
-                  <h3 className="text-sm font-semibold">Convidar membros</h3>
+                  <h3 className="text-sm font-semibold">Invite members</h3>
                   <div className="mt-4 space-y-4">
                     <InviteMemberForm stores={inviteStores} />
                     <SentInvitations invitations={sentInvitations} />
@@ -353,7 +353,7 @@ export default async function DefinicoesPage() {
           lojas:
             stores.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground">
-                Ainda não tens lojas. Adiciona uma em Lojas.
+                You don’t have stores yet. Add one in Stores.
               </p>
             ) : (
               <div className="space-y-3">
@@ -475,17 +475,17 @@ export default async function DefinicoesPage() {
           integracoes: (
             <>
               <section id="anuncios">
-                <h3 className="text-sm font-semibold">Anúncios</h3>
+                <h3 className="text-sm font-semibold">Ads</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  O gasto em ads é manual — CTR e ad spend na folha de cada loja,
-                  em Anúncios. A ligação Google Ads API está desligada.
+                  Ad spend is manual — CTR and ad spend on each store’s sheet,
+                  in Ads. The Google Ads API connection is disabled.
                 </p>
               </section>
               {cashStores.length > 0 && (
                 <section id="capital-negocio">
-                  <h3 className="text-sm font-semibold">Capital no negócio</h3>
+                  <h3 className="text-sm font-semibold">Capital in the business</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Depósitos e levantamentos de caixa — separado do saldo inicial de cada loja.
+                    Cash deposits and withdrawals — separate from each store’s starting balance.
                   </p>
                   <div className="mt-4">
                     <CashInjectionPanel

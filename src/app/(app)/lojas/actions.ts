@@ -43,26 +43,26 @@ export type SyncState = { ok?: boolean; message?: string; error?: string };
 const ROLES_THAT_CAN_EDIT = ["owner", "admin", "editor"];
 
 const schema = z.object({
-  name: z.string().trim().min(1, "Dá um nome à loja."),
+  name: z.string().trim().min(1, "Give the store a name."),
   shopDomain: z
     .string()
     .trim()
-    .min(1, "Indica o domínio .myshopify.com.")
-    .refine(isMyshopifyDomain, "Tem de ser um domínio .myshopify.com."),
+    .min(1, "Enter the .myshopify.com domain.")
+    .refine(isMyshopifyDomain, "It must be a .myshopify.com domain."),
   displayUrl: z
     .string()
     .trim()
-    .min(1, "Indica o URL público da loja (ex.: minhaloja.com).")
+    .min(1, "Enter the store’s public URL (e.g. mystore.com).")
     .refine(
       (v) => !isMyshopifyDomain(v),
-      "Usa o domínio público (.com), não o .myshopify.com.",
+      "Use the public domain (.com), not .myshopify.com.",
     ),
-  clientId: z.string().trim().min(1, "Cola o ID de cliente (Client ID)."),
-  clientSecret: z.string().trim().min(1, "Cola a Chave secreta (Client secret)."),
+  clientId: z.string().trim().min(1, "Paste the Client ID."),
+  clientSecret: z.string().trim().min(1, "Paste the Client secret."),
   importStartDate: z
     .string()
     .trim()
-    .min(1, "Indica desde que dia queres importar dados."),
+    .min(1, "Enter from which day you want to import data."),
   processingPercent: zLocaleNumber(z.number().min(0).max(100)),
   processingFixed: zLocaleNumber(z.number().min(0)),
   transactionFeePercent: zLocaleNumber(z.number().min(0).max(100)),
@@ -90,7 +90,7 @@ export async function addStoreAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_THAT_CAN_EDIT.includes(user.role)) {
-    return { error: "Não tens permissão para adicionar lojas." };
+    return { error: "You don’t have permission to add stores." };
   }
 
   const parsed = schema.safeParse({
@@ -113,7 +113,7 @@ export async function addStoreAction(
   });
 
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const {
@@ -132,7 +132,7 @@ export async function addStoreAction(
     : defaultCogsMode();
   if (cogsMode === "percent" && !isValidCogsPercent(parsed.data.cogsPercent)) {
     return {
-      error: "Indica a percentagem da receita a usar como COGS (0–100).",
+      error: "Enter the percent of revenue to use as COGS (0–100).",
     };
   }
   const cogsPercent =
@@ -145,12 +145,12 @@ export async function addStoreAction(
 
   const importDay = parseDateInput(importStartDate);
   if (!importDay) {
-    return { error: "Data de importação inválida." };
+    return { error: "Invalid import date." };
   }
   const today = new Date();
   today.setHours(23, 59, 59, 999);
   if (importDay > today) {
-    return { error: "A data de importação não pode ser no futuro." };
+    return { error: "The import date can’t be in the future." };
   }
 
   // Obtém um token (client credentials) e testa a ligação antes de guardar.
@@ -170,7 +170,7 @@ export async function addStoreAction(
     shop = await testShopifyConnection(shopDomain, token.accessToken);
   } catch (e) {
     return {
-      error: e instanceof Error ? e.message : "Falha ao ligar à Shopify.",
+      error: e instanceof Error ? e.message : "Failed to connect to Shopify.",
     };
   }
 
@@ -182,7 +182,7 @@ export async function addStoreAction(
   } catch {
     return {
       error:
-        "ENCRYPTION_KEY em falta ou inválida (32 bytes base64). Define-a no .env.",
+        "ENCRYPTION_KEY missing or invalid (32 bytes base64). Set it in .env.",
     };
   }
 
@@ -197,7 +197,7 @@ export async function addStoreAction(
     role: { $in: ["owner", "admin", "editor"] },
   });
   if (!canAdd) {
-    return { error: "Sem permissão para adicionar lojas a este workspace." };
+    return { error: "You don’t have permission to add stores to this workspace." };
   }
 
   const tz = normalizeStoreTimezone(shop.ianaTimezone);
@@ -220,17 +220,17 @@ export async function addStoreAction(
     if (bal > 0 && !dateRaw) {
       return {
         error:
-          "Indica a data do saldo inicial, ou escolhe «Usar banca do workspace».",
+          "Enter the starting balance date, or choose “Use workspace bankroll”.",
       };
     }
     if (dateRaw) {
       const d = parseDateInput(dateRaw);
-      if (!d) return { error: "Data do saldo inicial inválida." };
+      if (!d) return { error: "Invalid starting balance date." };
       startingBalanceDate = d;
     }
     startingBalance = bal;
     if (startingBalance > 0 && !startingBalanceDate) {
-      return { error: "Indica a data do saldo inicial." };
+      return { error: "Enter the starting balance date." };
     }
   }
 
@@ -265,15 +265,15 @@ export async function syncStoreAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_THAT_CAN_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para sincronizar." };
+    return { error: "You don’t have permission to sync." };
   }
 
   const storeId = String(formData.get("storeId") ?? "");
-  if (!storeId) return { error: "Loja inválida." };
+  if (!storeId) return { error: "Invalid store." };
 
   await connectToDatabase();
   const storeDoc = await findStoreForUser(user, storeId, "_id");
-  if (!storeDoc) return { error: "Loja não encontrada ou sem acesso." };
+  if (!storeDoc) return { error: "Store not found or no access." };
 
   try {
     const r = await syncStore(storeId);
@@ -283,17 +283,17 @@ export async function syncStoreAction(
     revalidatePath("/tesouraria");
     revalidatePath("/metricas");
     const sessionPart = r.sessionMetricsError
-      ? `sessões: erro — ${r.sessionMetricsError}`
-      : `${r.sessionMetricsDays} dia${r.sessionMetricsDays === 1 ? "" : "s"} de sessões`;
+      ? `sessions: error — ${r.sessionMetricsError}`
+      : `${r.sessionMetricsDays} session day${r.sessionMetricsDays === 1 ? "" : "s"}`;
     return {
       ok: true,
       message: r.payoutsError
-        ? `${r.orders} orders · ${r.products} produtos · ${sessionPart} · payouts: ${r.payoutsError}`
-        : `${r.orders} orders · ${r.products} produtos · ${sessionPart} · ${r.payouts} payouts · ${r.balanceTransactions} pendentes`,
+        ? `${r.orders} orders · ${r.products} products · ${sessionPart} · payouts: ${r.payoutsError}`
+        : `${r.orders} orders · ${r.products} products · ${sessionPart} · ${r.payouts} payouts · ${r.balanceTransactions} pending`,
     };
   } catch (e) {
     return {
-      error: e instanceof Error ? e.message : "Falha na sincronização.",
+      error: e instanceof Error ? e.message : "Sync failed.",
     };
   }
 }

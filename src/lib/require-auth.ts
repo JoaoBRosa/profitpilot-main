@@ -19,17 +19,17 @@ export class AuthError extends Error {
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user?.workspaceId) {
-    throw new AuthError(401, "Não autenticado.");
+    throw new AuthError(401, "Not authenticated.");
   }
   return user;
 }
 
 export function requireStoreAccess(user: CurrentUser, storeId: string): void {
   if (!mongoose.isValidObjectId(storeId)) {
-    throw new AuthError(403, "Loja inválida.");
+    throw new AuthError(403, "Invalid store.");
   }
   if (!canAccessStore(user.storeAccess, storeId)) {
-    throw new AuthError(403, "Sem acesso a esta loja.");
+    throw new AuthError(403, "No access to this store.");
   }
 }
 
@@ -45,8 +45,8 @@ export async function requireWorkspaceStore(
     throw new AuthError(
       403,
       opts?.activeOnly
-        ? "Loja não encontrada ou arquivada."
-        : "Loja não encontrada neste workspace.",
+        ? "Store not found or archived."
+        : "Store not found in this workspace.",
     );
   }
 }
@@ -58,7 +58,7 @@ export async function requireWorkspaceMembership(
   roles?: readonly string[],
 ): Promise<void> {
   if (!mongoose.isValidObjectId(workspaceId) || !mongoose.isValidObjectId(userId)) {
-    throw new AuthError(403, "Workspace inválido.");
+    throw new AuthError(403, "Invalid workspace.");
   }
   await connectToDatabase();
   const { Membership } = await import("@/models/Membership");
@@ -72,7 +72,7 @@ export async function requireWorkspaceMembership(
   }
   const membership = await Membership.findOne(filter).select("_id").lean();
   if (!membership) {
-    throw new AuthError(403, "Sem acesso a este workspace.");
+    throw new AuthError(403, "No access to this workspace.");
   }
 }
 
@@ -81,7 +81,7 @@ export function requireRole(
   roles: readonly string[],
 ): void {
   if (!roles.includes(user.role)) {
-    throw new AuthError(403, "Sem permissão para esta acção.");
+    throw new AuthError(403, "You don’t have permission for this action.");
   }
 }
 
@@ -90,5 +90,5 @@ export function authErrorResponse(error: unknown): NextResponse {
     return NextResponse.json({ error: error.message }, { status: error.status });
   }
   console.error("[auth]", error);
-  return NextResponse.json({ error: "Erro interno." }, { status: 500 });
+  return NextResponse.json({ error: "Internal error." }, { status: 500 });
 }

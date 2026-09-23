@@ -44,7 +44,7 @@ export async function inviteMemberAction(
   if (blocked) return blocked;
   const ownsWorkspace = await isWorkspaceOwner(user.id, user.workspaceId);
   if (!canInviteMembers(user.role, ownsWorkspace)) {
-    return { error: "Só o proprietário pode convidar membros." };
+    return { error: "Only the owner can invite members." };
   }
 
   const identifier = String(formData.get("identifier") ?? "").trim();
@@ -56,7 +56,7 @@ export async function inviteMemberAction(
     storeScope: formData.get("storeScope"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const resolved = await resolveInviteIdentifier(identifier);
@@ -92,7 +92,7 @@ export async function acceptInvitationAction(
   if (blocked) return blocked;
 
   const invitationId = String(formData.get("invitationId") ?? "").trim();
-  if (!invitationId) return { error: "Convite inválido." };
+  if (!invitationId) return { error: "Invalid invitation." };
 
   const result = await acceptInvitation(invitationId, {
     id: user.id,
@@ -117,7 +117,7 @@ export async function declineInvitationAction(
   if (blocked) return blocked;
 
   const invitationId = String(formData.get("invitationId") ?? "").trim();
-  if (!invitationId) return { error: "Convite inválido." };
+  if (!invitationId) return { error: "Invalid invitation." };
 
   const result = await declineInvitation(invitationId, {
     id: user.id,
@@ -140,11 +140,11 @@ export async function revokeInvitationAction(
   if (blocked) return blocked;
   const ownsWorkspace = await isWorkspaceOwner(user.id, user.workspaceId);
   if (!canInviteMembers(user.role, ownsWorkspace)) {
-    return { error: "Só o proprietário pode revogar convites." };
+    return { error: "Only the owner can revoke invitations." };
   }
 
   const invitationId = String(formData.get("invitationId") ?? "").trim();
-  if (!invitationId) return { error: "Convite inválido." };
+  if (!invitationId) return { error: "Invalid invitation." };
 
   const result = await revokeInvitation(invitationId, user.workspaceId);
   if (!result.ok) return { error: result.error };

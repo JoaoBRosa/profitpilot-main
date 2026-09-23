@@ -16,12 +16,12 @@ export async function POST(request: Request) {
     try {
       json = await request.json();
     } catch {
-      return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
+      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
     }
 
     const parsed = bodySchema.safeParse(json);
     if (!parsed.success) {
-      return NextResponse.json({ error: "Workspace inválido." }, { status: 400 });
+      return NextResponse.json({ error: "Invalid workspace." }, { status: 400 });
     }
 
     await switchWorkspace(parsed.data.workspaceId);
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, workspaceId: parsed.data.workspaceId });
   } catch (e) {
-    if (e instanceof Error && e.message.includes("Sem acesso")) {
+    if (e instanceof Error && e.message.includes("No access")) {
       return NextResponse.json({ error: e.message }, { status: 403 });
     }
     return authErrorResponse(e);

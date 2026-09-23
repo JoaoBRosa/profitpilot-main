@@ -54,22 +54,22 @@ export function canModifyMember(
   targetIsWorkspaceOwner = false,
 ): { ok: true } | { ok: false; error: string } {
   if (!canManageMembers(actorRole, isWorkspaceOwner)) {
-    return { ok: false, error: "Só o proprietário pode gerir membros." };
+    return { ok: false, error: "Only the owner can manage members." };
   }
   if (isProtectedWorkspaceOwner(targetIsWorkspaceOwner)) {
     return {
       ok: false,
-      error: "Não é possível alterar ou remover o proprietário.",
+      error: "You can’t change or remove the owner.",
     };
   }
   if (actorUserId === targetUserId) {
-    return { ok: false, error: "Não podes alterar o teu próprio acesso." };
+    return { ok: false, error: "You can’t change your own access." };
   }
   const effectiveActorRole = isWorkspaceOwner ? "owner" : actorRole;
   if (roleRank(targetRole) >= roleRank(effectiveActorRole)) {
     return {
       ok: false,
-      error: "Só podes gerir membros com cargo inferior ao teu.",
+      error: "You can only manage members with a lower role than yours.",
     };
   }
   return { ok: true };
@@ -91,19 +91,19 @@ export function canAssignRole(
   isWorkspaceOwner = false,
 ): { ok: true } | { ok: false; error: string } {
   if (!canManageMembers(actorRole, isWorkspaceOwner)) {
-    return { ok: false, error: "Só o proprietário pode alterar papéis." };
+    return { ok: false, error: "Only the owner can change roles." };
   }
   if (newRole === "owner") {
-    return { ok: false, error: "Não é possível atribuir o papel de proprietário." };
+    return { ok: false, error: "You can’t assign the owner role." };
   }
   if (!ASSIGNABLE_ROLES.includes(newRole as WorkspaceRole)) {
-    return { ok: false, error: "Papel inválido." };
+    return { ok: false, error: "Invalid role." };
   }
   const effectiveActorRole = isWorkspaceOwner ? "owner" : actorRole;
   if (roleRank(newRole) >= roleRank(effectiveActorRole)) {
     return {
       ok: false,
-      error: "Só podes atribuir cargos inferiores ao teu.",
+      error: "You can only assign roles lower than yours.",
     };
   }
   return { ok: true };

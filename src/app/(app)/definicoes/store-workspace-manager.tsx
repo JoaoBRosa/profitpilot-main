@@ -43,7 +43,7 @@ function StoreWorkspaceAssignRow({
           {store.displayUrl || store.shopDomain || "—"}
         </Sensitive>
         <p className="mt-1 text-xs text-muted-foreground">
-          Agora em:{" "}
+          Now in:{" "}
           <Sensitive as="span" className="font-medium text-foreground">
             {store.workspaceName}
           </Sensitive>
@@ -66,14 +66,14 @@ function StoreWorkspaceAssignRow({
           className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
         >
           <ArrowRightLeft className="h-4 w-4" />
-          {pending ? "A mover…" : "Mover"}
+          {pending ? "Moving…" : "Move"}
         </button>
       </div>
       {state.error && (
         <p className="text-xs text-negative sm:w-full">{state.error}</p>
       )}
       {state.ok && (
-        <p className="text-xs text-positive sm:w-full">Loja movida.</p>
+        <p className="text-xs text-positive sm:w-full">Store moved.</p>
       )}
     </form>
   );
@@ -89,7 +89,7 @@ export function StoreWorkspaceManager({
   if (stores.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border bg-surface p-6 text-center text-sm text-muted-foreground">
-        Ainda não tens lojas para organizar. Adiciona uma em Lojas.
+        You don’t have stores to organize yet. Add one in Stores.
       </p>
     );
   }
@@ -98,8 +98,8 @@ export function StoreWorkspaceManager({
     return (
       <div className="rounded-lg border border-border bg-surface p-5">
         <p className="text-sm text-muted-foreground">
-          Cria outro workspace (menu superior) para poder mover lojas entre
-          espaços. As tuas lojas ficam sempre num workspace.
+          Create another workspace (top menu) so you can move stores between
+          them. Your stores always live in a workspace.
         </p>
         <ul className="mt-3 space-y-2 text-sm">
           {stores.map((s) => (
@@ -118,10 +118,10 @@ export function StoreWorkspaceManager({
   return (
     <div className="rounded-lg border border-border bg-surface">
       <div className="border-b border-border p-5">
-        <h3 className="font-semibold">Atribuir loja a workspace</h3>
+        <h3 className="font-semibold">Assign store to workspace</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Escolhe o workspace de destino e clica em Mover. A loja só aparece no
-          workspace onde está.
+          Choose the destination workspace and click Move. The store only appears
+          in the workspace it belongs to.
         </p>
       </div>
       <div>

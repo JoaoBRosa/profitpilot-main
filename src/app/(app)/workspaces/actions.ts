@@ -18,12 +18,12 @@ import {
 export type WorkspaceActionState = { ok?: boolean; error?: string };
 
 const createSchema = z.object({
-  name: z.string().trim().min(1, "Dá um nome ao workspace."),
+  name: z.string().trim().min(1, "Give the workspace a name."),
 });
 
 const renameSchema = z.object({
   workspaceId: z.string().trim().min(1),
-  name: z.string().trim().min(1, "Dá um nome ao workspace."),
+  name: z.string().trim().min(1, "Give the workspace a name."),
 });
 
 const deleteSchema = z.object({
@@ -40,12 +40,12 @@ export async function switchWorkspaceAction(
   if (!user) redirect("/login");
 
   const workspaceId = String(formData.get("workspaceId") ?? "");
-  if (!workspaceId) return { error: "Workspace inválido." };
+  if (!workspaceId) return { error: "Invalid workspace." };
 
   try {
     await switchWorkspace(workspaceId);
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Não foi possível trocar." };
+    return { error: e instanceof Error ? e.message : "Couldn’t switch." };
   }
 
   revalidatePath("/", "layout");
@@ -61,7 +61,7 @@ export async function createWorkspaceAction(
 
   const parsed = createSchema.safeParse({ name: formData.get("name") });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Nome inválido." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid name." };
   }
 
   await connectToDatabase();
@@ -95,7 +95,7 @@ export async function renameWorkspaceAction(
     name: formData.get("name"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   try {
@@ -105,7 +105,7 @@ export async function renameWorkspaceAction(
       parsed.data.name,
     );
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Não foi possível guardar." };
+    return { error: e instanceof Error ? e.message : "Couldn’t save." };
   }
 
   revalidatePath("/", "layout");
@@ -126,7 +126,7 @@ export async function deleteWorkspaceAction(
     acknowledgeDataLoss: formData.get("acknowledgeDataLoss") ?? undefined,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Pedido inválido." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid request." };
   }
 
   const deletedId = parsed.data.workspaceId;
@@ -137,7 +137,7 @@ export async function deleteWorkspaceAction(
       acknowledgeDataLoss: parsed.data.acknowledgeDataLoss === "true",
     });
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Não foi possível apagar." };
+    return { error: e instanceof Error ? e.message : "Couldn’t delete." };
   }
 
   revalidatePath("/", "layout");

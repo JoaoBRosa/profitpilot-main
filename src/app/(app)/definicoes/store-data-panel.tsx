@@ -99,18 +99,18 @@ export function StoreDataPanel({
           <div className="flex items-start gap-2">
             <Clock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">Fuso horário dos dias</p>
+              <p className="text-sm font-medium">Day timezone</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Define em que fuso os dias (hoje, ontem, períodos) são
-                contabilizados. Por omissão usa o fuso da Shopify; muda-o se
-                queres que «hoje» coincida com o teu calendário local.
+                Choose which timezone days (today, yesterday, periods) are
+                counted in. By default it uses Shopify’s timezone; change it if
+                you want “today” to match your local calendar.
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Fuso atual:{" "}
+                Current timezone:{" "}
                 <span className="font-medium text-foreground">{timezone}</span>{" "}
                 {timezoneSource === "manual"
                   ? "(manual)"
-                  : "(automático da Shopify)"}
+                  : "(automatic from Shopify)"}
               </p>
             </div>
           </div>
@@ -130,7 +130,7 @@ export function StoreDataPanel({
             )}
 
             <div>
-              <label className={labelCls}>Fuso horário</label>
+              <label className={labelCls}>Timezone</label>
               <select
                 name="timezone"
                 value={tzValue}
@@ -138,7 +138,7 @@ export function StoreDataPanel({
                 disabled={tzPending}
                 className={inputCls}
               >
-                <option value="">Automático (Shopify)</option>
+                <option value="">Automatic (Shopify)</option>
                 {tzOptions.map((tz) => (
                   <option key={tz} value={tz}>
                     {tz}
@@ -152,7 +152,7 @@ export function StoreDataPanel({
               disabled={tzPending}
               className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
             >
-              {tzPending ? "A guardar…" : "Guardar fuso horário"}
+              {tzPending ? "Saving…" : "Save timezone"}
             </button>
           </form>
         </div>
@@ -163,11 +163,11 @@ export function StoreDataPanel({
           <div className="flex items-start gap-2">
             <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">Reconfigurar importação</p>
+              <p className="text-sm font-medium">Reconfigure import</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Corrige a data de início ou as taxas iniciais sem apagar
-                encomendas. Usa «Recalcular taxas» para actualizar o lucro nas
-                orders já importadas.
+                Fix the start date or initial fees without deleting
+                orders. Use “Recalculate fees” to update profit on
+                orders already imported.
               </p>
             </div>
           </div>
@@ -187,7 +187,7 @@ export function StoreDataPanel({
             )}
 
             <div>
-              <label className={labelCls}>Importar dados desde</label>
+              <label className={labelCls}>Import data from</label>
               <input
                 name="importStartDate"
                 type="date"
@@ -198,14 +198,14 @@ export function StoreDataPanel({
                 className={inputCls}
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                Taxa inicial aplicável desde {importFloorKey} (actualiza ao
-                guardar).
+                Initial fee applies from {importFloorKey} (updates when you
+                save).
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className={labelCls}>Processamento (%)</label>
+                <label className={labelCls}>Processing (%)</label>
                 <DecimalInput
                   name="processingPercent"
                   defaultValue={initialFees.processingPercent}
@@ -215,7 +215,7 @@ export function StoreDataPanel({
                 />
               </div>
               <div>
-                <label className={labelCls}>Fixo / encomenda</label>
+                <label className={labelCls}>Fixed / order</label>
                 <DecimalInput
                   name="processingFixed"
                   defaultValue={initialFees.processingFixed}
@@ -225,7 +225,7 @@ export function StoreDataPanel({
                 />
               </div>
               <div>
-                <label className={labelCls}>Taxa transação (%)</label>
+                <label className={labelCls}>Transaction fee (%)</label>
                 <DecimalInput
                   name="transactionFeePercent"
                   defaultValue={initialFees.transactionFeePercent}
@@ -245,8 +245,8 @@ export function StoreDataPanel({
                 className="mt-0.5 h-4 w-4 rounded border-border"
               />
               <span>
-                Recalcular taxas em todas as encomendas já importadas (recomendado
-                após corrigir %).
+                Recalculate fees on all imported orders (recommended
+                after correcting %).
               </span>
             </label>
 
@@ -258,8 +258,8 @@ export function StoreDataPanel({
                 className="mt-0.5 h-4 w-4 rounded border-border"
               />
               <span className="text-muted-foreground">
-                Remover encomendas anteriores à nova data (opcional — só se
-                adiantaste a data de importação).
+                Remove orders before the new date (optional — only if
+                you moved the import date forward).
               </span>
             </label>
 
@@ -268,7 +268,7 @@ export function StoreDataPanel({
               disabled={reconfigPending}
               className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
             >
-              {reconfigPending ? "A guardar…" : "Guardar reconfiguração"}
+              {reconfigPending ? "Saving…" : "Save reconfiguration"}
             </button>
           </form>
         </div>
@@ -279,15 +279,15 @@ export function StoreDataPanel({
           <div className="flex items-start gap-2">
             <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">Reimportar encomendas</p>
+              <p className="text-sm font-medium">Reimport orders</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Apaga todas as encomendas desde {importFloorKey} e volta a
-                buscá-las à Shopify com estados financeiros actualizados
-                (pendentes expiradas, pagamentos Multibanco, etc.). Mantém
-                custos COGS por variante, ad spend, sessões, notas e
-                configurações da loja. COGS manuais por encomenda são
-                repostos após a reimportação. A taxa UE usa o país das sessões
-                da loja — não precisas de reimportar por causa disso.
+                Deletes all orders since {importFloorKey} and fetches them
+                again from Shopify with updated financial statuses
+                (expired pending, Multibanco payments, etc.). Keeps
+                variant COGS, ad spend, sessions, notes and
+                store settings. Manual per-order COGS is
+                restored after reimport. The EU fee uses the store’s session
+                country — you don’t need to reimport for that.
               </p>
             </div>
           </div>
@@ -300,8 +300,8 @@ export function StoreDataPanel({
               className="mt-0.5 h-4 w-4 rounded border-border"
             />
             <span className="text-muted-foreground">
-              Compreendo que as encomendas serão apagadas e reimportadas —
-              pode demorar alguns minutos.
+              I understand orders will be deleted and reimported —
+              this may take a few minutes.
             </span>
           </label>
 
@@ -317,11 +317,11 @@ export function StoreDataPanel({
 
       {canDelete && (
         <div className="rounded-lg border border-negative/30 bg-negative/5 p-4 sm:p-5">
-          <p className="text-sm font-medium text-negative">Apagar loja</p>
+          <p className="text-sm font-medium text-negative">Delete store</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Remove a loja e <strong className="font-medium text-foreground">todos</strong>{" "}
-            os dados na base de dados: encomendas, ad spend, COGS, notas,
-            payouts, sessões, etc. Irreversível.
+            Removes the store and <strong className="font-medium text-foreground">all</strong>{" "}
+            data in the database: orders, ad spend, COGS, notes,
+            payouts, sessions, etc. Irreversible.
           </p>
 
           {!deleteOpen ? (
@@ -331,7 +331,7 @@ export function StoreDataPanel({
               className={`${btnDanger} mt-3`}
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Apagar loja permanentemente
+              Delete store permanently
             </button>
           ) : (
             <form action={deleteAction} className="mt-4 space-y-3">
@@ -349,13 +349,13 @@ export function StoreDataPanel({
                   className="mt-0.5 h-4 w-4 rounded border-border"
                 />
                 <span>
-                  Compreendo que todos os dados desta loja serão apagados de
-                  forma permanente.
+                  I understand that all data for this store will be deleted
+                  permanently.
                 </span>
               </label>
               <div>
                 <label className={labelCls}>
-                  Escreve o nome da loja para confirmar:{" "}
+                  Type the store name to confirm:{" "}
                   <Sensitive as="span" className="font-medium text-foreground">
                     {storeName}
                   </Sensitive>
@@ -377,7 +377,7 @@ export function StoreDataPanel({
                   disabled={deletePending || !canSubmitDelete}
                   className={btnDanger}
                 >
-                  {deletePending ? "A apagar…" : "Confirmar apagar"}
+                  {deletePending ? "Deleting…" : "Confirm delete"}
                 </button>
                 <button
                   type="button"
@@ -388,7 +388,7 @@ export function StoreDataPanel({
                   }}
                   className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted"
                 >
-                  Cancelar
+                  Cancel
                 </button>
               </div>
             </form>

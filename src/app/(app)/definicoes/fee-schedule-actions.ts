@@ -40,7 +40,7 @@ export async function addFeeScheduleEntryAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para alterar taxas." };
+    return { error: "You don’t have permission to change fees." };
   }
 
   const parsed = entrySchema.safeParse({
@@ -53,12 +53,12 @@ export async function addFeeScheduleEntryAction(
     ),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const d = parsed.data;
 
   const day = parseDateInput(d.effectiveFromKey);
-  if (!day) return { error: "Data inválida." };
+  if (!day) return { error: "Invalid date." };
 
   await connectToDatabase();
   const store = await findStoreForUser(
@@ -66,7 +66,7 @@ export async function addFeeScheduleEntryAction(
     d.storeId,
     "feeConfig feeSchedule importStartDate createdAt ianaTimezone currency",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const tz = normalizeStoreTimezone(store.ianaTimezone);
   const floorKey =
@@ -75,7 +75,7 @@ export async function addFeeScheduleEntryAction(
 
   if (d.effectiveFromKey < floorKey) {
     return {
-      error: `A taxa só pode aplicar-se a partir de ${floorKey} (início da loja).`,
+      error: `The fee can only apply from ${floorKey} (store start).`,
     };
   }
 
@@ -87,7 +87,7 @@ export async function addFeeScheduleEntryAction(
 
   if (schedule.some((e) => e.effectiveFromKey === d.effectiveFromKey)) {
     return {
-      error: "Já existe uma taxa com esta data. Escolhe outro dia.",
+      error: "A fee already exists for this date. Choose another day.",
     };
   }
 
@@ -128,7 +128,7 @@ export async function deleteFeeScheduleEntryAction(
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!ROLES_EDIT.includes(user.role)) {
-    return { error: "Sem permissão para alterar taxas." };
+    return { error: "You don’t have permission to change fees." };
   }
 
   const parsed = deleteEntrySchema.safeParse({
@@ -136,7 +136,7 @@ export async function deleteFeeScheduleEntryAction(
     effectiveFromKey: String(formData.get("effectiveFromKey") ?? ""),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
   const d = parsed.data;
 
@@ -146,7 +146,7 @@ export async function deleteFeeScheduleEntryAction(
     d.storeId,
     "feeConfig feeSchedule importStartDate createdAt ianaTimezone currency",
   );
-  if (!store) return { error: "Loja não encontrada ou sem acesso." };
+  if (!store) return { error: "Store not found or no access." };
 
   const tz = normalizeStoreTimezone(store.ianaTimezone);
   const floorKey =
@@ -160,14 +160,14 @@ export async function deleteFeeScheduleEntryAction(
   );
 
   if (schedule.length <= 1) {
-    return { error: "Não é possível remover a única taxa registada." };
+    return { error: "You can’t remove the only recorded fee." };
   }
 
   const next = schedule.filter(
     (e) => e.effectiveFromKey !== d.effectiveFromKey,
   );
   if (next.length === schedule.length) {
-    return { error: "Taxa não encontrada." };
+    return { error: "Fee not found." };
   }
 
   const latest = next[next.length - 1]!;

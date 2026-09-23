@@ -10,9 +10,9 @@ import {
 } from "./invite-actions";
 
 const roleLabel: Record<string, string> = {
-  admin: "Administrador",
+  admin: "Admin",
   editor: "Editor",
-  viewer: "Visualizador",
+  viewer: "Viewer",
 };
 
 function InviteCard({ invite }: { invite: PendingInvitationView }) {
@@ -26,7 +26,7 @@ function InviteCard({ invite }: { invite: PendingInvitationView }) {
   >(declineInvitationAction, {});
 
   const error = acceptState.error ?? declineState.error;
-  const expires = new Date(invite.expiresAt).toLocaleDateString("pt-PT", {
+  const expires = new Date(invite.expiresAt).toLocaleDateString("en-US", {
     day: "numeric",
     month: "short",
   });
@@ -39,18 +39,18 @@ function InviteCard({ invite }: { invite: PendingInvitationView }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-medium">
-            Convite para{" "}
+            Invitation to{" "}
             <span data-sensitive className="font-semibold">
               {invite.workspaceName}
             </span>
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {invite.invitedByName} convidou-te como{" "}
+            {invite.invitedByName} invited you as{" "}
             <strong>{roleLabel[invite.role] ?? invite.role}</strong> ·{" "}
             {invite.storeAccessLabel}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Expira a {expires}
+            Expires {expires}
           </p>
           {error && <p className="mt-2 text-xs text-negative">{error}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
@@ -61,7 +61,7 @@ function InviteCard({ invite }: { invite: PendingInvitationView }) {
                 disabled={accepting || declining}
                 className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
               >
-                {accepting ? "…" : "Aceitar"}
+                {accepting ? "…" : "Accept"}
               </button>
             </form>
             <form action={decline}>
@@ -71,7 +71,7 @@ function InviteCard({ invite }: { invite: PendingInvitationView }) {
                 disabled={accepting || declining}
                 className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted disabled:opacity-60"
               >
-                {declining ? "…" : "Recusar"}
+                {declining ? "…" : "Decline"}
               </button>
             </form>
           </div>
@@ -93,7 +93,7 @@ export function PendingInvitations({
   return (
     <section className="space-y-3">
       {!embedded && (
-        <h2 className="text-lg font-semibold">Convites pendentes</h2>
+        <h2 className="text-lg font-semibold">Pending invitations</h2>
       )}
       <div className="space-y-3">
         {invitations.map((inv) => (

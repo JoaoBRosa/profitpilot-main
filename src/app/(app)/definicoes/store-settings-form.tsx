@@ -45,7 +45,7 @@ export type StoreValues = {
 function currencySymbol(currency: string) {
   try {
     return (
-      new Intl.NumberFormat("pt-PT", { style: "currency", currency })
+      new Intl.NumberFormat("en-US", { style: "currency", currency })
         .formatToParts(0)
         .find((p) => p.type === "currency")?.value ?? currency
     );
@@ -114,34 +114,34 @@ export function StoreSettingsForm({
       <input type="hidden" name="cogsMode" value={effectiveCogsMode} />
 
       <div className="flex items-center justify-end gap-3">
-        {state.ok && <span className="text-xs text-positive">Guardado</span>}
+        {state.ok && <span className="text-xs text-positive">Saved</span>}
         {state.error && <span className="text-xs text-negative">{state.error}</span>}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className={labelCls}>Nome</label>
+          <label className={labelCls}>Name</label>
           <input name="name" defaultValue={store.name} disabled={!canEdit} className={inputCls} data-sensitive />
         </div>
         <div>
-          <label className={labelCls}>Estado</label>
+          <label className={labelCls}>Status</label>
           <select
             name="status"
             defaultValue={store.status}
             disabled={!canEdit}
             className={inputCls}
           >
-            <option value="active">Ativa</option>
-            <option value="paused">Pausada</option>
-            <option value="archived">Arquivada</option>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+            <option value="archived">Archived</option>
           </select>
           <p className="mt-1 text-xs text-muted-foreground">
-            Arquivada: deixa de aparecer no seletor e nas métricas consolidadas.
-            O histórico mantém-se — reativa para voltar a contar.
+            Archived: hidden from the selector and consolidated metrics.
+            History is kept — reactivate to count it again.
           </p>
         </div>
         <div className="sm:col-span-2">
-          <label className={labelCls}>URL público da loja</label>
+          <label className={labelCls}>Store public URL</label>
           <input
             name="displayUrl"
             type="text"
@@ -149,10 +149,10 @@ export function StoreSettingsForm({
             disabled={!canEdit}
             className={inputCls}
             data-sensitive
-            placeholder="minhaloja.com"
+            placeholder="mystore.com"
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            Domínio .com — dashboard e reports. Ligação API:{" "}
+            .com domain — dashboard and reports. API connection:{" "}
             <Sensitive as="span">{store.shopDomain}</Sensitive>
           </p>
         </div>
@@ -160,18 +160,18 @@ export function StoreSettingsForm({
 
       <div>
         <p className="text-sm font-medium">
-          Sessões Shopify{" "}
-          <span className="text-muted-foreground">(funil)</span>
+          Shopify sessions{" "}
+          <span className="text-muted-foreground">(funnel)</span>
         </p>
         <p className="mb-2 text-xs text-muted-foreground">
-          Países usados nas métricas de sessões, ATC %, checkout % e CVR.
-          Vazio = mundo inteiro. Com vários países, o report separa o funil por
-          país.
+          Countries used for session metrics, ATC %, checkout % and CVR.
+          Empty = worldwide. With multiple countries, the report splits the funnel
+          by country.
         </p>
-        <label className={labelCls}>Países das sessões</label>
+        <label className={labelCls}>Session countries</label>
         {selectedCountries.length === 0 ? (
           <p className="mb-2 text-xs text-muted-foreground">
-            Nenhum seleccionado — todos os países (mundo).
+            None selected — all countries (worldwide).
           </p>
         ) : (
           <div className="mb-2 flex flex-wrap gap-1.5">
@@ -186,7 +186,7 @@ export function StoreSettingsForm({
                     type="button"
                     className="text-muted-foreground hover:text-foreground"
                     onClick={() => toggleCountry(selectedCountries[i]!)}
-                    aria-label={`Remover ${label}`}
+                    aria-label={`Remove ${label}`}
                   >
                     ×
                   </button>
@@ -218,32 +218,32 @@ export function StoreSettingsForm({
         </div>
         {multiCountry && !forceDayCogs && (
           <p className="mt-2 text-xs text-muted-foreground">
-            Podes manter o COGS automático. Só quando houver uma encomenda no
-            novo país é que, a partir desse dia, passa a manual por dia — os
-            dias anteriores mantêm o automático já registado.
+            You can keep automatic COGS. Only when an order appears in
+            the new country does it switch to manual-by-day from that day —
+            earlier days keep the automatic COGS already recorded.
           </p>
         )}
         {forceDayCogs && (
           <p className="mt-2 text-xs text-muted-foreground">
-            Já houve encomenda noutro país de sessões
+            An order already exists in another session country
             {store.cogsDayFromKey
-              ? ` (desde ${store.cogsDayFromKey})`
+              ? ` (since ${store.cogsDayFromKey})`
               : ""}
-            — a partir dessa data o COGS é manual por dia; o histórico
-            automático anterior mantém-se.
+            — from that date COGS is manual by day; earlier
+            automatic history is kept.
           </p>
         )}
       </div>
 
       <div>
-        <p className="text-sm font-medium">Custos (COGS)</p>
+        <p className="text-sm font-medium">Costs (COGS)</p>
         <p className="mb-2 text-xs text-muted-foreground">
-          Define como preenches o COGS nesta loja. Podes alterar depois do setup
-          inicial.
+          Choose how you fill in COGS for this store. You can change this after
+          initial setup.
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelCls}>Modo de COGS</label>
+            <label className={labelCls}>COGS mode</label>
             <select
               value={effectiveCogsMode}
               disabled={!canEdit || forceDayCogs}
@@ -262,13 +262,13 @@ export function StoreSettingsForm({
             </select>
             {forceDayCogs && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Fixado em «Por dia» — há vendas noutro país de sessões.
+                Locked to “By day” — there are sales in another session country.
               </p>
             )}
             {effectiveCogsMode === "percent" && (
               <div className="mt-3">
                 <label className={labelCls}>
-                  % da receita usada como COGS
+                  % of revenue used as COGS
                 </label>
                 <div className="relative">
                   <input
@@ -282,22 +282,22 @@ export function StoreSettingsForm({
                     disabled={!canEdit}
                     onChange={(e) => setCogsPercent(e.target.value)}
                     className={inputCls}
-                    placeholder="ex.: 30"
+                    placeholder="e.g. 30"
                   />
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  COGS = esta % da receita bruta de cada encomenda (antes dos
-                  reembolsos). A taxa UE de 3 €/encomenda entra no P&amp;L à
-                  parte — não entra nesta percentagem. Aplica-se já às vendas
-                  sincronizadas ao guardares. Reembolsos entram no P&amp;L no
-                  dia em que são emitidos, sem mexer neste custo do dia da
-                  venda.
+                  COGS = this % of each order’s gross revenue (before
+                  refunds). The EU €3/order fee is a separate P&amp;L
+                  line — it is not included in this percent. It applies to
+                  synced sales as soon as you save. Refunds hit the P&amp;L on
+                  the day they are issued, without changing this cost on the
+                  sale day.
                 </p>
               </div>
             )}
           </div>
           <div>
-            <label className={labelCls}>Moeda de entrada</label>
+            <label className={labelCls}>Input currency</label>
             <select
               name="cogsInputCurrency"
               defaultValue={store.cogsInputCurrency}
@@ -311,7 +311,7 @@ export function StoreSettingsForm({
               ))}
             </select>
             <p className="mt-1 text-xs text-muted-foreground">
-              USD converte para a moeda base do workspace na dashboard.
+              USD converts to the workspace base currency on the dashboard.
             </p>
           </div>
         </div>
@@ -319,13 +319,13 @@ export function StoreSettingsForm({
 
       <div>
         <p className="text-sm font-medium">
-          Tesouraria{" "}
-          <span className="text-muted-foreground">(por loja)</span>
+          Treasury{" "}
+          <span className="text-muted-foreground">(per store)</span>
         </p>
         <p className="mb-2 text-xs text-muted-foreground">
-          Só preenche se depositaste € novos nesta loja. Se arrancou com lucro
-          de outras lojas, deixa 0 — evita duplicar banca no consolidado. Moeda
-          base do workspace ({baseCur}). Reforços depois:{" "}
+          Only fill this in if you deposited new money into this store. If it started with profit
+          from other stores, leave 0 — avoids duplicating bankroll in the consolidated view. Workspace
+          base currency ({baseCur}). Later top-ups:{" "}
           <a href="#capital-negocio" className="font-medium text-accent hover:underline">
             Capital no negócio
           </a>
@@ -333,7 +333,7 @@ export function StoreSettingsForm({
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelCls}>Saldo inicial ({bankrollSymbol})</label>
+            <label className={labelCls}>Starting balance ({bankrollSymbol})</label>
             <DecimalInput
               name="startingBalance"
               defaultValue={store.startingBalance}
@@ -343,13 +343,13 @@ export function StoreSettingsForm({
             />
             {bankrollDiffersFromStore && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Em {baseCur}, não na moeda da loja ({storeCurrency}). Ex.: o que
-                tinhas na conta de payout em euros.
+                In {baseCur}, not the store currency ({storeCurrency}). E.g. what
+                you had in the payout account in euros.
               </p>
             )}
           </div>
           <div>
-            <label className={labelCls}>Data do saldo</label>
+            <label className={labelCls}>Balance date</label>
             <input
               name="startingBalanceDate"
               type="date"
@@ -361,7 +361,7 @@ export function StoreSettingsForm({
         </div>
         <div className="mt-4">
           <label className={labelCls}>
-            Payout gateway externo (dias úteis)
+            External gateway payout (business days)
           </label>
           <input
             name="externalGatewayPayoutBusinessDays"
@@ -376,22 +376,22 @@ export function StoreSettingsForm({
             }
             disabled={!canEdit}
             className={inputCls}
-            placeholder="Desactivado"
+            placeholder="Disabled"
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            Para Multibanco, PayPal ou outro gateway fora da Shopify Payments:
-            quantos dias úteis (seg–sex) após cada encomenda{" "}
-            <strong className="font-medium">paga</strong> o dinheiro cai na
-            conta. Podes usar em lojas que também têm Shopify Payments — a app
-            separa automaticamente (payouts Shopify vs. encomendas PayPal/MB).
-            Deixa vazio se usas só Shopify Payments.
+            For Multibanco, PayPal or another gateway outside Shopify Payments:
+            how many business days (Mon–Fri) after each{" "}
+            <strong className="font-medium">paid</strong> order the money lands in
+            the account. You can use this on stores that also have Shopify Payments — the app
+            splits automatically (Shopify payouts vs. PayPal/MB orders).
+            Leave empty if you only use Shopify Payments.
           </p>
         </div>
         {canEdit &&
           (store.startingBalance !== 0 || Boolean(store.startingBalanceDate)) && (
             <p className="mt-3 text-xs text-muted-foreground">
-              Para remover o saldo inicial, usa o bloco «Retirar banca» abaixo
-              deste formulário.
+              To remove the starting balance, use the “Remove bankroll” block below
+              this form.
             </p>
           )}
       </div>
@@ -399,9 +399,9 @@ export function StoreSettingsForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <p className="text-sm text-muted-foreground">
-            Sync automático global: a cada {globalSyncLabel}. Um único pedido
-            na Vercel sincroniza todas as lojas ativas (podes forçar sync
-            manual na página Lojas).
+            Global automatic sync: every {globalSyncLabel}. A single Vercel
+            request syncs all active stores (you can force a manual
+            sync on the Stores page).
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm sm:col-span-2">
@@ -412,7 +412,7 @@ export function StoreSettingsForm({
             disabled={!canEdit}
             className="h-4 w-4 rounded border-border"
           />
-          Incluir esta loja no sync automático
+          Include this store in automatic sync
         </label>
         <label className="flex items-center gap-2 text-sm sm:col-span-2">
           <input
@@ -422,8 +422,8 @@ export function StoreSettingsForm({
             disabled={!canEdit}
             className="h-4 w-4 rounded border-border"
           />
-          Ofereço portes grátis (ignorar o valor de envio da Shopify —
-          fica sempre 0 no lucro)
+          I offer free shipping (ignore Shopify’s shipping amount —
+          it always stays 0 in profit)
         </label>
       </div>
 
@@ -433,7 +433,7 @@ export function StoreSettingsForm({
           disabled={pending}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
         >
-          {pending ? "A guardar…" : "Guardar"}
+          {pending ? "Saving…" : "Save"}
         </button>
       )}
     </form>

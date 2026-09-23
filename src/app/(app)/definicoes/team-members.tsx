@@ -18,10 +18,10 @@ import type { SentInvitationView } from "@/lib/invitation-types";
 import type { WorkspaceOwnerView } from "@/lib/members";
 
 const roleLabel: Record<string, string> = {
-  owner: "Proprietário",
-  admin: "Administrador",
+  owner: "Owner",
+  admin: "Admin",
   editor: "Editor",
-  viewer: "Visualizador",
+  viewer: "Viewer",
 };
 
 const selectCls =
@@ -79,7 +79,7 @@ function MemberRow({
           </Sensitive>
         )}
         {member.isSelf && (
-          <span className="text-xs text-muted-foreground">(tu)</span>
+          <span className="text-xs text-muted-foreground">(you)</span>
         )}
       </td>
       <td className="px-4 py-3">
@@ -93,9 +93,9 @@ function MemberRow({
               className={selectCls}
               onChange={(e) => e.currentTarget.form?.requestSubmit()}
             >
-              <option value="admin">Administrador</option>
+              <option value="admin">Admin</option>
               <option value="editor">Editor</option>
-              <option value="viewer">Visualizador</option>
+              <option value="viewer">Viewer</option>
             </select>
           </form>
         ) : (
@@ -115,7 +115,7 @@ function MemberRow({
             onSubmit={(e) => {
               if (
                 !window.confirm(
-                  `Remover o acesso de ${member.name} a este workspace?`,
+                  `Remove ${member.name}’s access to this workspace?`,
                 )
               ) {
                 e.preventDefault();
@@ -129,7 +129,7 @@ function MemberRow({
               className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-negative hover:bg-muted disabled:opacity-60"
             >
               <UserMinus className="h-3.5 w-3.5" />
-              {revoking ? "…" : "Remover"}
+              {revoking ? "…" : "Remove"}
             </button>
           </form>
         ) : (
@@ -169,19 +169,19 @@ function TransferOwnershipBlock({
           "membershipId",
         ) as HTMLSelectElement | null;
         const label =
-          select?.selectedOptions[0]?.textContent?.trim() ?? "este membro";
+          select?.selectedOptions[0]?.textContent?.trim() ?? "this member";
         if (
           !window.confirm(
-            `Transferir a propriedade deste workspace para ${label}? Ficarás como administrador.`,
+            `Transfer ownership of this workspace to ${label}? You’ll become an admin.`,
           )
         ) {
           e.preventDefault();
         }
       }}
     >
-      <p className="text-sm font-medium">Transferir propriedade</p>
+      <p className="text-sm font-medium">Transfer ownership</p>
       <p className="text-xs text-muted-foreground">
-        Escolhe outro membro para ser o proprietário. Tu passas a administrador.
+        Choose another member to be the owner. You’ll become an admin.
       </p>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <select
@@ -189,7 +189,7 @@ function TransferOwnershipBlock({
           required
           className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-accent sm:max-w-xs"
         >
-          <option value="">Seleccionar membro…</option>
+          <option value="">Select member…</option>
           {candidates.map((m) => (
             <option key={m.membershipId} value={m.membershipId}>
               {m.name}
@@ -202,12 +202,12 @@ function TransferOwnershipBlock({
           disabled={pending}
           className="shrink-0 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-60"
         >
-          {pending ? "A transferir…" : "Transferir"}
+          {pending ? "Transferring…" : "Transfer"}
         </button>
       </div>
       {state.error && <p className="text-xs text-negative">{state.error}</p>}
       {state.ok && (
-        <p className="text-xs text-positive">Propriedade transferida.</p>
+        <p className="text-xs text-positive">Ownership transferred.</p>
       )}
     </form>
   );
@@ -225,17 +225,17 @@ function OwnerReadOnlyNotice({
   return (
     <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
       <p>
-        Só o proprietário pode convidar, alterar papéis ou remover acessos.
+        Only the owner can invite, change roles or remove access.
       </p>
       <p className="mt-1">
-        Proprietário:{" "}
+        Owner:{" "}
         <Sensitive as="span" className="font-medium text-foreground">
           {owner.name}
         </Sensitive>
         {loginHint && (
           <>
             {" "}
-            — inicia sessão como{" "}
+            — sign in as{" "}
             <Sensitive as="span" className="font-medium text-foreground">
               {loginHint}
             </Sensitive>
@@ -268,7 +268,7 @@ export function TeamMembers({
   if (members.length === 0 && !canManage) {
     return (
       <p className="rounded-lg border border-dashed border-border bg-surface p-6 text-center text-sm text-muted-foreground">
-        Ainda não há outros membros neste workspace.
+        There are no other members in this workspace yet.
       </p>
     );
   }
@@ -295,17 +295,17 @@ export function TeamMembers({
 
       {members.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border bg-surface p-6 text-center text-sm text-muted-foreground">
-          Ainda não há outros membros neste workspace.
+          There are no other members in this workspace yet.
         </p>
       ) : (
     <div className="overflow-x-auto rounded-lg border border-border bg-surface">
       <table className="w-full min-w-[640px] text-sm">
         <thead>
           <tr className="text-left text-xs font-medium text-muted-foreground">
-            <th className="px-4 py-3">Membro</th>
-            <th className="px-4 py-3">Papel</th>
-            <th className="px-4 py-3">Lojas</th>
-            <th className="px-4 py-3 text-right">Acesso</th>
+            <th className="px-4 py-3">Member</th>
+            <th className="px-4 py-3">Role</th>
+            <th className="px-4 py-3">Stores</th>
+            <th className="px-4 py-3 text-right">Access</th>
           </tr>
         </thead>
         <tbody>
@@ -324,7 +324,7 @@ export function TeamMembers({
       </table>
       {canManage && (
         <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-          Só o proprietário pode convidar, alterar papéis ou remover membros.
+          Only the owner can invite, change roles or remove members.
         </p>
       )}
     </div>

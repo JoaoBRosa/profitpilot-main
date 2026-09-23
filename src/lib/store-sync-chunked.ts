@@ -161,11 +161,11 @@ function canResumeInterruptedSync(store: {
 }
 
 function resumeSyncMessage(phase: string | null | undefined): string {
-  if (phase === "products") return "A retomar custos (cor/tamanho)…";
-  if (phase === "orders") return "A retomar encomendas…";
-  if (phase === "sessions") return "A retomar sessões…";
-  if (phase === "ad_landings") return "A retomar destinos das ads…";
-  return "A retomar sincronização…";
+  if (phase === "products") return "Resuming costs (color/size)…";
+  if (phase === "orders") return "Resuming orders…";
+  if (phase === "sessions") return "Resuming sessions…";
+  if (phase === "ad_landings") return "Resuming ad landings…";
+  return "Resuming sync…";
 }
 
 async function touchSyncHeartbeat(storeId: string): Promise<void> {
@@ -183,22 +183,22 @@ function formatOrderSyncLabel(
 ): string {
   if (ordersFullResync) {
     const total = inserted + updated;
-    return `${total} encomenda${total === 1 ? "" : "s"} reimportada${total === 1 ? "" : "s"}`;
+    return `${total} order${total === 1 ? "" : "s"} reimported`;
   }
   if (inserted === 0 && updated === 0) {
-    return "Sem alterações nas encomendas";
+    return "No order changes";
   }
   if (incremental) {
     if (inserted === 0) {
-      return `${updated} encomenda${updated === 1 ? "" : "s"} actualizada${updated === 1 ? "" : "s"}`;
+      return `${updated} order${updated === 1 ? "" : "s"} updated`;
     }
     if (updated === 0) {
-      return `${inserted} encomenda${inserted === 1 ? "" : "s"} nova${inserted === 1 ? "" : "s"}`;
+      return `${inserted} new order${inserted === 1 ? "" : "s"}`;
     }
-    return `${inserted} nova${inserted === 1 ? "" : "s"} · ${updated} actualizada${updated === 1 ? "" : "s"}`;
+    return `${inserted} new · ${updated} updated`;
   }
   const total = inserted + updated;
-  return `${total} encomenda${total === 1 ? "" : "s"} importada${total === 1 ? "" : "s"}`;
+  return `${total} order${total === 1 ? "" : "s"} imported`;
 }
 
 function orderProgress(pagesDone: number, incremental: boolean): number {
@@ -239,17 +239,17 @@ function formatCostSyncMessage(
 ): string {
   if (mode === "new") {
     return total > 0
-      ? `Custos novos (cor/tamanho) — ${checked}/${total}…`
-      : "Custos novos (cor/tamanho)…";
+      ? `New costs (color/size) — ${checked}/${total}…`
+      : "New costs (color/size)…";
   }
   if (incremental) {
     return batchCount > 0
-      ? `A rever custos (cor/tamanho) — ${batchCount} variantes`
-      : "Custos em dia";
+      ? `Reviewing costs (color/size) — ${batchCount} variants`
+      : "Costs up to date";
   }
   return total > 0
-    ? `Custos Shopify: ${checked}/${total} (cor/tamanho)…`
-    : "Custos Shopify…";
+    ? `Shopify costs: ${checked}/${total} (color/size)…`
+    : "Shopify costs…";
 }
 
 function isStaleRunning(store: {
@@ -286,7 +286,7 @@ export async function getChunkedSyncStatus(
   const store = await Store.findById(storeId)
     .select("syncState lastSyncAt")
     .lean();
-  if (!store) throw new Error("Loja não encontrada.");
+  if (!store) throw new Error("Store not found.");
   return readSyncStatus(store);
 }
 
@@ -307,7 +307,7 @@ export async function cancelChunkedSync(storeId: string): Promise<ChunkedSyncSta
 export async function startChunkedSync(storeId: string): Promise<ChunkedSyncStatus> {
   await connectToDatabase();
   const existing = await Store.findById(storeId);
-  if (!existing) throw new Error("Loja não encontrada.");
+  if (!existing) throw new Error("Store not found.");
 
   if (existing.syncState?.status === "running" && !isStaleRunning(existing)) {
     return readSyncStatus(existing);
@@ -326,7 +326,7 @@ export async function startChunkedSync(storeId: string): Promise<ChunkedSyncStat
   if (canResumeInitialSync(existing)) {
     await patchSyncState(storeId, {
       status: "running",
-      message: "A retomar importação onde parou…",
+      message: "Resuming import where it left off…",
       error: null,
     });
     return getChunkedSyncStatus(storeId);
@@ -343,8 +343,8 @@ export async function startChunkedSync(storeId: string): Promise<ChunkedSyncStat
     phase: "orders",
     progress: incremental ? 12 : 2,
     message: incremental
-      ? "A buscar encomendas novas ou alteradas…"
-      : "Importação inicial — encomendas…",
+      ? "Fetching new or changed orders…"
+      : "Initial import — orders…",
     orderCursor: null,
     productCursor: null,
     productRefreshOffset: prevCostRefreshOffset,
@@ -382,7 +382,7 @@ export async function startChunkedSync(storeId: string): Promise<ChunkedSyncStat
     }
     return getChunkedSyncStatus(storeId);
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Falha ao iniciar sync.";
+    const msg = e instanceof Error ? e.message : "Failed to start sync.";
     await patchSyncState(storeId, {
       status: "error",
       phase: null,
@@ -401,7 +401,7 @@ export async function startChunkedOrdersFullResync(
 ): Promise<ChunkedSyncStatus> {
   await connectToDatabase();
   const existing = await Store.findById(storeId);
-  if (!existing) throw new Error("Loja não encontrada.");
+  if (!existing) throw new Error("Store not found.");
 
   if (existing.syncState?.status === "running" && !isStaleRunning(existing)) {
     return readSyncStatus(existing);
@@ -417,8 +417,8 @@ export async function startChunkedOrdersFullResync(
     progress: 5,
     message:
       deletedCount > 0
-        ? `A reimportar ${deletedCount} encomenda${deletedCount === 1 ? "" : "s"}…`
-        : "A reimportar encomendas…",
+        ? `Reimporting ${deletedCount} order${deletedCount === 1 ? "" : "s"}…`
+        : "Reimporting orders…",
     fullOrderResync: true,
     ordersResyncManualCogs: manualCogsMap,
     orderCursor: null,
@@ -444,7 +444,7 @@ export async function startChunkedOrdersFullResync(
     return getChunkedSyncStatus(storeId);
   } catch (e) {
     const msg =
-      e instanceof Error ? e.message : "Falha ao iniciar reimportação.";
+      e instanceof Error ? e.message : "Failed to start reimport.";
     await patchSyncState(storeId, {
       status: "error",
       phase: null,
@@ -465,7 +465,7 @@ export async function runChunkedSyncStep(
 ): Promise<ChunkedSyncStatus> {
   await connectToDatabase();
   const store = await Store.findById(storeId);
-  if (!store) throw new Error("Loja não encontrada.");
+  if (!store) throw new Error("Store not found.");
 
   if (store.syncState?.status !== "running") {
     return readSyncStatus(store);
@@ -610,8 +610,8 @@ export async function runChunkedSyncStep(
             ),
             message:
               soldTotal > 0
-                ? `Coleções Shopify — ${catalogChecked}/${soldTotal}…`
-                : "A importar coleções Shopify…",
+                ? `Shopify collections — ${catalogChecked}/${soldTotal}…`
+                : "Importing Shopify collections…",
           });
           return getChunkedSyncStatus(storeId);
         }
@@ -620,7 +620,7 @@ export async function runChunkedSyncStep(
       await patchSyncState(storeId, {
         phase: "post_orders_backfill",
         progress: 84,
-        message: "A finalizar encomendas…",
+        message: "Finishing orders…",
         productsImported: variantsChecked,
         productRefreshOffset: incremental ? costRefreshOffsetToKeep : 0,
         catalogRefreshOffset: 0,
@@ -721,15 +721,15 @@ export async function runChunkedSyncStep(
           ? "Encomendas reimportadas — a finalizar…"
           : wantProductCosts
             ? incremental
-              ? "A verificar custos Shopify (novos e já cotados)…"
-              : "A importar custos vendidos (cor/tamanho)…"
+              ? "Checking Shopify costs (new and already quoted)…"
+              : "Importing sold costs (color/size)…"
             : wantProductCatalog
               ? incremental
-                ? "A actualizar coleções (produtos novos)…"
-                : "A importar coleções Shopify…"
+                ? "Updating collections (new products)…"
+                : "Importing Shopify collections…"
               : incremental
-                ? "A finalizar atualização…"
-                : "A finalizar encomendas…",
+                ? "Finishing update…"
+                : "Finishing orders…",
         productsImported: 0,
         productRefreshOffset: incremental
           ? (store.syncState.productRefreshOffset ?? 0)
@@ -795,7 +795,7 @@ export async function runChunkedSyncStep(
       await patchSyncState(storeId, {
         phase: "post_orders_fees",
         progress: incremental ? 82 : 85,
-        message: incremental ? "A atualizar taxas…" : "A calcular taxas…",
+        message: incremental ? "Updating fees…" : "Calculating fees…",
       });
       return getChunkedSyncStatus(storeId);
     }
@@ -825,8 +825,8 @@ export async function runChunkedSyncStep(
         phase: "payouts",
         progress: 86,
         message: incremental
-          ? `A atualizar payouts…${feesMessage}`
-          : `A importar payouts…${feesMessage}`,
+          ? `Updating payouts…${feesMessage}`
+          : `Importing payouts…${feesMessage}`,
         sessionRangeIndex: 0,
       });
       return getChunkedSyncStatus(storeId);
@@ -858,7 +858,7 @@ export async function runChunkedSyncStep(
         void disputes;
         freshStore.payoutsError = null;
       } catch (e) {
-        const raw = e instanceof Error ? e.message : "Falha a obter payouts.";
+        const raw = e instanceof Error ? e.message : "Failed to fetch payouts.";
         payoutsError = enhancePayoutsError(raw);
         freshStore.payoutsError = payoutsError;
       }
@@ -875,7 +875,7 @@ export async function runChunkedSyncStep(
       await patchSyncState(storeId, {
         phase: "sessions",
         progress: incremental ? 90 : 92,
-        message: incremental ? "A atualizar sessões…" : "A importar sessões…",
+        message: incremental ? "Updating sessions…" : "Importing sessions…",
         payoutsImported: payouts,
         balanceTransactionsImported: balanceTransactions,
       });
@@ -895,14 +895,14 @@ export async function runChunkedSyncStep(
             sessionRangeIndex: chunk.nextRangeIndex,
             sessionDaysSynced: sessionDays,
             progress: Math.min(96, 90 + chunk.nextRangeIndex * 2),
-            message: `Sessões (${chunk.nextRangeIndex}/${chunk.totalRanges})…`,
+            message: `Sessions (${chunk.nextRangeIndex}/${chunk.totalRanges})…`,
           });
           return getChunkedSyncStatus(storeId);
         }
         freshStore.lastSessionMetricsError = null;
       } catch (e) {
         sessionError =
-          e instanceof Error ? e.message : "Falha a obter sessões Shopify.";
+          e instanceof Error ? e.message : "Failed to fetch Shopify sessions.";
         freshStore.lastSessionMetricsError = sessionError;
       }
 
@@ -910,9 +910,9 @@ export async function runChunkedSyncStep(
         phase: "ad_landings",
         sessionDaysSynced: sessionDays,
         progress: 97,
-        message: "A cruzar destinos das ads com coleções…",
+        message: "Matching ad landings to collections…",
         ...(sessionError
-          ? { resultSummary: `sessões: erro — ${sessionError}` }
+          ? { resultSummary: `sessions: error — ${sessionError}` }
           : {}),
       });
       return getChunkedSyncStatus(storeId);
@@ -920,26 +920,26 @@ export async function runChunkedSyncStep(
 
     if (phase === "ad_landings") {
       const sessionDays = store.syncState.sessionDaysSynced ?? 0;
-      let landingsPart = "destinos ads em dia";
+      let landingsPart = "ad landings up to date";
       try {
         const { syncAdCampaignLandingsForStore } = await import(
           "@/lib/ad-campaign-landing-sync"
         );
         const r = await syncAdCampaignLandingsForStore(storeId);
         if (r.campaignsUpdated > 0) {
-          landingsPart = `${r.campaignsUpdated} destino${r.campaignsUpdated === 1 ? "" : "s"} de ads`;
+          landingsPart = `${r.campaignsUpdated} ad landing${r.campaignsUpdated === 1 ? "" : "s"}`;
           if (r.urlsFound > 0) {
             landingsPart += ` (${r.urlsFound} URL${r.urlsFound === 1 ? "" : "s"})`;
           }
         }
         if (r.accountsFailed > 0) {
-          landingsPart += ` (${r.accountsFailed} conta${r.accountsFailed === 1 ? "" : "s"} falhou)`;
+          landingsPart += ` (${r.accountsFailed} account${r.accountsFailed === 1 ? "" : "s"} failed)`;
           if (r.errors[0]) landingsPart += `: ${r.errors[0]}`;
         }
       } catch (e) {
         const msg =
-          e instanceof Error ? e.message : "Falha a sincronizar destinos das ads.";
-        landingsPart = `destinos ads: erro — ${msg}`;
+          e instanceof Error ? e.message : "Failed to sync ad landings.";
+        landingsPart = `ad landings: error — ${msg}`;
       }
 
       const latest = await Store.findById(storeId).select("syncState").lean();
@@ -952,14 +952,14 @@ export async function runChunkedSyncStep(
 
       const priorSessionNote =
         typeof store.syncState.resultSummary === "string" &&
-        store.syncState.resultSummary.startsWith("sessões: erro")
+        store.syncState.resultSummary.startsWith("sessions: error")
           ? store.syncState.resultSummary
           : null;
       const sessionPart = priorSessionNote
         ? priorSessionNote
         : sessionDays > 0
-          ? `${sessionDays} dia${sessionDays === 1 ? "" : "s"} de sessões`
-          : "sessões em dia";
+          ? `${sessionDays} session day${sessionDays === 1 ? "" : "s"}`
+          : "sessions up to date";
 
       const orderPart = formatOrderSyncLabel(
         ordersInserted,
@@ -969,17 +969,17 @@ export async function runChunkedSyncStep(
       );
       const products = store.syncState.productsImported ?? 0;
       const productPart =
-        products > 0 ? ` · ${products} custo${products === 1 ? "" : "s"} novos` : "";
+        products > 0 ? ` · ${products} new cost${products === 1 ? "" : "s"}` : "";
 
       const summary = ordersFullResync
-        ? `Reimportação · ${orderPart}${productPart} · ${sessionPart} · ${landingsPart}`
+        ? `Reimport · ${orderPart}${productPart} · ${sessionPart} · ${landingsPart}`
         : incremental
           ? payoutsErr
-            ? `Atualizado · ${orderPart}${productPart} · ${sessionPart} · ${landingsPart} · payouts: ${payoutsErr}`
-            : `Atualizado · ${orderPart}${productPart} · ${sessionPart} · ${landingsPart}`
+            ? `Updated · ${orderPart}${productPart} · ${sessionPart} · ${landingsPart} · payouts: ${payoutsErr}`
+            : `Updated · ${orderPart}${productPart} · ${sessionPart} · ${landingsPart}`
           : payoutsErr
-            ? `${orderPart} · ${products} produtos · ${sessionPart} · ${landingsPart} · payouts: ${payoutsErr}`
-            : `${orderPart} · ${products} produtos · ${sessionPart} · ${landingsPart} · ${payouts} payouts · ${balance} pendentes`;
+            ? `${orderPart} · ${products} products · ${sessionPart} · ${landingsPart} · payouts: ${payoutsErr}`
+            : `${orderPart} · ${products} products · ${sessionPart} · ${landingsPart} · ${payouts} payouts · ${balance} pending`;
 
       await persistStoreSyncFields(freshStore._id, {
         lastSyncAt: new Date(),
@@ -992,10 +992,10 @@ export async function runChunkedSyncStep(
         phase: "done",
         progress: 100,
         message: ordersFullResync
-          ? "Reimportação concluída"
+          ? "Reimport complete"
           : incremental
-            ? "Atualização concluída"
-            : "Concluído",
+            ? "Update complete"
+            : "Done",
         sessionDaysSynced: sessionDays,
         resultSummary: summary,
         ordersImported: 0,
@@ -1012,7 +1012,7 @@ export async function runChunkedSyncStep(
 
     return readSyncStatus(store);
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Falha na sincronização.";
+    const msg = e instanceof Error ? e.message : "Sync failed.";
     await patchSyncState(storeId, {
       status: "error",
       phase: null,

@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   try {
     const user = await getCurrentUser();
     if (!user?.workspaceId) {
-      return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+      return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
     }
 
     const redirectUri = resolveGoogleOAuthRedirectUri(request);
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
       if (cred) {
         apiProbe = await probeGoogleAdsApiAccess(cred.refreshToken);
       } else {
-        apiProbe = { ok: false, error: "Login Google não encontrado." };
+        apiProbe = { ok: false, error: "Google login not found." };
       }
     }
 
@@ -49,7 +49,7 @@ export async function GET(request: Request) {
         Boolean(redirectUri),
       apiProbe,
       hint:
-        "OAuth: client id + secret + redirectUri. API: GOOGLE_ADS_DEVELOPER_TOKEN + versão (GOOGLE_ADS_API_VERSION, default v23). Na Vercel: redeploy após adicionar variáveis.",
+        "OAuth: client id + secret + redirectUri. API: GOOGLE_ADS_DEVELOPER_TOKEN + version (GOOGLE_ADS_API_VERSION, default v23). On Vercel: redeploy after adding variables.",
     });
   } catch (e) {
     return authErrorResponse(e);

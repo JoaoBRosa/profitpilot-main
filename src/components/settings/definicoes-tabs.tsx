@@ -40,11 +40,11 @@ export function DefinicoesTabs({
   };
 }) {
   const tabs: PageTab[] = [
-    { id: "conta", label: "Conta" },
+    { id: "conta", label: "Account" },
     { id: "workspace", label: "Workspace" },
     {
       id: "acessos",
-      label: "Acessos",
+      label: "Access",
       badge:
         accessVaultCount > 0 ? (
           <span className="rounded-md border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -56,7 +56,7 @@ export function DefinicoesTabs({
       ? [
           {
             id: "equipa",
-            label: "Equipa",
+            label: "Team",
             badge:
               pendingInviteCount > 0 ? (
                 <span className="rounded-md border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-accent">
@@ -68,7 +68,7 @@ export function DefinicoesTabs({
       : []),
     {
       id: "lojas",
-      label: "Lojas",
+      label: "Stores",
       badge:
         storeCount > 0 ? (
           <span className="rounded-md border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -76,7 +76,7 @@ export function DefinicoesTabs({
           </span>
         ) : undefined,
     },
-    { id: "integracoes", label: "Integrações" },
+    { id: "integracoes", label: "Integrations" },
   ];
 
   const [tab, setTab] = useState("conta");
@@ -102,7 +102,7 @@ export function DefinicoesTabs({
         tabs={tabs}
         active={tab}
         onChange={selectTab}
-        ariaLabel="Secções de definições"
+        ariaLabel="Settings sections"
       />
 
       {tab === "conta" && <PageTabCard>{panels.conta}</PageTabCard>}
@@ -122,10 +122,10 @@ export function DefinicoesTabs({
       {tab === "lojas" && (
         <PageTabCard>
           <div className="mb-4">
-            <h2 className="text-lg font-semibold">Lojas</h2>
+            <h2 className="text-lg font-semibold">Stores</h2>
             <p className="text-sm text-muted-foreground">
-              Nome, sync, banca inicial, países das sessões, COGS e taxas — uma
-              secção por loja.
+              Name, sync, starting bankroll, session countries, COGS and fees —
+              one section per store.
             </p>
           </div>
           {panels.lojas}

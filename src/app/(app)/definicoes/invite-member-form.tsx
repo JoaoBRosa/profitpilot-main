@@ -12,9 +12,9 @@ const inputCls =
 const labelCls = "mb-1 block text-sm font-medium";
 
 const roleHelp: Record<string, string> = {
-  admin: "Gere lojas, custos e definições (sem faturação nem equipa).",
-  editor: "Edita COGS, notas e dados operacionais das lojas autorizadas.",
-  viewer: "Só consulta dashboards — não altera nada.",
+  admin: "Manages stores, costs and settings (no billing or team).",
+  editor: "Edits COGS, notes and operational data for authorized stores.",
+  viewer: "View-only dashboards — can’t change anything.",
 };
 
 export function InviteMemberForm({
@@ -48,7 +48,7 @@ export function InviteMemberForm({
           className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium hover:bg-muted"
         >
           <UserPlus className="h-4 w-4" />
-          Convidar membro
+          Invite member
         </button>
       ) : (
         <form
@@ -56,13 +56,13 @@ export function InviteMemberForm({
           className="space-y-4 rounded-lg border border-border bg-surface p-5"
         >
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-medium">Convidar para o workspace</h3>
+            <h3 className="font-medium">Invite to workspace</h3>
             <button
               type="button"
               onClick={() => setOpen(false)}
               className="text-sm text-muted-foreground hover:text-foreground"
             >
-              Cancelar
+              Cancel
             </button>
           </div>
 
@@ -73,14 +73,14 @@ export function InviteMemberForm({
           )}
           {state.ok && (
             <p className="rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-sm text-positive">
-              Convite enviado. A pessoa verá o alerta em Definições ao iniciar
-              sessão.
+              Invitation sent. They’ll see the alert in Settings when they sign
+              in.
             </p>
           )}
 
           <div>
             <label className={labelCls} htmlFor="invite-identifier">
-              Email ou utilizador
+              Email or username
             </label>
             <input
               id="invite-identifier"
@@ -88,19 +88,19 @@ export function InviteMemberForm({
               type="text"
               required
               autoComplete="off"
-              placeholder="colega@exemplo.com ou nome.utilizador"
+              placeholder="colleague@example.com or username"
               className={inputCls}
               data-sensitive
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              Utilizador — a conta tem de existir. Sem conta, usa o email. O
-              convite é para o workspace activo (vê o nome no topo da app).
+              Username — the account must already exist. Without an account, use
+              email. The invite is for the active workspace (see the name at the top of the app).
             </p>
           </div>
 
           <div>
             <label className={labelCls} htmlFor="invite-role">
-              Papel
+              Role
             </label>
             <select
               id="invite-role"
@@ -108,9 +108,9 @@ export function InviteMemberForm({
               defaultValue="viewer"
               className={inputCls}
             >
-              <option value="admin">Administrador</option>
+              <option value="admin">Admin</option>
               <option value="editor">Editor</option>
-              <option value="viewer">Visualizador</option>
+              <option value="viewer">Viewer</option>
             </select>
             <p className="mt-1 text-xs text-muted-foreground">
               {roleHelp.viewer}
@@ -118,7 +118,7 @@ export function InviteMemberForm({
           </div>
 
           <fieldset className="space-y-2">
-            <legend className={labelCls}>Acesso às lojas</legend>
+            <legend className={labelCls}>Store access</legend>
             <label className="flex cursor-pointer items-start gap-2 text-sm">
               <input
                 type="radio"
@@ -129,10 +129,10 @@ export function InviteMemberForm({
                 className="mt-1"
               />
               <span>
-                <span className="font-medium">Todas as lojas</span>
+                <span className="font-medium">All stores</span>
                 <span className="block text-xs text-muted-foreground">
-                  Inclui lojas que adicionares no futuro — acesso actualiza-se
-                  automaticamente.
+                  Includes stores you add later — access updates
+                  automatically.
                 </span>
               </span>
             </label>
@@ -146,9 +146,9 @@ export function InviteMemberForm({
                 className="mt-1"
               />
               <span>
-                <span className="font-medium">Lojas específicas</span>
+                <span className="font-medium">Specific stores</span>
                 <span className="block text-xs text-muted-foreground">
-                  Só vê as lojas que seleccionares.
+                  Only sees the stores you select.
                 </span>
               </span>
             </label>
@@ -158,7 +158,7 @@ export function InviteMemberForm({
             <div className="rounded-lg border border-border bg-background p-3">
               {stores.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  Ainda não há lojas neste workspace.
+                  There are no stores in this workspace yet.
                 </p>
               ) : (
                 <ul className="max-h-40 space-y-2 overflow-y-auto">
@@ -189,7 +189,7 @@ export function InviteMemberForm({
             disabled={pending || (scope === "selected" && selected.size === 0)}
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
           >
-            {pending ? "A enviar…" : "Enviar convite"}
+            {pending ? "Sending…" : "Send invitation"}
           </button>
         </form>
       )}

@@ -134,7 +134,7 @@ export async function GET(request: Request) {
         "sheets_oauth_error",
         json.error_description ??
           json.error ??
-          "Sem refresh token — tenta outra vez e aceita todas as permissões.",
+          "No refresh token — try again and accept all permissions.",
       );
       return NextResponse.redirect(dest);
     }
@@ -214,7 +214,7 @@ export async function GET(request: Request) {
       "oauth_error",
       json.error_description ??
         json.error ??
-        "Sem refresh token — tenta outra vez e aceita todas as permissões.",
+        "No refresh token — try again and accept all permissions.",
     );
     return NextResponse.redirect(dest);
   }
@@ -223,7 +223,7 @@ export async function GET(request: Request) {
   if (!loginEmail) {
     dest.searchParams.set(
       "oauth_error",
-      "Não foi possível obter o email do Gmail — autoriza de novo e aceita o acesso ao email.",
+      "Couldn’t get the Gmail email — authorize again and accept email access.",
     );
     return NextResponse.redirect(dest);
   }

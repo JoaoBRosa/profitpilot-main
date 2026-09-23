@@ -53,7 +53,7 @@ export async function updateMemberRoleAction(
   if (!user) redirect("/login");
   const { ownsWorkspace, canManage } = await actorCanManageTeam(user);
   if (!canManage) {
-    return { error: "Só o proprietário pode alterar papéis." };
+    return { error: "Only the owner can change roles." };
   }
 
   const parsed = updateRoleSchema.safeParse({
@@ -61,7 +61,7 @@ export async function updateMemberRoleAction(
     role: formData.get("role"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const assignCheck = canAssignRole(user.role, parsed.data.role, ownsWorkspace);
@@ -71,7 +71,7 @@ export async function updateMemberRoleAction(
     parsed.data.membershipId,
     user.workspaceId,
   );
-  if (!membership) return { error: "Membro não encontrado." };
+  if (!membership) return { error: "Member not found." };
 
   const targetIsOwner = await isWorkspaceOwner(
     String(membership.userId),
@@ -108,21 +108,21 @@ export async function revokeMemberAction(
   if (!user) redirect("/login");
   const { ownsWorkspace, canManage } = await actorCanManageTeam(user);
   if (!canManage) {
-    return { error: "Só o proprietário pode remover membros." };
+    return { error: "Only the owner can remove members." };
   }
 
   const parsed = revokeSchema.safeParse({
     membershipId: formData.get("membershipId"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const membership = await loadMembership(
     parsed.data.membershipId,
     user.workspaceId,
   );
-  if (!membership) return { error: "Membro não encontrado." };
+  if (!membership) return { error: "Member not found." };
 
   const targetIsOwner = await isWorkspaceOwner(
     String(membership.userId),
@@ -161,7 +161,7 @@ export async function updateMemberStoreAccessAction(
   if (!user) redirect("/login");
   const { ownsWorkspace, canManage } = await actorCanManageTeam(user);
   if (!canManage) {
-    return { error: "Só o proprietário pode alterar acesso às lojas." };
+    return { error: "Only the owner can change store access." };
   }
 
   const parsed = storeAccessSchema.safeParse({
@@ -169,7 +169,7 @@ export async function updateMemberStoreAccessAction(
     storeScope: formData.get("storeScope"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const storeIds = parseStoreIdsFromForm(formData.get("storeIds"));
@@ -177,14 +177,14 @@ export async function updateMemberStoreAccessAction(
     parsed.data.storeScope === "all" ? ("all" as const) : storeIds;
 
   if (parsed.data.storeScope === "selected" && !storeIds.length) {
-    return { error: "Selecciona pelo menos uma loja." };
+    return { error: "Select at least one store." };
   }
 
   const membership = await loadMembership(
     parsed.data.membershipId,
     user.workspaceId,
   );
-  if (!membership) return { error: "Membro não encontrado." };
+  if (!membership) return { error: "Member not found." };
 
   const targetIsOwner = await isWorkspaceOwner(
     String(membership.userId),
@@ -223,25 +223,25 @@ export async function transferWorkspaceOwnershipAction(
 
   const ownsWorkspace = await isWorkspaceOwner(user.id, user.workspaceId);
   if (!ownsWorkspace) {
-    return { error: "Só o proprietário pode transferir este workspace." };
+    return { error: "Only the owner can transfer this workspace." };
   }
 
   const parsed = transferOwnershipSchema.safeParse({
     membershipId: formData.get("membershipId"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const membership = await loadMembership(
     parsed.data.membershipId,
     user.workspaceId,
   );
-  if (!membership) return { error: "Membro não encontrado." };
+  if (!membership) return { error: "Member not found." };
 
   const newOwnerId = String(membership.userId);
   if (newOwnerId === user.id) {
-    return { error: "Escolhe outro membro para ser proprietário." };
+    return { error: "Choose another member to be the owner." };
   }
 
   await connectToDatabase();

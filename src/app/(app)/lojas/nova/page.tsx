@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { getCurrentUser, listStoreWritableWorkspaces } from "@/lib/auth";
 import { AddStoreForm } from "../add-store-form";
 
-export const metadata: Metadata = { title: "Adicionar loja" };
+export const metadata: Metadata = { title: "Add store" };
 
 export default async function NovaLojaPage() {
   const user = await getCurrentUser();
@@ -20,14 +20,14 @@ export default async function NovaLojaPage() {
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          Voltar às lojas
+          Back to stores
         </Link>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-          Adicionar loja
+          Add store
         </h1>
         <p className="text-sm text-muted-foreground">
-          Liga uma loja Shopify com o ID de cliente e a Chave secreta da tua app
-          (Dev Dashboard). Escolhe o workspace onde a loja fica.
+          Connect a Shopify store with the Client ID and Client secret of your app
+          (Dev Dashboard). Choose the workspace the store belongs to.
         </p>
       </div>
 

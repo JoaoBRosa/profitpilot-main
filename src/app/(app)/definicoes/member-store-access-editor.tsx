@@ -48,7 +48,7 @@ export function MemberStoreAccessEditor({
         className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
       >
         <Pencil className="h-3 w-3" />
-        Editar
+        Edit
       </button>
     );
   }
@@ -63,7 +63,7 @@ export function MemberStoreAccessEditor({
       />
       <input type="hidden" name="storeScope" value={scope} />
 
-      <p className="text-xs font-medium">Acesso às lojas</p>
+      <p className="text-xs font-medium">Store access</p>
 
       <label className="flex items-center gap-2 text-xs">
         <input
@@ -72,7 +72,7 @@ export function MemberStoreAccessEditor({
           checked={scope === "all"}
           onChange={() => setScope("all")}
         />
-        Todas as lojas
+        All stores
       </label>
       <label className="flex items-center gap-2 text-xs">
         <input
@@ -81,7 +81,7 @@ export function MemberStoreAccessEditor({
           checked={scope === "selected"}
           onChange={() => setScope("selected")}
         />
-        Lojas específicas
+        Specific stores
       </label>
 
       {scope === "selected" && (
@@ -103,7 +103,7 @@ export function MemberStoreAccessEditor({
         <p className="text-xs text-negative">{state.error}</p>
       )}
       {state.ok && (
-        <p className="text-xs text-positive">Acesso atualizado.</p>
+        <p className="text-xs text-positive">Access updated.</p>
       )}
 
       <div className="flex gap-2">
@@ -112,14 +112,14 @@ export function MemberStoreAccessEditor({
           disabled={pending || (scope === "selected" && selected.size === 0)}
           className="rounded-lg bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground disabled:opacity-60"
         >
-          {pending ? "…" : "Guardar"}
+          {pending ? "…" : "Save"}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
           className="text-xs text-muted-foreground hover:text-foreground"
         >
-          Fechar
+          Close
         </button>
       </div>
     </form>

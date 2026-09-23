@@ -33,7 +33,7 @@ function RenameRow({
     <form action={action} className="space-y-2">
       <input type="hidden" name="workspaceId" value={workspace.id} />
       <label className="block text-xs font-medium text-muted-foreground">
-        Nome
+        Name
       </label>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <input
@@ -49,12 +49,12 @@ function RenameRow({
           disabled={pending || name.trim() === workspace.name}
           className={btnPrimary}
         >
-          {pending ? "A guardar…" : "Guardar"}
+          {pending ? "Saving…" : "Save"}
         </button>
       </div>
       {state.error && <p className="text-xs text-negative">{state.error}</p>}
       {state.ok && (
-        <p className="text-xs text-positive">Nome actualizado.</p>
+        <p className="text-xs text-positive">Name updated.</p>
       )}
     </form>
   );
@@ -86,7 +86,7 @@ function DeleteWorkspaceBlock({
           className={btnDanger}
         >
           <Trash2 className="h-3.5 w-3.5" />
-          Apagar workspace
+          Delete workspace
         </button>
       ) : (
         <form
@@ -100,9 +100,9 @@ function DeleteWorkspaceBlock({
                 Este workspace tem{" "}
                 <strong>
                   {workspace.storeCount}{" "}
-                  {workspace.storeCount === 1 ? "loja" : "lojas"}
+                  {workspace.storeCount === 1 ? "store" : "stores"}
                 </strong>
-                . As lojas serão arquivadas e deixarás de as ver.
+                . The stores will be archived and you’ll no longer see them.
               </p>
               <label className="flex items-start gap-2 text-sm">
                 <input
@@ -114,14 +114,14 @@ function DeleteWorkspaceBlock({
                   className="mt-0.5 h-4 w-4 rounded border-border"
                 />
                 <span>
-                  Compreendo que todas as lojas e dados deste workspace serão
-                  removidos da minha conta.
+                  I understand that all stores and data in this workspace will
+                  be removed from my account.
                 </span>
               </label>
               <div>
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                  Escreve{" "}
-                  <Sensitive as="span">{workspace.name}</Sensitive> para confirmar
+                  Type{" "}
+                  <Sensitive as="span">{workspace.name}</Sensitive> to confirm
                 </label>
                 <input
                   name="confirmName"
@@ -135,7 +135,7 @@ function DeleteWorkspaceBlock({
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Sem lojas associadas — o workspace será apagado de imediato.
+              No stores attached — the workspace will be deleted immediately.
             </p>
           )}
           {state.error && (
@@ -148,10 +148,10 @@ function DeleteWorkspaceBlock({
               className={btnDanger}
             >
               {pending
-                ? "A apagar…"
+                ? "Deleting…"
                 : hasStores
-                  ? "Apagar definitivamente"
-                  : "Apagar agora"}
+                  ? "Delete permanently"
+                  : "Delete now"}
             </button>
             <button
               type="button"
@@ -162,7 +162,7 @@ function DeleteWorkspaceBlock({
               }}
               className="rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-muted"
             >
-              Cancelar
+              Cancel
             </button>
           </div>
         </form>
@@ -189,13 +189,13 @@ function WorkspaceCard({
         <div className="flex flex-wrap items-center gap-2">
           {isActive && (
             <span className="rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">
-              Activo
+              Active
             </span>
           )}
           <span className="rounded-md border border-border bg-surface px-2 py-0.5 text-xs text-muted-foreground">
             {workspace.storeCount === 0
-              ? "Sem lojas"
-              : `${workspace.storeCount} ${workspace.storeCount === 1 ? "loja" : "lojas"}`}
+              ? "No stores"
+              : `${workspace.storeCount} ${workspace.storeCount === 1 ? "store" : "stores"}`}
           </span>
         </div>
       </div>
@@ -222,17 +222,17 @@ export function OwnedWorkspacesPanel({
     return (
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Só podes gerir workspaces de que és proprietário.
+          You can only manage workspaces you own.
         </p>
         <form action={createAction} className="flex flex-col gap-2 sm:flex-row">
           <input
             name="name"
-            placeholder="Nome do novo workspace"
+            placeholder="New workspace name"
             className={inputCls}
             required
           />
           <button type="submit" disabled={creating} className={btnPrimary}>
-            {creating ? "A criar…" : "Criar workspace"}
+            {creating ? "Creating…" : "Create workspace"}
           </button>
         </form>
         {createState.error && (
@@ -260,7 +260,7 @@ export function OwnedWorkspacesPanel({
             className="inline-flex items-center gap-2 text-sm font-medium text-accent"
           >
             <Plus className="h-4 w-4" />
-            Novo workspace
+            New workspace
           </button>
         ) : (
           <form action={createAction} className="space-y-3">
@@ -269,20 +269,20 @@ export function OwnedWorkspacesPanel({
             )}
             <input
               name="name"
-              placeholder="Nome do workspace"
+              placeholder="Workspace name"
               className={inputCls}
               required
             />
             <div className="flex flex-wrap gap-2">
               <button type="submit" disabled={creating} className={btnPrimary}>
-                {creating ? "A criar…" : "Criar"}
+                {creating ? "Creating…" : "Create"}
               </button>
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
                 className="rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-muted"
               >
-                Cancelar
+                Cancel
               </button>
             </div>
           </form>

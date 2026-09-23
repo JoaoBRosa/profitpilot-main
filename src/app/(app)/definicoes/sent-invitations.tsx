@@ -9,9 +9,9 @@ import {
 } from "./invite-actions";
 
 const roleLabel: Record<string, string> = {
-  admin: "Administrador",
+  admin: "Admin",
   editor: "Editor",
-  viewer: "Visualizador",
+  viewer: "Viewer",
 };
 
 function SentRow({ invite }: { invite: SentInvitationView }) {
@@ -37,7 +37,7 @@ function SentRow({ invite }: { invite: SentInvitationView }) {
             disabled={pending}
             className="text-xs font-medium text-negative hover:underline disabled:opacity-60"
           >
-            {pending ? "…" : "Revogar"}
+            {pending ? "…" : "Revoke"}
           </button>
         </form>
         {state.error && (
@@ -58,15 +58,15 @@ export function SentInvitations({
   return (
     <div className="overflow-x-auto rounded-lg border border-border bg-surface">
       <p className="border-b border-border px-4 py-3 text-xs font-medium text-muted-foreground">
-        Convites à espera de aceitação
+        Invitations waiting for acceptance
       </p>
       <table className="w-full min-w-[480px] text-sm">
         <thead>
           <tr className="text-left text-xs font-medium text-muted-foreground">
-            <th className="px-4 py-3">Convidado</th>
-            <th className="px-4 py-3">Papel</th>
-            <th className="px-4 py-3">Lojas</th>
-            <th className="px-4 py-3 text-right">Ação</th>
+            <th className="px-4 py-3">Invitee</th>
+            <th className="px-4 py-3">Role</th>
+            <th className="px-4 py-3">Stores</th>
+            <th className="px-4 py-3 text-right">Action</th>
           </tr>
         </thead>
         <tbody>

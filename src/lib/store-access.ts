@@ -50,12 +50,12 @@ export function storeAccessLabel(
   storeCount?: number,
 ): string {
   if (storeAccess === "all") {
-    return "Todas as lojas (inclui novas)";
+    return "All stores (includes new ones)";
   }
   const n = storeAccess.length;
-  if (n === 0) return "Nenhuma loja";
-  if (storeCount != null && n >= storeCount) return "Todas as lojas";
-  return n === 1 ? "1 loja" : `${n} lojas`;
+  if (n === 0) return "No stores";
+  if (storeCount != null && n >= storeCount) return "All stores";
+  return n === 1 ? "1 store" : `${n} stores`;
 }
 
 export function parseStoreIdsFromForm(raw: FormDataEntryValue | null): string[] {

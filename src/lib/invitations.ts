@@ -95,7 +95,7 @@ export async function resolveInviteIdentifier(
 ): Promise<{ ok: true; target: InviteTarget } | { ok: false; error: string }> {
   const raw = identifier.trim();
   if (!raw) {
-    return { ok: false, error: "Preenche o email ou utilizador." };
+    return { ok: false, error: "Enter an email or username." };
   }
 
   if (isEmailLike(raw)) {
@@ -115,7 +115,7 @@ export async function resolveInviteIdentifier(
     return {
       ok: false,
       error:
-        "Utilizador não encontrado. Para convidar alguém sem conta, usa o email.",
+        "Username not found. To invite someone without an account, use their email.",
     };
   }
 
@@ -245,7 +245,7 @@ export async function createWorkspaceInvitation(input: {
   const { target } = input;
 
   if (input.storeAccess !== "all" && input.storeAccess.length === 0) {
-    return { ok: false, error: "Selecciona pelo menos uma loja ou «todas»." };
+    return { ok: false, error: "Select at least one store or “all”." };
   }
 
   if (input.storeAccess !== "all") {
@@ -257,7 +257,7 @@ export async function createWorkspaceInvitation(input: {
       deletedAt: null,
     });
     if (validCount !== input.storeAccess.length) {
-      return { ok: false, error: "Uma ou mais lojas seleccionadas são inválidas." };
+      return { ok: false, error: "One or more selected stores are invalid." };
     }
   }
 
@@ -294,7 +294,7 @@ export async function createWorkspaceInvitation(input: {
       status: "active",
     }).lean();
     if (member) {
-      return { ok: false, error: "Esta pessoa já é membro do workspace." };
+      return { ok: false, error: "This person is already a member of the workspace." };
     }
   }
 
@@ -311,7 +311,7 @@ export async function createWorkspaceInvitation(input: {
   if (pending) {
     return {
       ok: false,
-      error: "Já existe um convite pendente para esta pessoa.",
+      error: "There’s already a pending invitation for this person.",
     };
   }
 
@@ -338,15 +338,15 @@ export async function acceptInvitation(
   await connectToDatabase();
   const inv = await Invitation.findById(invitationId);
   if (!inv || inv.status !== "pending") {
-    return { ok: false, error: "Convite inválido ou já tratado." };
+    return { ok: false, error: "Invalid invitation or already handled." };
   }
   if (inv.expiresAt <= new Date()) {
     inv.status = "expired";
     await inv.save();
-    return { ok: false, error: "Este convite expirou." };
+    return { ok: false, error: "This invitation has expired." };
   }
   if (!invitationMatchesUser(inv, user)) {
-    return { ok: false, error: "Este convite não é para a tua conta." };
+    return { ok: false, error: "This invitation isn’t for your account." };
   }
 
   const userOid = new mongoose.Types.ObjectId(user.id);
@@ -397,10 +397,10 @@ export async function declineInvitation(
   await connectToDatabase();
   const inv = await Invitation.findById(invitationId);
   if (!inv || inv.status !== "pending") {
-    return { ok: false, error: "Convite inválido ou já tratado." };
+    return { ok: false, error: "Invalid invitation or already handled." };
   }
   if (!invitationMatchesUser(inv, user)) {
-    return { ok: false, error: "Este convite não é para a tua conta." };
+    return { ok: false, error: "This invitation isn’t for your account." };
   }
 
   inv.status = "declined";
@@ -418,7 +418,7 @@ export async function revokeInvitation(
     workspaceId,
     status: "pending",
   });
-  if (!inv) return { ok: false, error: "Convite não encontrado." };
+  if (!inv) return { ok: false, error: "Invitation not found." };
 
   inv.status = "revoked";
   await inv.save();

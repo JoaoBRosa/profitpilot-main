@@ -76,7 +76,7 @@ export async function POST(request: Request, ctx: RouteCtx) {
     const parsed = bodySchema.safeParse(json);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Acção inválida." },
+        { error: "Invalid action." },
         { status: 400 },
       );
     }
@@ -114,7 +114,7 @@ export async function POST(request: Request, ctx: RouteCtx) {
     }
     console.error("[sync]", e);
     const message =
-      e instanceof Error ? e.message : "Falha na sincronização.";
+      e instanceof Error ? e.message : "Sync failed.";
     return syncErrorJson(message);
   }
 }

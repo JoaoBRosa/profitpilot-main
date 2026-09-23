@@ -9,12 +9,12 @@ import { storeQueryForUser } from "@/lib/store-scope";
 import { SyncButton } from "./sync-button";
 import { getStoreDisplayUrl } from "@/lib/store-display";
 
-export const metadata: Metadata = { title: "Lojas" };
+export const metadata: Metadata = { title: "Stores" };
 
 const statusLabel: Record<string, string> = {
-  active: "Ativa",
-  paused: "Pausada",
-  archived: "Arquivada",
+  active: "Active",
+  paused: "Paused",
+  archived: "Archived",
 };
 
 const statusCls: Record<string, string> = {
@@ -38,9 +38,9 @@ export default async function LojasPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Lojas</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Stores</h1>
           <p className="text-sm text-muted-foreground">
-            Liga e gere as tuas lojas Shopify.
+            Connect and manage your Shopify stores.
           </p>
         </div>
         <Link
@@ -48,23 +48,23 @@ export default async function LojasPage() {
           className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground hover:opacity-90"
         >
           <Plus className="h-4 w-4" />
-          Adicionar loja
+          Add store
         </Link>
       </div>
 
       {stores.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-surface p-12 text-center">
           <StoreIcon className="h-8 w-8 text-muted-foreground" />
-          <p className="mt-3 text-sm font-medium">Ainda não tens lojas ligadas.</p>
+          <p className="mt-3 text-sm font-medium">You don’t have any stores connected yet.</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Liga a tua primeira loja Shopify para começares a ver o lucro real.
+            Connect your first Shopify store to start seeing real profit.
           </p>
           <Link
             href="/lojas/nova"
             className="mt-4 inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground hover:opacity-90"
           >
             <Plus className="h-4 w-4" />
-            Adicionar loja
+            Add store
           </Link>
         </div>
       ) : (
@@ -91,16 +91,16 @@ export default async function LojasPage() {
                   </span>
                 </div>
                 <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
-                  <span>Moeda: {s.currency}</span>
+                  <span>Currency: {s.currency}</span>
                   <span className="tabular-nums">
                     {s.lastSyncAt
-                      ? `Sync: ${new Date(s.lastSyncAt).toLocaleString("pt-PT")}`
-                      : "Sem sincronização"}
+                      ? `Sync: ${new Date(s.lastSyncAt).toLocaleString("en-US")}`
+                      : "No sync"}
                   </span>
                 </div>
                 {s.lastSyncError && (
                   <p className="mt-2 text-xs text-negative">
-                    Último erro: {s.lastSyncError}
+                    Last error: {s.lastSyncError}
                   </p>
                 )}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
@@ -109,11 +109,11 @@ export default async function LojasPage() {
                     href={`/dashboard?store=${id}`}
                     className="text-sm font-medium text-accent hover:underline"
                   >
-                    Abrir dashboard
+                    Open dashboard
                   </Link>
                   {s.autoSync && (
                     <span className="text-xs text-muted-foreground">
-                      Auto · a cada {syncIntervalLabel}
+                      Auto · every {syncIntervalLabel}
                     </span>
                   )}
                 </div>
