@@ -143,7 +143,7 @@ export async function GET(req: Request) {
           { status: 404 },
         );
       }
-      const safeName = safeExportFilename(report.storeName || "loja");
+      const safeName = safeExportFilename(report.storeName || "store");
       if (format === "txt") {
         return new NextResponse(report.text, {
           headers: {
@@ -183,7 +183,7 @@ export async function GET(req: Request) {
       );
     }
 
-    const safeName = safeExportFilename(report.storeName || "loja");
+    const safeName = safeExportFilename(report.storeName || "store");
     const dateLabel = report.dateKey.split("-").reverse().join("/");
 
     if (format === "txt") {

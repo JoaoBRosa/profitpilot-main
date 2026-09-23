@@ -91,7 +91,7 @@ export async function GET(request: Request) {
       ]);
     }
 
-    const label = storeId ? "loja" : "consolidado";
+    const label = storeId ? "store" : "consolidated";
     const safePeriod = safeExportFilename(pnl.periodLabel);
     return buildExportResponse({
       format,

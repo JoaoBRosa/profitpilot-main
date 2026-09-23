@@ -37,7 +37,7 @@ export async function GET(request: Request) {
           { status: 404 },
         );
       }
-      const safeName = safeExportFilename(data.storeName || "loja");
+      const safeName = safeExportFilename(data.storeName || "store");
       return new NextResponse(new Uint8Array(data.buffer), {
         headers: {
           ...xlsxResponseHeaders(`profit-sheet-${safeName}.xlsx`),

@@ -63,7 +63,7 @@ export async function GET(request: Request) {
             p.profit,
           ]);
 
-    const safeName = safeExportFilename(data.storeName || "loja");
+    const safeName = safeExportFilename(data.storeName || "store");
     return buildExportResponse({
       format,
       headers,

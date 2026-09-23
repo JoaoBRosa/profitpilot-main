@@ -431,7 +431,7 @@ export type GoogleAdsPermissionFacts = {
 };
 
 function formatAccessibleList(ids: string[]): string {
-  if (!ids.length) return "nenhuma";
+  if (!ids.length) return "none";
   return ids.map(formatGoogleCustomerId).join(", ");
 }
 
