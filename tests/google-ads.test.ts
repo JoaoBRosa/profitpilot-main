@@ -178,7 +178,7 @@ describe("accountOptionFromCustomerClient", () => {
       "3071508958",
     );
     assert.equal(hidden?.id, "1636851007");
-    assert.match(hidden?.name ?? "", /oculta/);
+    assert.match(hidden?.name ?? "", /hidden/);
     assert.equal(hidden?.loginCustomerId, "3071508958");
 
     const canceled = accountOptionFromCustomerClient(
@@ -189,7 +189,7 @@ describe("accountOptionFromCustomerClient", () => {
       },
       "3071508958",
     );
-    assert.match(canceled?.name ?? "", /cancelada/);
+    assert.match(canceled?.name ?? "", /canceled/);
 
     const selfMcc = accountOptionFromCustomerClient(
       {
@@ -403,7 +403,7 @@ describe("interpretGoogleAdsPermissionChecks", () => {
     );
     assert.equal(interpreted.checks.find((c) => c.id === "mcc")?.status, "ok");
     const summary = formatGoogleAdsPermissionChecklist(interpreted, facts);
-    assert.match(summary, /Standard em Users chega/);
+    assert.match(summary, /Standard in Users is enough/);
     assert.match(summary, /ACTION_NOT_PERMITTED/);
     assert.match(summary, /Explorer/);
     assert.doesNotMatch(summary, /muda este Gmail para Admin/);

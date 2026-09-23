@@ -148,7 +148,7 @@ describe("formatProfitBreakdown", () => {
       (v) => `${v.toFixed(2)}€`,
     );
     assert.match(text, /COGS −300\.00€/);
-    assert.match(text, /taxa UE −60\.00€/);
+    assert.match(text, /EU fee −60\.00€/);
     assert.match(text, /640\.00€/);
   });
 
@@ -159,7 +159,7 @@ describe("formatProfitBreakdown", () => {
       (v) => `${v.toFixed(2)}€`,
       { otherIncome: 25 },
     );
-    assert.match(text, /outras receitas \+25\.00€/);
+    assert.match(text, /other income \+25\.00€/);
     assert.match(text, /85\.00€/);
   });
 });

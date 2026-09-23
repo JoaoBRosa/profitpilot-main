@@ -557,13 +557,13 @@ export function interpretGoogleAdsPermissionChecks(
       mccStatus = "ok";
       mccDetail =
         `MCC ${formatGoogleCustomerId(mcc)} is correct` +
-        (mccListsClient ? ` e lista ${cidFmt} como cliente` : "") +
+        (mccListsClient ? ` and lists ${cidFmt} as a client` : "") +
         `. Search was refused because the token/project is in Test, not because the Gmail is Standard or the MCC is wrong.`;
     } else {
       mccStatus = "warn";
       mccDetail =
         `MCC ${formatGoogleCustomerId(mcc)} is correct` +
-        (mccListsClient ? ` e lista ${cidFmt} como cliente` : "") +
+        (mccListsClient ? ` and lists ${cidFmt} as a client` : "") +
         `. Search with login-customer-id ${formatGoogleCustomerId(mcc)} refused` +
         (mccSearch?.error ? ` (${mccSearch.error})` : "") +
         `. This is the OAuth user’s permission on the client account, not a wrong MCC. Standard is enough to read spend — you don’t need Admin.`;
@@ -1027,10 +1027,10 @@ export function accountOptionFromCustomerClient(
 
   const labels: string[] = [];
   if (cc.manager) labels.push("MCC");
-  if (cc.hidden) labels.push("oculta");
+  if (cc.hidden) labels.push("hidden");
   const status = (cc.status ?? "ENABLED").toUpperCase();
-  if (status === "CANCELED") labels.push("cancelada");
-  if (status === "SUSPENDED") labels.push("suspensa");
+  if (status === "CANCELED") labels.push("canceled");
+  if (status === "SUSPENDED") labels.push("suspended");
 
   const base = cc.descriptiveName?.trim() || `Account ${formatGoogleCustomerId(id)}`;
   return {

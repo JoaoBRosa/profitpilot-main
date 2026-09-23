@@ -37,7 +37,7 @@ describe("buildCampaignDecisions — ciclo 7/14 dias", () => {
       { storeBer: 2 },
     );
     assert.equal(rows[0]?.status, "maintain");
-    assert.match(rows[0]?.reason ?? "", /dia 3 de 7/i);
+    assert.match(rows[0]?.reason ?? "", /day 3 of 7/i);
   });
 
   it(`${CAMPAIGN_TEST_PHASE_DAYS}+ dias sem conversões → kill`, () => {
