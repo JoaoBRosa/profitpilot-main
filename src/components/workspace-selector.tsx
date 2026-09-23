@@ -155,7 +155,7 @@ export function WorkspaceSelector({
         >
           <span className="flex items-center gap-2">
             <Plus className="h-4 w-4" />
-            Novo workspace
+            New workspace
           </span>
         </button>
       ) : (
@@ -165,7 +165,7 @@ export function WorkspaceSelector({
           )}
           <input
             name="name"
-            placeholder="Name do workspace"
+            placeholder="Workspace name"
             className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm outline-none focus:border-accent"
             required
           />
@@ -174,7 +174,7 @@ export function WorkspaceSelector({
             disabled={creating}
             className="w-full rounded-md bg-accent px-2 py-1.5 text-sm font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
           >
-            {creating ? "Creating…" : "Criar"}
+            {creating ? "Creating…" : "Create"}
           </button>
         </form>
       )}

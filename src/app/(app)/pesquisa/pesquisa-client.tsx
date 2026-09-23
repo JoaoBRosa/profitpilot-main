@@ -211,7 +211,7 @@ export function ResearchClient({
           Product & Collection Research
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Biblioteca partilhada do workspace. A data preenche-se sozinha ao
+          Shared workspace library. The date fills in automatically when you
           create; you can change it later.
         </p>
       </div>

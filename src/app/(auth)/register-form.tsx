@@ -101,7 +101,7 @@ export function RegisterForm() {
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">
-          Name do workspace <span className="text-muted-foreground">(opcional)</span>
+          Workspace name <span className="text-muted-foreground">(optional)</span>
         </label>
         <input
           name="workspaceName"

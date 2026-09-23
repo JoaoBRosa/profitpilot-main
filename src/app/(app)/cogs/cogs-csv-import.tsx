@@ -29,8 +29,8 @@ export function CogsCsvImport({
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold">Import COGS (CSV)</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Colunas: <code className="text-foreground">variant_id</code>,{" "}
-            <code className="text-foreground">cost</code> (opcional: title).
+            Columns: <code className="text-foreground">variant_id</code>,{" "}
+            <code className="text-foreground">cost</code> (optional: title).
             Comma or semicolon separator.
           </p>
 

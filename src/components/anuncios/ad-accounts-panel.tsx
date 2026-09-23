@@ -214,7 +214,7 @@ export function AdAccountsPanel({
             autoComplete="off"
             className={inputCls}
             placeholder={
-              platform === "meta" ? "EAA… (opcional se usares OAuth)" : "Token TikTok"
+              platform === "meta" ? "EAA… (optional if you use OAuth)" : "TikTok token"
             }
           />
           <button
@@ -223,7 +223,7 @@ export function AdAccountsPanel({
             onClick={runDiscover}
             className="mt-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted disabled:opacity-50"
           >
-            {discovering ? "A procurar…" : "Procurar contas"}
+            {discovering ? "Searching…" : "Find accounts"}
           </button>
           {discoverError && (
             <p className="mt-2 text-sm text-negative">{discoverError}</p>

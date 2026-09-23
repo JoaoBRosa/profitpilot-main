@@ -241,7 +241,7 @@ export function GoogleAdsStoreLink({
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                MCC / conta gestora
+                MCC / manager account
               </label>
               <input
                 value={mccId}
@@ -265,7 +265,7 @@ export function GoogleAdsStoreLink({
               onClick={runDiscover}
               className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
             >
-              {discovering ? "A procurar…" : "Procurar contas Google Ads"}
+              {discovering ? "Searching…" : "Find Google Ads accounts"}
             </button>
           )}
 
@@ -385,7 +385,7 @@ export function GoogleAdsStoreLink({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                    MCC / gestor (opcional)
+                    MCC / manager (optional)
                   </label>
                   <input
                     key={mccId || "mcc-empty"}

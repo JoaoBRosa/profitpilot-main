@@ -90,7 +90,7 @@ export function ProductsTesteClient({
             );
           }}
         >
-          <h2 className="text-sm font-semibold">Novo produto</h2>
+          <h2 className="text-sm font-semibold">New product</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm">
               <span className="mb-1 block text-muted-foreground">Store</span>
