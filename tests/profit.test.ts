@@ -162,6 +162,17 @@ describe("formatProfitBreakdown", () => {
     assert.match(text, /other income \+25\.00€/);
     assert.match(text, /85\.00€/);
   });
+
+  it("shows the P&L slice after profit share", () => {
+    const text = formatProfitBreakdown(
+      { revenue: 1000, cogs: 300, fees: 0 },
+      200,
+      (v) => `${v.toFixed(2)}€`,
+      { ownedNetProfit: 250 },
+    );
+    assert.match(text, /in P&L 250\.00€/);
+    assert.match(text, /profit share/);
+  });
 });
 
 describe("fmtBerRoas", () => {

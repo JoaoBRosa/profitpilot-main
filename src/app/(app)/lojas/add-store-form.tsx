@@ -374,6 +374,24 @@ export function AddStoreForm({
           </div>
         </div>
 
+        <div>
+          <label className={labelCls}>% of profit in the P&amp;L</label>
+          <input
+            type="number"
+            name="profitSharePercent"
+            inputMode="decimal"
+            min={0}
+            max={100}
+            step="0.1"
+            defaultValue="100"
+            className={inputCls}
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Profit-share stores: 100 = all net profit counts in the final
+            P&amp;L. 50 = only half. Revenue, ads and cash stay at 100%.
+          </p>
+        </div>
+
         <button
           type="submit"
           disabled={pending}

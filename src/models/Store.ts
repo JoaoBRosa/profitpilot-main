@@ -107,6 +107,12 @@ const StoreSchema = new Schema(
     },
     /** Percentagem da receita usada como COGS quando cogsMode === "percent" (0-100). */
     cogsPercent: { type: Number, default: null, min: 0, max: 100 },
+    /**
+     * Percent of this store’s net profit that counts in the final P&L (0–100).
+     * 100 = you keep it all. 50 = only half goes into workspace/dashboard P&L.
+     * Revenue, ads and cash stay at 100%.
+     */
+    profitSharePercent: { type: Number, default: 100, min: 0, max: 100 },
     /** Portes grátis ao cliente — ignora o valor de envio vindo da Shopify (fica sempre 0). */
     freeShipping: { type: Boolean, default: false },
     /** Currency usada na entrada manual de COGS (USD ou EUR). */

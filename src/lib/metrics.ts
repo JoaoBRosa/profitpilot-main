@@ -144,6 +144,11 @@ import {
   formatProfitBreakdown,
 } from "@/lib/profit";
 import {
+  applyProfitShare,
+  normalizeProfitSharePercent,
+  partnerProfitShare,
+} from "@/lib/profit-share";
+import {
   sumChargebacksByStore,
   sumChargebacksForStoreDay,
   sumChargebacksByDayKey,
@@ -1514,6 +1519,7 @@ async function buildConsolidatedDailyProfitSeries(
     ianaTimezone?: string | null;
     operationStatus?: string | null;
     operationKilledAt?: Date | null;
+    profitSharePercent?: number | null;
   }>,
   colorByStoreId: Map<string, string>,
   slice: PeriodSlice,
@@ -1600,7 +1606,10 @@ async function buildConsolidatedDailyProfitSeries(
         dateKey,
         meta.storeId,
       );
-      const profit = calcDailyProfit(o, hasEntry ? ad : 0, storeOpEx, 0, storeIncome);
+      const profit = applyProfitShare(
+        calcDailyProfit(o, hasEntry ? ad : 0, storeOpEx, 0, storeIncome),
+        storeRef.profitSharePercent,
+      );
       const revenue = o.revenue;
       byStore.push({
         storeId: meta.storeId,
@@ -1722,6 +1731,7 @@ async function buildDailyProfitSeries(
   expenseRows: ExpenseLeanRow[] = [],
   expenseStoreId?: string | null,
   otherIncomeRows: OtherIncomeLeanRow[] = [],
+  profitSharePercent: number = 100,
 ): Promise<ProfitChartPoint[]> {
   const dateKeys = dayKeysInSlice(slice, storeTimeZone);
 
@@ -1761,7 +1771,10 @@ async function buildDailyProfitSeries(
       expenseStoreId ?? undefined,
     );
     const dayCb = chargebacksByDay.get(dateKey) ?? 0;
-    const profit = calcDailyProfit(o, hasEntry ? ad : 0, dayOpEx, dayCb, dayIncome);
+    const profit = applyProfitShare(
+      calcDailyProfit(o, hasEntry ? ad : 0, dayOpEx, dayCb, dayIncome),
+      profitSharePercent,
+    );
     const revenue = o.revenue;
     const label = formatDateKeyLabel(dateKey);
     const dateLabel = formatDateKeyLabel(dateKey, { withYear: true });
@@ -1831,6 +1844,7 @@ async function buildStoreDailyMetrics(
     cogsModePriorToDayForce?: CogsMode | null;
   },
   otherIncomeRows: OtherIncomeLeanRow[] = [],
+  profitSharePercent: number = 100,
 ): Promise<StoreDailyMetricRow[]> {
   const [orderByDay, adByDay, sessionsByDay, missingCogsByDay] =
     await Promise.all([
@@ -1875,7 +1889,8 @@ async function buildStoreDailyMetrics(
       dateKey,
       String(storeOid),
     );
-    const profit = calcDailyProfit(o, hasEntry ? ad : 0, dayOpEx, 0, dayIncome);
+    const operatingProfit = calcDailyProfit(o, hasEntry ? ad : 0, dayOpEx, 0, dayIncome);
+    const profit = applyProfitShare(operatingProfit, profitSharePercent);
     const fromKey = cogsDayOpts?.cogsDayFromKey ?? null;
     const dayNeedsManual =
       cogsMode === "day" && (!fromKey || dateKey >= fromKey);
@@ -1890,6 +1905,7 @@ async function buildStoreDailyMetrics(
       adSpendKnown: hasEntry,
       operatingExpenses: dayOpEx,
       otherIncome: dayIncome,
+      ownedNetProfit: profit,
     });
     if (missingCogs > 0) {
       profitTitle += ` · ${missingCogsNote(missingCogs, cogsMode ?? undefined)}`;
@@ -2250,6 +2266,11 @@ export type PnlLine = {
   adSpend: number;
   operatingExpenses: number;
   otherIncome: number;
+  /** Store net profit before profit-share. */
+  operatingNetProfit: number;
+  /** Percent of operating net profit that counts in the P&L (0–100). */
+  profitSharePercent: number;
+  /** Net profit after profit-share (what goes into the final P&L). */
   netProfit: number;
   margin: number;
   orders: number;
@@ -2317,6 +2338,8 @@ export async function buildWorkspacePnl(
       adSpend: 0,
       operatingExpenses: 0,
       otherIncome: 0,
+      operatingNetProfit: 0,
+      profitSharePercent: 100,
       netProfit: 0,
       margin: 0,
       orders: 0,
@@ -2338,7 +2361,7 @@ export async function buildWorkspacePnl(
     deletedAt: null,
     ...NON_ARCHIVED_STORE_FILTER,
   })
-    .select("name importStartDate createdAt ianaTimezone cogsMode cogsPercent workspaceId")
+    .select("name importStartDate createdAt ianaTimezone cogsMode cogsPercent profitSharePercent workspaceId")
     .lean();
   if (stores.length === 0) return { ...empty, currency };
 
@@ -2411,16 +2434,19 @@ export async function buildWorkspacePnl(
     storeOid: mongoose.Types.ObjectId,
     operatingExpenses: number,
     otherIncome: number,
+    profitSharePercent: number,
   ): PnlLine => {
     const storeAd = adSpendByStore.get(String(storeOid)) ?? 0;
     const storeCb = cbByStore.get(String(storeOid)) ?? 0;
-    const netProfit = calcProfit(
+    const operatingNetProfit = calcProfit(
       a,
       storeAd,
       operatingExpenses,
       storeCb,
       otherIncome,
     );
+    const sharePct = normalizeProfitSharePercent(profitSharePercent);
+    const netProfit = applyProfitShare(operatingNetProfit, sharePct);
     return {
       name,
       revenue: a.revenue,
@@ -2431,6 +2457,8 @@ export async function buildWorkspacePnl(
       adSpend: storeAd,
       operatingExpenses,
       otherIncome,
+      operatingNetProfit,
+      profitSharePercent: sharePct,
       netProfit,
       margin: a.revenue > 0 ? (netProfit / a.revenue) * 100 : 0,
       orders: a.orders,
@@ -2457,6 +2485,7 @@ export async function buildWorkspacePnl(
         scoped
           ? scopedOtherIncome
           : (incomeByStore?.get(String(s._id)) ?? 0),
+        s.profitSharePercent ?? 100,
       ),
     )
     .sort((a, b) => b.revenue - a.revenue);
@@ -2482,13 +2511,18 @@ export async function buildWorkspacePnl(
   const totalOtherIncome = scoped
     ? scopedOtherIncome
     : await sumOtherIncomeForPeriod(wsId, pnlSlice);
-  const netProfit = calcProfit(
+  const operatingNetProfit = calcProfit(
     t,
     totalAdSpend,
     totalOperatingExpenses,
     totalChargebacks,
     totalOtherIncome,
   );
+  const profitShareAdjustment = storeLines.reduce(
+    (sum, l) => sum + (l.operatingNetProfit - l.netProfit),
+    0,
+  );
+  const netProfit = operatingNetProfit - profitShareAdjustment;
   const [missingCogsCount, missingAdSpendDays] = await Promise.all([
     countMissingCogsForStores(storeList, pnlSlice),
     sumMissingAdSpendDays(storeList, currency),
@@ -2509,6 +2543,8 @@ export async function buildWorkspacePnl(
       adSpend: totalAdSpend,
       operatingExpenses: totalOperatingExpenses,
       otherIncome: totalOtherIncome,
+      operatingNetProfit,
+      profitSharePercent: 100,
       netProfit,
       margin: t.revenue > 0 ? (netProfit / t.revenue) * 100 : 0,
     },
@@ -2654,7 +2690,7 @@ export async function buildWorkspaceSummary(
     ...NON_ARCHIVED_STORE_FILTER,
   })
     .select(
-      "name shopDomain displayUrl paymentsBalance importStartDate createdAt analyticsSessionCountry analyticsSessionCountries ianaTimezone lastSessionMetricsError cogsMode cogsPercent cogsDayFromKey cogsModePriorToDayForce workspaceId operationStatus operationKilledAt status collectionTestCycleDays collectionReminderDaysBefore",
+      "name shopDomain displayUrl paymentsBalance importStartDate createdAt analyticsSessionCountry analyticsSessionCountries ianaTimezone lastSessionMetricsError cogsMode cogsPercent profitSharePercent cogsDayFromKey cogsModePriorToDayForce workspaceId operationStatus operationKilledAt status collectionTestCycleDays collectionReminderDaysBefore",
     )
     .lean();
 
@@ -3001,12 +3037,15 @@ export async function buildWorkspaceSummary(
         ? curOtherIncome
         : (incomeByStore.get(String(s._id)) ?? 0);
       const storeCb = curCbByStore.get(String(s._id)) ?? 0;
-      const profit = calcProfit(
-        a,
-        storeAdKnown ? storeAd : 0,
-        storeOpEx,
-        storeCb,
-        storeIncome,
+      const profit = applyProfitShare(
+        calcProfit(
+          a,
+          storeAdKnown ? storeAd : 0,
+          storeOpEx,
+          storeCb,
+          storeIncome,
+        ),
+        s.profitSharePercent,
       );
       const marginPct = a.revenue > 0 ? (profit / a.revenue) * 100 : 0;
       const roasNum =
@@ -3052,13 +3091,34 @@ export async function buildWorkspaceSummary(
     { revenue: 0, cogs: 0, shipping: 0, fees: 0, refunds: 0, orders: 0, euCustomsFee: 0 },
   );
 
-  const netProfit = calcProfit(
+  const operatingNetProfit = calcProfit(
     totals,
     curAdSpendKnownWorkspace ? adSpend : 0,
     curOperatingExpenses,
     curChargebacks,
     curOtherIncome,
   );
+  const profitShareAdjustment = stores.reduce((sum, s) => {
+    const a = byStore.get(String(s._id)) ?? emptyStoreAgg();
+    const storeAd = adSpendByStore.get(String(s._id)) ?? 0;
+    const storeAdKnown = (adSpendEntryByStore.get(String(s._id)) ?? 0) > 0;
+    const storeOpEx = scoped
+      ? curOperatingExpenses
+      : (opExByStore.get(String(s._id)) ?? 0);
+    const storeIncome = scoped
+      ? curOtherIncome
+      : (incomeByStore.get(String(s._id)) ?? 0);
+    const storeCb = curCbByStore.get(String(s._id)) ?? 0;
+    const storeOp = calcProfit(
+      a,
+      storeAdKnown ? storeAd : 0,
+      storeOpEx,
+      storeCb,
+      storeIncome,
+    );
+    return sum + partnerProfitShare(storeOp, s.profitSharePercent);
+  }, 0);
+  const netProfit = operatingNetProfit - profitShareAdjustment;
   const margin = totals.revenue > 0 ? (netProfit / totals.revenue) * 100 : 0;
   const curBer = berRoas(totals);
 
@@ -3093,6 +3153,8 @@ export async function buildWorkspaceSummary(
       expenseRows,
       scopedStoreId,
       otherIncomeRows,
+      scoped?.profitSharePercent ??
+        (stores.length === 1 ? stores[0]?.profitSharePercent : 100),
     );
     return { points };
   })();
@@ -3118,20 +3180,22 @@ export async function buildWorkspaceSummary(
     const curAdSpend = adSpend;
     const curAdSpendForProfit = scopedAdSpendKnown ? curAdSpend : 0;
     const prevAdSpendForProfit = scopedPrevAdSpendKnown ? prevAdSpend : 0;
-    const curProfit = calcProfit(
+    const curProfitOp = calcProfit(
       cur,
       curAdSpendForProfit,
       curOperatingExpenses,
       scopedCurCb,
       curOtherIncome,
     );
-    const prevProfit = calcProfit(
+    const prevProfitOp = calcProfit(
       prev,
       prevAdSpendForProfit,
       prevOperatingExpenses,
       scopedPrevCb,
       prevOtherIncome,
     );
+    const curProfit = applyProfitShare(curProfitOp, scoped.profitSharePercent);
+    const prevProfit = applyProfitShare(prevProfitOp, scoped.profitSharePercent);
     const curMargin =
       cur.revenue > 0 ? (curProfit / cur.revenue) * 100 : 0;
     const prevMargin =
@@ -3173,12 +3237,13 @@ export async function buildWorkspaceSummary(
         label: "Net Profit",
         value: money(curProfit),
         title: cogsIncomplete
-          ? `${formatProfitBreakdown(cur, curAdSpend, fmtMoney, { adSpendKnown: scopedAdSpendKnown, operatingExpenses: curOperatingExpenses, chargebacks: scopedCurCb, otherIncome: curOtherIncome })} · ${missingCogsNote(missingCogsCount, scopedCogsMode)}`
+          ? `${formatProfitBreakdown(cur, curAdSpend, fmtMoney, { adSpendKnown: scopedAdSpendKnown, operatingExpenses: curOperatingExpenses, chargebacks: scopedCurCb, otherIncome: curOtherIncome, ownedNetProfit: curProfit })} · ${missingCogsNote(missingCogsCount, scopedCogsMode)}`
           : formatProfitBreakdown(cur, curAdSpend, fmtMoney, {
               adSpendKnown: scopedAdSpendKnown,
               operatingExpenses: curOperatingExpenses,
               chargebacks: scopedCurCb,
               otherIncome: curOtherIncome,
+              ownedNetProfit: curProfit,
             }),
         delta: deltaPct(curProfit, prevProfit),
         deltaLabel: deltaSuffix,
@@ -3242,12 +3307,13 @@ export async function buildWorkspaceSummary(
         label: "Net Profit",
         value: money(netProfit),
         title: cogsIncomplete
-          ? `${formatProfitBreakdown(totals, adSpend, fmtMoney, { adSpendKnown: curAdSpendKnownWorkspace, operatingExpenses: curOperatingExpenses, chargebacks: curChargebacks, otherIncome: curOtherIncome })} · ${missingCogsNote(missingCogsCount, null)}`
+          ? `${formatProfitBreakdown(totals, adSpend, fmtMoney, { adSpendKnown: curAdSpendKnownWorkspace, operatingExpenses: curOperatingExpenses, chargebacks: curChargebacks, otherIncome: curOtherIncome, ownedNetProfit: netProfit })} · ${missingCogsNote(missingCogsCount, null)}`
           : formatProfitBreakdown(totals, adSpend, fmtMoney, {
               adSpendKnown: curAdSpendKnownWorkspace,
               operatingExpenses: curOperatingExpenses,
               chargebacks: curChargebacks,
               otherIncome: curOtherIncome,
+              ownedNetProfit: netProfit,
             }),
       },
       {
@@ -3442,6 +3508,7 @@ export async function buildWorkspaceSummary(
             : null,
         },
         otherIncomeRows,
+        scoped.profitSharePercent ?? 100,
       ),
     ]);
 
@@ -3450,13 +3517,18 @@ export async function buildWorkspaceSummary(
 
     const grossRevenue = cur.revenue;
     const adSpendForWaterfall = scopedAdSpendKnown ? curAdSpend : 0;
-    const netProfit = calcProfit(
+    const operatingNetProfit = calcProfit(
       cur,
       adSpendForWaterfall,
       curOperatingExpenses,
       scopedCurCb,
       curOtherIncome,
     );
+    const netProfit = applyProfitShare(
+      operatingNetProfit,
+      scoped.profitSharePercent,
+    );
+    const partnerCut = operatingNetProfit - netProfit;
     /** Waterfall: COGS de produto vs taxa UE (3 €/order) em linha própria. */
     const euCustomsFee = cur.euCustomsFee ?? 0;
     const waterfallCogs = productCogsExcludingEuFee(cur.cogs, euCustomsFee);
@@ -3558,6 +3630,17 @@ export async function buildWorkspaceSummary(
               label: "Refunds",
               value: -cur.refunds,
               display: fmtMoney(-cur.refunds),
+              type: "negative" as const,
+            },
+          ]
+        : []),
+      ...(Math.abs(partnerCut) > 0.005
+        ? [
+            {
+              key: "profit_share",
+              label: `Partner profit share (${String(normalizeProfitSharePercent(scoped.profitSharePercent)).replace(".", ",")}% in P&L)`,
+              value: -partnerCut,
+              display: fmtMoney(-partnerCut),
               type: "negative" as const,
             },
           ]

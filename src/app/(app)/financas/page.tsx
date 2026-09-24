@@ -12,6 +12,7 @@ import { buildWorkspaceTreasury } from "@/lib/treasury";
 import { scopeQueryFromInput } from "@/lib/scope-query";
 import { formatCurrency, formatPercent, cn } from "@/lib/utils";
 import { formatProfitBreakdown } from "@/lib/profit";
+import { hasCustomProfitShare } from "@/lib/profit-share";
 import { EU_CUSTOMS_FEE_PNL_LABEL } from "@/lib/eu-customs-display";
 import { DataWarnings } from "@/components/dashboard/data-warnings";
 import { FinancasView } from "@/components/financas/financas-view";
@@ -84,10 +85,16 @@ export default async function FinancasPage({
     {
       operatingExpenses: totals.operatingExpenses,
       otherIncome: totals.otherIncome,
+      ownedNetProfit: totals.netProfit,
       ...(pnl.cogsIncomplete
         ? { note: pnl.missingCogsMessage.replace(/\.$/, "") }
         : {}),
     },
+  );
+  const profitShareAdjustment =
+    (totals.operatingNetProfit ?? totals.netProfit) - totals.netProfit;
+  const showProfitShare = stores.some((s) =>
+    hasCustomProfitShare(s.profitSharePercent),
   );
 
   const lines: Array<{
@@ -139,6 +146,14 @@ export default async function FinancasPage({
       value: totals.refunds,
       tone: "text-muted-foreground",
       share: totals.refunds,
+    });
+  }
+  if (Math.abs(profitShareAdjustment) > 0.005) {
+    lines.push({
+      label: "Partner profit share",
+      value: -profitShareAdjustment,
+      tone: "text-muted-foreground",
+      share: Math.abs(profitShareAdjustment),
     });
   }
 
@@ -383,6 +398,9 @@ export default async function FinancasPage({
               <th className="px-5 py-3 text-right">Ad Spend</th>
               <th className="px-5 py-3 text-right">Fees</th>
               <th className="px-5 py-3 text-right">Refunds</th>
+              {showProfitShare && (
+                <th className="px-5 py-3 text-right">Share</th>
+              )}
               <th className="px-5 py-3 text-right">Profit</th>
               <th className="px-5 py-3 text-right">Margem</th>
             </tr>
@@ -408,8 +426,18 @@ export default async function FinancasPage({
                 <td className="px-5 py-3 text-right tabular-nums" data-sensitive>
                   {money(s.refunds)}
                 </td>
+                {showProfitShare && (
+                  <td className="px-5 py-3 text-right tabular-nums text-muted-foreground">
+                    {formatPercent(s.profitSharePercent)}
+                  </td>
+                )}
                 <td
                   className={`px-5 py-3 text-right tabular-nums ${s.netProfit >= 0 ? "text-positive" : "text-negative"}`}
+                  title={
+                    hasCustomProfitShare(s.profitSharePercent)
+                      ? `Store profit ${money(s.operatingNetProfit)} · ${formatPercent(s.profitSharePercent)} in P&L`
+                      : undefined
+                  }
                   data-sensitive
                 >
                   {money(s.netProfit)}

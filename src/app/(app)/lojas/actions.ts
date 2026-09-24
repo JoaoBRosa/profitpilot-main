@@ -76,6 +76,14 @@ const schema = z.object({
     },
     z.number().min(0).max(100).nullable(),
   ),
+  profitSharePercent: z.preprocess(
+    (v) => {
+      if (v === "" || v === null || v === undefined) return 100;
+      const n = Number(String(v).replace(",", "."));
+      return Number.isFinite(n) ? n : 100;
+    },
+    z.number().min(0).max(100),
+  ),
   cogsInputCurrency: z.enum(["EUR", "USD"]).optional(),
   /** `workspace` = sem saldo inicial (usa lucro/caixa do workspace). `own` = banca própria. */
   bankrollMode: z.enum(["workspace", "own"]).optional(),
@@ -106,6 +114,7 @@ export async function addStoreAction(
     workspaceId: formData.get("workspaceId") ?? "",
     cogsMode: String(formData.get("cogsMode") ?? ""),
     cogsPercent: formData.get("cogsPercent") ?? "",
+    profitSharePercent: formData.get("profitSharePercent") ?? "100",
     cogsInputCurrency: String(formData.get("cogsInputCurrency") ?? ""),
     bankrollMode: String(formData.get("bankrollMode") ?? "workspace"),
     startingBalance: formData.get("startingBalance") ?? "0",
@@ -244,6 +253,7 @@ export async function addStoreAction(
     cogsMode,
     cogsPercent,
     cogsInputCurrency,
+    profitSharePercent: parsed.data.profitSharePercent,
     credentials,
     scopes: grantedScopes,
     importStartDate: importDay,

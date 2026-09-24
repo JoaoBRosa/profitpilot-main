@@ -38,6 +38,8 @@ export type StoreValues = {
   cogsDayFromKey?: string | null;
   cogsMode: CogsMode;
   cogsPercent: number | null;
+  /** 0–100; 100 = all of this store’s net profit counts in the P&L. */
+  profitSharePercent: number;
   cogsInputCurrency: string;
   externalGatewayPayoutBusinessDays: number | null;
 };
@@ -81,6 +83,9 @@ export function StoreSettingsForm({
   const [cogsMode, setCogsMode] = useState<CogsMode>(store.cogsMode);
   const [cogsPercent, setCogsPercent] = useState<string>(
     store.cogsPercent != null ? String(store.cogsPercent) : "",
+  );
+  const [profitSharePercent, setProfitSharePercent] = useState<string>(
+    String(store.profitSharePercent ?? 100),
   );
   const multiCountry = selectedCountries.length > 1;
   const forceDayCogs =
@@ -312,6 +317,39 @@ export function StoreSettingsForm({
             </select>
             <p className="mt-1 text-xs text-muted-foreground">
               USD converts to the workspace base currency on the dashboard.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p className="text-sm font-medium">Profit share</p>
+        <p className="mb-2 text-xs text-muted-foreground">
+          For stores you split with a partner. Only this percent of the store’s
+          net profit counts in the final P&amp;L and dashboard profit. Revenue,
+          ads and cash stay at 100% so you can still run the store.
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className={labelCls}>% of profit in the P&amp;L</label>
+            <div className="relative">
+              <input
+                type="number"
+                name="profitSharePercent"
+                inputMode="decimal"
+                min={0}
+                max={100}
+                step="0.1"
+                value={profitSharePercent}
+                disabled={!canEdit}
+                onChange={(e) => setProfitSharePercent(e.target.value)}
+                className={inputCls}
+                placeholder="100"
+              />
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              100 = all of it. 50 = half of this store’s profit (and half of
+              the loss) goes into the workspace P&amp;L.
             </p>
           </div>
         </div>

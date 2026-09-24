@@ -16,7 +16,7 @@ import { getCachedWorkspaceSummary } from "@/lib/metrics-summary-cache";
 import { parsePortfolioParam } from "@/lib/portfolio-scope";
 import { resolvePeriod, formatDateInput, type PeriodInput } from "@/lib/period";
 import { convertToBaseCurrency } from "@/lib/fx";
-import { berRoas, calcNetProfit } from "@/lib/profit";
+import { berRoas } from "@/lib/profit";
 import {
   formatCurrency,
   formatPercent,
@@ -243,7 +243,7 @@ export async function buildPortfolioSummary(
   let cogsIncomplete = false;
   let missingCogsCount = 0;
   let missingCogsMessage = "";
-  let missingAdSpendDays = 0;
+  let totalOwnedProfit = 0;
 
   const workspaceRows = await Promise.all(
     workspaceIds.map(async (workspaceId) => {
@@ -281,7 +281,13 @@ export async function buildPortfolioSummary(
         fxDateKey,
       );
 
-      const profit = calcNetProfit(converted, converted.adSpend);
+      const convertedProfit = await convertMoney(
+        pnl.totals.netProfit,
+        pnl.currency,
+        displayCurrency,
+        fxDateKey,
+      );
+      const profit = convertedProfit;
       const marginPct =
         converted.revenue > 0 ? (profit / converted.revenue) * 100 : 0;
       const roasNum =
@@ -312,6 +318,7 @@ export async function buildPortfolioSummary(
           },
         } satisfies SummaryWorkspace,
         converted,
+        profit,
         pnl,
       };
     }),
@@ -320,6 +327,7 @@ export async function buildPortfolioSummary(
   for (const entry of workspaceRows) {
     if (!entry) continue;
     rows.push(entry.row);
+    totalOwnedProfit += entry.profit;
 
     totalAgg = {
       revenue: totalAgg.revenue + entry.converted.revenue,
@@ -347,10 +355,7 @@ export async function buildPortfolioSummary(
     row.profitRank = i + 1;
   });
 
-  const netProfit = calcNetProfit(
-    { ...totalAgg, refunds: totalAgg.refunds },
-    totalAgg.adSpend,
-  );
+  const netProfit = totalOwnedProfit;
   const margin =
     totalAgg.revenue > 0 ? (netProfit / totalAgg.revenue) * 100 : 0;
   const roas =

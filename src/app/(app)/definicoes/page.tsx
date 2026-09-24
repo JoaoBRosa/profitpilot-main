@@ -424,6 +424,7 @@ export default async function DefinicoesPage() {
                           cogsDayFromKey: s.cogsDayFromKey ?? null,
                           cogsMode,
                           cogsPercent: s.cogsPercent ?? null,
+                          profitSharePercent: s.profitSharePercent ?? 100,
                           cogsInputCurrency: s.cogsInputCurrency ?? "EUR",
                           externalGatewayPayoutBusinessDays:
                             s.externalGatewayPayoutBusinessDays ?? null,

@@ -82,6 +82,8 @@ export function formatProfitBreakdown(
     operatingExpenses?: number;
     chargebacks?: number;
     otherIncome?: number;
+    /** Net profit after profit-share (what counts in the P&L). */
+    ownedNetProfit?: number;
   },
 ): string {
   const adSpendKnown = opts?.adSpendKnown !== false;
@@ -187,5 +189,10 @@ export function formatProfitBreakdown(
   ) {
     note = "no sales and no ads";
   }
-  return `${parts.join(" · ")} = ${fmtMoney(profit)}${note ? ` (${note})` : ""}`;
+  let ownedNote = "";
+  const owned = opts?.ownedNetProfit;
+  if (owned != null && Number.isFinite(owned) && Math.abs(owned - profit) > 0.005) {
+    ownedNote = ` · in P&L ${fmtMoney(owned)} (profit share)`;
+  }
+  return `${parts.join(" · ")} = ${fmtMoney(profit)}${ownedNote}${note ? ` (${note})` : ""}`;
 }
