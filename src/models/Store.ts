@@ -114,7 +114,7 @@ const StoreSchema = new Schema(
      */
     profitSharePercent: { type: Number, default: 100, min: 0, max: 100 },
     /** Portes grátis ao cliente — ignora o valor de envio vindo da Shopify (fica sempre 0). */
-    freeShipping: { type: Boolean, default: false },
+    freeShipping: { type: Boolean, default: true },
     /** Currency usada na entrada manual de COGS (USD ou EUR). */
     cogsInputCurrency: {
       type: String,

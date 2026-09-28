@@ -112,6 +112,7 @@ const storeSchema = z.object({
   name: z.string().trim().min(1, "Give the store a name."),
   status: z.enum(["active", "paused", "archived"]),
   autoSync: z.boolean(),
+  freeShipping: z.boolean(),
   startingBalance: z.number(),
   startingBalanceDate: z.string().trim(),
   analyticsSessionCountries: z.array(z.string()),
@@ -166,6 +167,7 @@ export async function updateStoreSettingsAction(
     name: formData.get("name"),
     status: formData.get("status"),
     autoSync: formData.get("autoSync") === "on",
+    freeShipping: formData.get("freeShipping") === "on",
     startingBalance: numOpt(formData.get("startingBalance")),
     startingBalanceDate: String(formData.get("startingBalanceDate") ?? ""),
     analyticsSessionCountries: formData
@@ -207,7 +209,11 @@ export async function updateStoreSettingsAction(
     : undefined;
 
   const requestedCogsMode: CogsMode | undefined =
-    d.cogsMode && isCogsMode(d.cogsMode) ? d.cogsMode : undefined;
+    isValidCogsPercent(d.cogsPercent)
+      ? "percent"
+      : d.cogsMode && isCogsMode(d.cogsMode)
+        ? d.cogsMode
+        : undefined;
   if (requestedCogsMode === "percent" && !isValidCogsPercent(d.cogsPercent)) {
     return {
       error: "Enter the percent of revenue to use as COGS (0–100).",
@@ -261,6 +267,7 @@ export async function updateStoreSettingsAction(
         name: d.name,
         status: d.status,
         autoSync: d.status === "archived" ? false : d.autoSync,
+        freeShipping: d.freeShipping,
         startingBalance: d.startingBalance,
         startingBalanceDate,
         analyticsSessionCountry,
@@ -282,6 +289,18 @@ export async function updateStoreSettingsAction(
   );
   if (res.matchedCount === 0) {
     return { error: "Store not found." };
+  }
+
+  if (d.freeShipping) {
+    await Order.updateMany(
+      { storeId: d.storeId },
+      {
+        $set: {
+          shipping: 0,
+          "amountsBase.shipping": 0,
+        },
+      },
+    );
   }
 
   if (cogsMode === "percent") {

@@ -89,6 +89,7 @@ const schema = z.object({
   bankrollMode: z.enum(["workspace", "own"]).optional(),
   startingBalance: zLocaleNumber(z.number().min(0)).optional(),
   startingBalanceDate: z.string().trim().optional(),
+  freeShipping: z.boolean().optional(),
 });
 
 export async function addStoreAction(
@@ -119,6 +120,7 @@ export async function addStoreAction(
     bankrollMode: String(formData.get("bankrollMode") ?? "workspace"),
     startingBalance: formData.get("startingBalance") ?? "0",
     startingBalanceDate: String(formData.get("startingBalanceDate") ?? ""),
+    freeShipping: formData.get("freeShipping") === "on",
   });
 
   if (!parsed.success) {
@@ -136,9 +138,11 @@ export async function addStoreAction(
     processingFixed,
     transactionFeePercent,
   } = parsed.data;
-  const cogsMode = isCogsMode(parsed.data.cogsMode ?? "")
-    ? parsed.data.cogsMode
-    : defaultCogsMode();
+  const cogsMode = isValidCogsPercent(parsed.data.cogsPercent)
+    ? "percent"
+    : isCogsMode(parsed.data.cogsMode ?? "")
+      ? parsed.data.cogsMode
+      : defaultCogsMode();
   if (cogsMode === "percent" && !isValidCogsPercent(parsed.data.cogsPercent)) {
     return {
       error: "Enter the percent of revenue to use as COGS (0–100).",
@@ -262,6 +266,7 @@ export async function addStoreAction(
     feeSchedule,
     startingBalance,
     startingBalanceDate,
+    freeShipping: parsed.data.freeShipping !== false,
     status: "active",
   });
 

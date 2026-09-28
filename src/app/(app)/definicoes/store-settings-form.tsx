@@ -28,6 +28,7 @@ export type StoreValues = {
   currency: string;
   status: "active" | "paused" | "archived";
   autoSync: boolean;
+  freeShipping: boolean;
   startingBalance: number;
   startingBalanceDate: string;
   /** Códigos ISO selected; vazio = todos os países. */
@@ -250,7 +251,7 @@ export function StoreSettingsForm({
             <label className={labelCls}>COGS mode</label>
             <select
               value={effectiveCogsMode}
-              disabled={!canEdit || forceDayCogs}
+              disabled={!canEdit}
               onChange={(e) => setCogsMode(e.target.value as CogsMode)}
               className={inputCls}
             >
@@ -266,39 +267,40 @@ export function StoreSettingsForm({
             </select>
             {forceDayCogs && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Locked to “By day” — there are sales in another session country.
+                Automatic COGS is locked to “By day” because there are sales in
+                another session country. You can still switch to “Percent of
+                revenue” and type a COGS %.
               </p>
             )}
-            {effectiveCogsMode === "percent" && (
-              <div className="mt-3">
-                <label className={labelCls}>
-                  % of revenue used as COGS
-                </label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    name="cogsPercent"
-                    inputMode="decimal"
-                    min={0}
-                    max={100}
-                    step="0.1"
-                    value={cogsPercent}
-                    disabled={!canEdit}
-                    onChange={(e) => setCogsPercent(e.target.value)}
-                    className={inputCls}
-                    placeholder="e.g. 30"
-                  />
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  COGS = this % of each order’s gross revenue (before
-                  refunds). The EU €3/order fee is a separate P&amp;L
-                  line — it is not included in this percent. It applies to
-                  synced sales as soon as you save. Refunds hit the P&amp;L on
-                  the day they are issued, without changing this cost on the
-                  sale day.
-                </p>
+            <div className="mt-3">
+              <label className={labelCls}>
+                % of revenue used as COGS
+              </label>
+              <div className="relative">
+                <input
+                  type="number"
+                  name="cogsPercent"
+                  inputMode="decimal"
+                  min={0}
+                  max={100}
+                  step="0.1"
+                  value={cogsPercent}
+                  disabled={!canEdit}
+                  onChange={(e) => {
+                    setCogsPercent(e.target.value);
+                    if (e.target.value.trim()) setCogsMode("percent");
+                  }}
+                  className={inputCls}
+                  placeholder="e.g. 30"
+                />
               </div>
-            )}
+              <p className="mt-1 text-xs text-muted-foreground">
+                Type a number to use COGS as this % of each order’s gross
+                revenue (before refunds). The EU €3/order fee is a separate
+                P&amp;L line — it is not included in this percent. Leave empty
+                if you use Shopify, variant, order or by-day COGS instead.
+              </p>
+            </div>
           </div>
           <div>
             <label className={labelCls}>Input currency</label>
@@ -450,6 +452,17 @@ export function StoreSettingsForm({
             className="h-4 w-4 rounded border-border"
           />
           Include this store in automatic sync
+        </label>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input
+            name="freeShipping"
+            type="checkbox"
+            defaultChecked={store.freeShipping}
+            disabled={!canEdit}
+            className="h-4 w-4 rounded border-border"
+          />
+          I offer free shipping (don’t count Shopify shipping on the P&amp;L —
+          it stays 0 in profit)
         </label>
       </div>
 

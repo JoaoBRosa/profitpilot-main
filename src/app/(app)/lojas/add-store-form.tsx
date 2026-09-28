@@ -324,31 +324,31 @@ export function AddStoreForm({
                 </option>
               ))}
             </select>
-            {cogsMode === "percent" && (
-              <div className="mt-3">
-                <label className={labelCls}>
-                  % of revenue used as COGS
-                </label>
-                <input
-                  type="number"
-                  name="cogsPercent"
-                  inputMode="decimal"
-                  min={0}
-                  max={100}
-                  step="0.1"
-                  required
-                  value={cogsPercent}
-                  onChange={(e) => setCogsPercent(e.target.value)}
-                  className={inputCls}
-                  placeholder="e.g. 30"
-                />
-                <p className="mt-1 text-xs text-muted-foreground">
-                  COGS = this % of each sale’s gross revenue. The EU
-                  €3/order fee is a separate P&amp;L line, outside this %. Refunds
-                  hit the P&amp;L on the day they are issued.
-                </p>
-              </div>
-            )}
+            <div className="mt-3">
+              <label className={labelCls}>
+                % of revenue used as COGS
+              </label>
+              <input
+                type="number"
+                name="cogsPercent"
+                inputMode="decimal"
+                min={0}
+                max={100}
+                step="0.1"
+                value={cogsPercent}
+                onChange={(e) => {
+                  setCogsPercent(e.target.value);
+                  if (e.target.value.trim()) setCogsMode("percent");
+                }}
+                className={inputCls}
+                placeholder="e.g. 30"
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Type a number to use COGS as this % of each sale’s gross
+                revenue. The EU €3/order fee is a separate P&amp;L line. Leave
+                empty if you use another COGS mode.
+              </p>
+            </div>
             <p className="mt-1 text-xs text-muted-foreground">
               By order, by day or % of revenue: the top products on the
               dashboard switch to units sold.
@@ -391,6 +391,16 @@ export function AddStoreForm({
             P&amp;L. 50 = only half. Revenue, ads and cash stay at 100%.
           </p>
         </div>
+
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            name="freeShipping"
+            type="checkbox"
+            defaultChecked
+            className="h-4 w-4 rounded border-border"
+          />
+          I offer free shipping (don’t count Shopify shipping on the P&amp;L)
+        </label>
 
         <button
           type="submit"
