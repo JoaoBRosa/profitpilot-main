@@ -243,6 +243,7 @@ export async function buildPortfolioSummary(
   let cogsIncomplete = false;
   let missingCogsCount = 0;
   let missingCogsMessage = "";
+  let missingAdSpendDays = 0;
   let totalOwnedProfit = 0;
 
   const workspaceRows = await Promise.all(
