@@ -412,7 +412,6 @@ export default async function DefinicoesPage() {
                           currency,
                           status,
                           autoSync: s.autoSync ?? true,
-                          freeShipping: s.freeShipping ?? false,
                           startingBalance: s.startingBalance ?? 0,
                           startingBalanceDate: s.startingBalanceDate
                             ? new Date(s.startingBalanceDate).toISOString().slice(0, 10)

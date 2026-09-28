@@ -225,7 +225,6 @@ export function orderProfitBase(order: OrderMoneyFields): number {
   return (
     orderNetRevenueBase(order) -
     orderCogsBase(order) -
-    orderShippingBase(order) -
     orderFeesBase(order)
   );
 }

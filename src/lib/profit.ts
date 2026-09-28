@@ -10,7 +10,8 @@ export type ProfitInputs = {
   refunds?: number;
 };
 
-/** Net Profit = REV − COGS − envio − taxas − ad spend − opex − chargebacks − reembolsos + outras receitas. */
+/** Net Profit = REV − COGS − taxas − ad spend − opex − chargebacks − reembolsos + outras receitas.
+ * Shopify shipping is not a P&L cost (these stores don’t charge shipping). */
 export function calcNetProfit(
   input: ProfitInputs,
   adSpend = 0,
@@ -21,7 +22,6 @@ export function calcNetProfit(
   return (
     input.revenue -
     input.cogs -
-    input.shipping -
     input.fees -
     (input.refunds ?? 0) -
     adSpend -
@@ -33,14 +33,13 @@ export function calcNetProfit(
 
 export function contributionMarginPct(input: ProfitInputs): number {
   if (input.revenue <= 0) return 0;
-  const cm =
-    input.revenue - input.cogs - input.shipping - input.fees;
+  const cm = input.revenue - input.cogs - input.fees;
   return (cm / input.revenue) * 100;
 }
 
 /** Break-even ROAS (revenue / contribution margin). */
 export function berRoas(input: ProfitInputs): number | null {
-  const cm = input.revenue - input.cogs - input.shipping - input.fees;
+  const cm = input.revenue - input.cogs - input.fees;
   if (cm <= 0) return null;
   return input.revenue / cm;
 }
@@ -98,7 +97,7 @@ export function formatProfitBreakdown(
     {
       revenue: input.revenue,
       cogs: input.cogs,
-      shipping: input.shipping ?? 0,
+      shipping: 0,
       fees: input.fees ?? 0,
       refunds,
     },
@@ -110,9 +109,6 @@ export function formatProfitBreakdown(
   const parts = [`REV ${fmtMoney(input.revenue)}`, `COGS −${fmtMoney(productCogs)}`];
   if (euFee > 0) parts.push(`EU fee −${fmtMoney(euFee)}`);
   if ((input.fees ?? 0) > 0) parts.push(`fees −${fmtMoney(input.fees ?? 0)}`);
-  if ((input.shipping ?? 0) > 0) {
-    parts.push(`shipping −${fmtMoney(input.shipping ?? 0)}`);
-  }
   if (refunds > 0) parts.push(`refunds −${fmtMoney(refunds)}`);
   if (adSpendKnown && adSpend > 0) parts.push(`ads −${fmtMoney(adSpend)}`);
   if (operatingExpenses > 0) {

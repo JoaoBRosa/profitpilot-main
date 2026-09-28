@@ -272,7 +272,7 @@ export function TreasuryClient() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Account balance = starting balance + received − COGS − shipping − ad spend
+            Account balance = starting balance + received − COGS − ad spend
             (from the store’s start). Does not include unpaid Shopify sales.
             “Receivable” = unpaid on Shopify + scheduled/on-the-way payouts.
           </p>

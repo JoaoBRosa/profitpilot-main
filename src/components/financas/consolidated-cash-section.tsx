@@ -92,7 +92,7 @@ export function ConsolidatedCashSection({
             {totals.outflowsTotalFmt}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            COGS, shipping, ads and expenses
+            COGS, ads and expenses
           </p>
         </div>
       </div>

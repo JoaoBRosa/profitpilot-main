@@ -38,15 +38,13 @@ function fmtBer(v: number | null) {
 function simulateBer(
   salePrice: number,
   unitCost: number,
-  shippingPerUnit: number,
   feesPerUnit: number,
 ) {
   const revenue = Math.max(0, salePrice);
   const cogs = Math.max(0, unitCost);
-  const shipping = Math.max(0, shippingPerUnit);
   const fees = Math.max(0, feesPerUnit);
-  const cm = revenue - cogs - shipping - fees;
-  const ber = berRoas({ revenue, cogs, shipping, fees });
+  const cm = revenue - cogs - fees;
+  const ber = berRoas({ revenue, cogs, shipping: 0, fees });
   const marginPct = revenue > 0 ? (cm / revenue) * 100 : 0;
   return { ber, contributionMargin: cm, marginPct };
 }
@@ -264,7 +262,6 @@ export function PrecosClient({
     simulateBer(
       effectiveSimPrice,
       effectiveSimCost,
-      snap.avgShippingPerUnit,
       snap.avgFeesPerUnit,
     );
 
@@ -399,8 +396,7 @@ export function PrecosClient({
                   </div>
                 </div>
                 <p className="mt-3 text-xs text-muted-foreground">
-                  Averages per unit (history): shipping{" "}
-                  {fmtMoney(snap.avgShippingPerUnit, currency)} · taxas{" "}
+                  Average fees per unit (history):{" "}
                   {fmtMoney(snap.avgFeesPerUnit, currency)}
                 </p>
               </div>
@@ -408,8 +404,8 @@ export function PrecosClient({
               <div className="rounded-lg border border-border bg-surface p-4 sm:p-5">
                 <h2 className="text-sm font-semibold">Simulador de BER</h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Expected selling price vs COGS — uses this variant’s average shipping
-                  and fees.
+                  Expected selling price vs COGS — uses this variant’s average
+                  fees.
                 </p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div>

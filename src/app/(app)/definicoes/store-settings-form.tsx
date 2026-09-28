@@ -28,7 +28,6 @@ export type StoreValues = {
   currency: string;
   status: "active" | "paused" | "archived";
   autoSync: boolean;
-  freeShipping: boolean;
   startingBalance: number;
   startingBalanceDate: string;
   /** Códigos ISO selected; vazio = todos os países. */
@@ -451,17 +450,6 @@ export function StoreSettingsForm({
             className="h-4 w-4 rounded border-border"
           />
           Include this store in automatic sync
-        </label>
-        <label className="flex items-center gap-2 text-sm sm:col-span-2">
-          <input
-            name="freeShipping"
-            type="checkbox"
-            defaultChecked={store.freeShipping}
-            disabled={!canEdit}
-            className="h-4 w-4 rounded border-border"
-          />
-          I offer free shipping (ignore Shopify’s shipping amount —
-          it always stays 0 in profit)
         </label>
       </div>
 

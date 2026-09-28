@@ -28,7 +28,7 @@ describe("calcDailyProfit", () => {
       },
       30,
     );
-    assert.equal(profit, 65);
+    assert.equal(profit, 75);
   });
 
   it("dia só com reembolso fica com lucro negativo", () => {

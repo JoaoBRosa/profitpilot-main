@@ -377,8 +377,7 @@ export async function buildPortfolioSummary(
     {
       label: "Total costs",
       value: money(
-        totalAgg.cogs +
-          totalAgg.shipping +
+          totalAgg.cogs +
           totalAgg.fees +
           totalAgg.adSpend +
           totalAgg.refunds,

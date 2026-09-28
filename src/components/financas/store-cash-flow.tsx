@@ -59,7 +59,6 @@ export function StoreCashFlowSection({
         ]
       : []),
     { label: "COGS", value: `−${cash.outflowsCogsFmt}`, tone: "text-negative" },
-    { label: "Shipping", value: `−${cash.outflowsShippingFmt}`, tone: "text-negative" },
     { label: "Ad Spend", value: `−${cash.outflowsAdSpendFmt}`, tone: "text-negative" },
     ...(cash.outflowsOpEx > 0
       ? [
@@ -169,7 +168,7 @@ export function StoreCashFlowSection({
             {cash.cashOnHandFmt}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Starting + received + capital − COGS − shipping − ads − expenses −
+            Starting + received + capital − COGS − ads − expenses −
             levantamentos
           </p>
         </div>
@@ -207,7 +206,7 @@ export function StoreCashFlowSection({
             {cash.outflowsTotalFmt}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            COGS, shipping, ads and expenses
+            COGS, ads and expenses
           </p>
         </div>
       </div>

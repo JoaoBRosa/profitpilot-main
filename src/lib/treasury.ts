@@ -12,7 +12,6 @@ import { moneyToBase } from "@/lib/fx";
 import { resolvePayoutNetBase } from "@/lib/payout-shopify-fx";
 import {
   cogsSumExprForMode,
-  shippingSumBaseExpr,
 } from "@/lib/order-money";
 import { mergePaidOrderFilter } from "@/lib/order-financial-status";
 import type { CogsMode } from "@/lib/cogs-modes";
@@ -392,12 +391,7 @@ async function sumOrderOutflowsSince(
     }
   }
 
-  const shippingRows = await Order.aggregate<{ shipping: number }>([
-    { $match: mergePaidOrderFilter({ storeId, ...dateMatch }) },
-    { $group: { _id: null, shipping: shippingSumBaseExpr } },
-  ]);
-
-  return { cogs, shipping: shippingRows[0]?.shipping ?? 0 };
+  return { cogs, shipping: 0 };
 }
 
 function resolveSinceDate(

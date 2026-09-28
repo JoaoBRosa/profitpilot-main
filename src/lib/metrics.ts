@@ -790,7 +790,7 @@ function buildExtendedStoreKpis(
       label: "Contrib. margin %",
       value: formatPercent(curCm),
       title:
-        "Margin before ad spend (REV − COGS − shipping − fees) / REV",
+        "Margin before ad spend (REV − COGS − fees) / REV",
       delta: curCm - prevCm,
       deltaLabel: deltaSuffix,
       deltaIsPoints: true,
@@ -819,14 +819,6 @@ function buildExtendedStoreKpis(
           },
         ]
       : []),
-    {
-      label: "Shipping",
-      value: money(cur.shipping),
-      title: fmtMoney(cur.shipping),
-      delta: deltaPct(cur.shipping, prev.shipping),
-      deltaLabel: deltaSuffix,
-      icon: "euro",
-    },
     {
       label: "Fees",
       value: money(cur.fees),
@@ -1007,14 +999,6 @@ function buildExtendedWorkspaceKpis(
           },
         ]
       : []),
-    {
-      label: "Shipping",
-      value: money(cur.shipping),
-      title: fmtMoney(cur.shipping),
-      delta: deltaPct(cur.shipping, prev.shipping),
-      deltaLabel: deltaSuffix,
-      icon: "euro",
-    },
     {
       label: "Fees",
       value: money(cur.fees),
@@ -2200,12 +2184,9 @@ async function buildTopProductsByProfit(
     const netRevBase =
       order.amountsBase?.netRevenue ??
       (order.netRevenue ?? 0) * orderFxRate(order);
-    const shippingBase =
-      order.amountsBase?.shipping ??
-      (order.shipping ?? 0) * orderFxRate(order);
     const feesBase =
       order.amountsBase?.fees ?? (order.fees ?? 0) * orderFxRate(order);
-    const overheadBase = shippingBase + feesBase;
+    const overheadBase = feesBase;
 
     let orderCogsStore = 0;
     for (const li of lines) {
@@ -2315,7 +2296,7 @@ function dominantStoreTimezone(
 
 /**
  * P&L (lucro real) por workspace a partir das orders sincronizadas.
- * Profit = revenue líquida − COGS − envio − taxas − ad spend.
+ * Profit = revenue − COGS − taxas − ad spend (shipping is not a cost).
  */
 export async function buildWorkspacePnl(
   workspaceId: string,
@@ -2451,7 +2432,7 @@ export async function buildWorkspacePnl(
       name,
       revenue: a.revenue,
       cogs: a.cogs,
-      shipping: a.shipping,
+      shipping: 0,
       fees: a.fees,
       refunds: a.refunds,
       adSpend: storeAd,
@@ -2589,7 +2570,6 @@ export function buildCostBreakdown(
     ...(euFee > 0
       ? [{ key: "eu_tax", label: EU_CUSTOMS_FEE_PNL_LABEL, value: euFee }]
       : []),
-    { key: "shipping", label: "Shipping", value: agg.shipping },
     { key: "fees", label: "Fees", value: agg.fees },
     ...(adSpendKnown
       ? [{ key: "adspend", label: "Ads", value: adSpend }]
@@ -3211,14 +3191,12 @@ export async function buildWorkspaceSummary(
         : null;
     const totalCostsStore =
       cur.cogs +
-      cur.shipping +
       cur.fees +
       (scopedAdSpendKnown ? curAdSpend : 0) +
       curOperatingExpenses +
       scopedCurCb;
     const prevTotalCostsStore =
       prev.cogs +
-      prev.shipping +
       prev.fees +
       (scopedPrevAdSpendKnown ? prevAdSpend : 0) +
       prevOperatingExpenses +
@@ -3252,7 +3230,7 @@ export async function buildWorkspaceSummary(
       {
         label: "Total costs",
         value: money(totalCostsStore),
-        title: `Product + shipping + fees${scopedAdSpendKnown ? " + ads" : ""}${curOperatingExpenses > 0 ? " + expenses" : ""}${scopedCurCb > 0 ? " + chargebacks" : ""} = ${fmtMoney(totalCostsStore)}`,
+        title: `Product + fees${scopedAdSpendKnown ? " + ads" : ""}${curOperatingExpenses > 0 ? " + expenses" : ""}${scopedCurCb > 0 ? " + chargebacks" : ""} = ${fmtMoney(totalCostsStore)}`,
         delta: deltaPct(totalCostsStore, prevTotalCostsStore),
         deltaLabel: deltaSuffix,
         icon: "euro",
@@ -3292,7 +3270,6 @@ export async function buildWorkspaceSummary(
   } else {
     const totalCostsWorkspace =
       totals.cogs +
-      totals.shipping +
       totals.fees +
       (curAdSpendKnownWorkspace ? adSpend : 0) +
       curOperatingExpenses +
@@ -3319,7 +3296,7 @@ export async function buildWorkspaceSummary(
       {
         label: "Total costs",
         value: money(totalCostsWorkspace),
-        title: `Product + shipping + fees${curAdSpendKnownWorkspace ? " + ads" : ""}${curOperatingExpenses > 0 ? " + expenses" : ""}${curChargebacks > 0 ? " + chargebacks" : ""} = ${fmtMoney(totalCostsWorkspace)}`,
+        title: `Product + fees${curAdSpendKnownWorkspace ? " + ads" : ""}${curOperatingExpenses > 0 ? " + expenses" : ""}${curChargebacks > 0 ? " + chargebacks" : ""} = ${fmtMoney(totalCostsWorkspace)}`,
       },
       { label: "Margin %", value: formatPercent(margin) },
       {
@@ -3549,16 +3526,6 @@ export async function buildWorkspaceSummary(
         label: EU_CUSTOMS_FEE_PNL_LABEL,
         value: -euCustomsFee,
         display: fmtMoney(-euCustomsFee),
-        type: "negative",
-      });
-    }
-
-    if (cur.shipping > 0) {
-      waterfallCostSteps.push({
-        key: "shipping",
-        label: "Shipping",
-        value: -cur.shipping,
-        display: fmtMoney(-cur.shipping),
         type: "negative",
       });
     }
@@ -4101,7 +4068,7 @@ export async function fetchStoreDayFinancials(
     revenue: o.revenue,
     cogs: o.cogs,
     refunds: o.refunds,
-    shipping: o.shipping,
+    shipping: 0,
     fees: o.fees,
     adSpend: hasEntry ? ad : null,
     operatingExpenses,
@@ -4312,7 +4279,7 @@ export async function fetchStoreRangeFinancials(
     revenue: totals.revenue,
     cogs: totals.cogs,
     refunds: totals.refunds,
-    shipping: totals.shipping,
+    shipping: 0,
     fees: totals.fees,
     adSpend: adSpendHasEntry ? adSpend : null,
     operatingExpenses,
@@ -4548,7 +4515,7 @@ export async function buildStoreDailySheet(
       dateLabel: formatDateKeyLabel(dateKey, { withYear: true }),
       revenue: o.revenue,
       cogs: o.cogs,
-      shipping: o.shipping,
+      shipping: 0,
       fees: o.fees,
       refunds: o.refunds,
       operatingExpenses: dayOpEx,

@@ -195,7 +195,7 @@ export function DashboardKpiSection({
           <p className="text-xs text-muted-foreground">
             <strong className="font-medium text-foreground">BER</strong> =
             Break-even ROAS — the minimum ROAS so you don’t lose money after
-            COGS, shipping and fees. If actual ROAS is below BER, you are
+            COGS and fees. If actual ROAS is below BER, you are
             losing money.
           </p>
         </div>

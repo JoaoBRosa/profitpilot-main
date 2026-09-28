@@ -120,7 +120,6 @@ export default async function FinancasPage({
           },
         ]
       : []),
-    { label: "Shipping", value: -totals.shipping, tone: "text-negative", share: totals.shipping },
     { label: "Transaction fees", value: -totals.fees, tone: "text-negative", share: totals.fees },
     { label: "Ad Spend", value: -totals.adSpend, tone: "text-negative", share: totals.adSpend },
   ];
@@ -232,7 +231,6 @@ export default async function FinancasPage({
           <p className="mt-1 text-xl font-semibold tabular-nums" data-sensitive>
             {money(
               totals.cogs +
-                totals.shipping +
                 totals.fees +
                 totals.adSpend +
                 totals.operatingExpenses,

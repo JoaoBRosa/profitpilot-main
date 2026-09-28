@@ -39,7 +39,7 @@ export const METRIC_CATALOG: MetricDefinition[] = [
     id: "total_costs",
     label: "Total costs",
     category: "custos",
-    description: "Product + shipping + fees + ads + expenses",
+    description: "Product + fees + ads + expenses",
   },
   {
     id: "margin_pct",
@@ -88,12 +88,6 @@ export const METRIC_CATALOG: MetricDefinition[] = [
     label: "COGS",
     category: "custos",
     description: "Cost of goods sold",
-  },
-  {
-    id: "shipping",
-    label: "Shipping",
-    category: "custos",
-    description: "Shipping costs",
   },
   {
     id: "fees",
@@ -223,7 +217,6 @@ export const METRIC_PANEL_PRESETS: MetricPanelPreset[] = [
       "contribution_margin",
       "revenue",
       "cogs",
-      "shipping",
       "fees",
       "refunds",
       "ad_spend",

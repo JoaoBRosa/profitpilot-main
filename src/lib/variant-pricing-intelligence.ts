@@ -188,10 +188,9 @@ export function simulateVariantBer(opts: {
 } {
   const revenue = Math.max(0, opts.salePrice);
   const cogs = Math.max(0, opts.unitCost);
-  const shipping = Math.max(0, opts.shippingPerUnit);
   const fees = Math.max(0, opts.feesPerUnit);
-  const cm = revenue - cogs - shipping - fees;
-  const ber = berRoas({ revenue, cogs, shipping, fees });
+  const cm = revenue - cogs - fees;
+  const ber = berRoas({ revenue, cogs, shipping: 0, fees });
   const marginPct = revenue > 0 ? (cm / revenue) * 100 : 0;
   return {
     ber,
@@ -370,9 +369,6 @@ export async function loadVariantPricingSnapshot(
     const netRevBase =
       order.amountsBase?.netRevenue ??
       (order.netRevenue ?? 0) * orderFxRate(order);
-    const shippingBase =
-      order.amountsBase?.shipping ??
-      (order.shipping ?? 0) * orderFxRate(order);
     const feesBase =
       order.amountsBase?.fees ?? (order.fees ?? 0) * orderFxRate(order);
     const cogsBaseTotal = orderCogsBase(order);
@@ -397,7 +393,7 @@ export async function loadVariantPricingSnapshot(
           ? cogsBaseTotal * (costStore / orderCogsStore)
           : costStore * orderFxRate(order);
       const share = storeBasis > 0 ? lineRevStore / storeBasis : 0;
-      const ship = shippingBase * share;
+      const ship = 0;
       const fee = feesBase * share;
 
       sales.push({

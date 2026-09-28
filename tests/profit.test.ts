@@ -11,12 +11,12 @@ import {
 } from "../src/lib/profit.ts";
 
 describe("calcNetProfit", () => {
-  it("subtrai COGS, envio, taxas e ad spend da revenue líquida", () => {
+  it("subtrai COGS, taxas e ad spend da revenue líquida", () => {
     const profit = calcNetProfit(
       { revenue: 1000, cogs: 300, shipping: 50, fees: 30 },
       120,
     );
-    assert.equal(profit, 500);
+    assert.equal(profit, 550);
   });
 
   it("subtrai reembolsos emitidos quando a REV é bruta", () => {
@@ -24,7 +24,7 @@ describe("calcNetProfit", () => {
       { revenue: 1000, cogs: 300, shipping: 50, fees: 30, refunds: 80 },
       120,
     );
-    assert.equal(profit, 420);
+    assert.equal(profit, 470);
   });
 
   it("lucro negativo quando custos excedem revenue", () => {
@@ -32,7 +32,7 @@ describe("calcNetProfit", () => {
       { revenue: 100, cogs: 80, shipping: 30, fees: 10 },
       50,
     );
-    assert.equal(profit, -70);
+    assert.equal(profit, -40);
   });
 
   it("subtrai despesas operacionais (apps/fixos)", () => {
@@ -81,14 +81,14 @@ describe("contributionMarginPct", () => {
       shipping: 20,
       fees: 0,
     });
-    assert.equal(pct, 50);
+    assert.equal(pct, 60);
   });
 });
 
 describe("berRoas", () => {
   it("devolve null quando margem de contribuição não é positiva", () => {
     assert.equal(
-      berRoas({ revenue: 100, cogs: 90, shipping: 20, fees: 0 }),
+      berRoas({ revenue: 100, cogs: 90, shipping: 0, fees: 20 }),
       null,
     );
   });
@@ -100,7 +100,7 @@ describe("berRoas", () => {
       shipping: 50,
       fees: 0,
     });
-    assert.equal(roas, 2);
+    assert.equal(roas, 1.5);
   });
 });
 

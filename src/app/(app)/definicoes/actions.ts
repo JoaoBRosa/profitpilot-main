@@ -112,7 +112,6 @@ const storeSchema = z.object({
   name: z.string().trim().min(1, "Give the store a name."),
   status: z.enum(["active", "paused", "archived"]),
   autoSync: z.boolean(),
-  freeShipping: z.boolean(),
   startingBalance: z.number(),
   startingBalanceDate: z.string().trim(),
   analyticsSessionCountries: z.array(z.string()),
@@ -167,7 +166,6 @@ export async function updateStoreSettingsAction(
     name: formData.get("name"),
     status: formData.get("status"),
     autoSync: formData.get("autoSync") === "on",
-    freeShipping: formData.get("freeShipping") === "on",
     startingBalance: numOpt(formData.get("startingBalance")),
     startingBalanceDate: String(formData.get("startingBalanceDate") ?? ""),
     analyticsSessionCountries: formData
@@ -263,7 +261,6 @@ export async function updateStoreSettingsAction(
         name: d.name,
         status: d.status,
         autoSync: d.status === "archived" ? false : d.autoSync,
-        freeShipping: d.freeShipping,
         startingBalance: d.startingBalance,
         startingBalanceDate,
         analyticsSessionCountry,
@@ -285,21 +282,6 @@ export async function updateStoreSettingsAction(
   );
   if (res.matchedCount === 0) {
     return { error: "Store not found." };
-  }
-
-  // Portes grátis: zera o envio já sincronizado imediatamente (sem esperar
-  // por uma nova sync). Se desligares depois, a próxima sync repõe o valor
-  // real da Shopify (não é guardado nada que precise de reverter).
-  if (d.freeShipping) {
-    await Order.updateMany(
-      { storeId: d.storeId },
-      {
-        $set: {
-          shipping: 0,
-          "amountsBase.shipping": 0,
-        },
-      },
-    );
   }
 
   if (cogsMode === "percent") {

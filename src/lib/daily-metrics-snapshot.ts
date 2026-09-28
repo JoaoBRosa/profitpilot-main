@@ -96,7 +96,7 @@ async function buildDayMetricPayload(
     revenue,
     orders,
     cogs: financials.cogs,
-    shippingCost: financials.shipping,
+    shippingCost: 0,
     feesTotal: financials.fees,
     refunds: financials.refunds,
     chargebacks: financials.chargebacks,

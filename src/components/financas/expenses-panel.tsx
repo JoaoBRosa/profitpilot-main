@@ -135,7 +135,7 @@ export function ExpensesPanel({
 
       {expenses.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No expenses recorded yet. Profit only includes COGS, shipping, fees and
+          No expenses recorded yet. Profit only includes COGS, fees and
           ads until you add apps or subscriptions here.
         </p>
       ) : filteredExpenses.length === 0 ? (

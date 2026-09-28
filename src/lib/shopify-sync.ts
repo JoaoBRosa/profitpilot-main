@@ -1525,9 +1525,7 @@ export async function syncOrdersPage(
       const totalPrice = num(o.currentTotalPriceSet?.shopMoney.amount);
       const subtotal = num(o.currentSubtotalPriceSet?.shopMoney.amount);
       const refunded = num(o.totalRefundedSet?.shopMoney.amount);
-      const shipping = store.freeShipping
-        ? 0
-        : num(o.totalShippingPriceSet?.shopMoney.amount);
+      const shipping = 0;
       const netRevenue = orderNetRevenue({ subtotal, totalPrice, refunded });
       // Modo "percent": COGS = % fixa da receita bruta (antes de reembolsos).
       const cogs =

@@ -210,7 +210,6 @@ export type OrderExportRow = {
   financialStatus: string;
   revenue: number;
   cogs: number;
-  shipping: number;
   fees: number;
   profit: number;
   refunded: number;
@@ -248,7 +247,7 @@ export async function listStoreOrdersForExport(
     .sort({ orderDate: -1 })
     .limit(limit)
     .select(
-      "name orderDate financialStatus fulfillmentStatus cogs shipping fees refunded manualCogs amountsBase netRevenue subtotal totalPrice",
+      "name orderDate financialStatus fulfillmentStatus cogs fees refunded manualCogs amountsBase netRevenue subtotal totalPrice",
     )
     .lean();
 
@@ -260,7 +259,6 @@ export async function listStoreOrdersForExport(
       financialStatus: statusLabel(o.financialStatus),
       revenue: counts ? orderNetRevenueBase(o) : 0,
       cogs: counts ? orderCogsBase(o) : 0,
-      shipping: counts ? (o.amountsBase?.shipping ?? o.shipping ?? 0) : 0,
       fees: counts ? (o.amountsBase?.fees ?? o.fees ?? 0) : 0,
       profit: counts ? orderProfitBase(o) : 0,
       refunded: counts ? orderRefundedBase(o) : 0,

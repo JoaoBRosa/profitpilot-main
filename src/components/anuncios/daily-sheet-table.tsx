@@ -57,7 +57,6 @@ export function DailySheetTable({
                 <>
                   <th className="px-3 py-2 text-right">Revenue</th>
                   <th className="px-3 py-2 text-right">COGS</th>
-                  <th className="px-3 py-2 text-right">Shipping</th>
                   <th className="px-3 py-2 text-right">Fees</th>
                 </>
               )}
@@ -162,9 +161,6 @@ function DesktopRow({
           </td>
           <td className="px-3 py-2 text-right tabular-nums">
             <Sensitive>{money(row.cogs)}</Sensitive>
-          </td>
-          <td className="px-3 py-2 text-right tabular-nums">
-            <Sensitive>{money(row.shipping)}</Sensitive>
           </td>
           <td className="px-3 py-2 text-right tabular-nums">
             <Sensitive>{money(row.fees)}</Sensitive>
@@ -297,7 +293,6 @@ function MobileCard({
           <>
             <Readout label="Revenue" value={money(row.revenue)} />
             <Readout label="COGS" value={money(row.cogs)} />
-            <Readout label="Shipping" value={money(row.shipping)} />
             <Readout label="Fees" value={money(row.fees)} />
           </>
         )}
