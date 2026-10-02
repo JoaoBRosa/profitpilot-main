@@ -2,11 +2,15 @@ import "server-only";
 import type { Types } from "mongoose";
 import { Dispute } from "@/models/Dispute";
 import { Order } from "@/models/Order";
+import { Store } from "@/models/Store";
+import { Workspace } from "@/models/Workspace";
 import { orderDateMatch, type ResolvedPeriod } from "@/lib/period";
 import {
   dateKeyInTimezone,
+  DEFAULT_STORE_TIMEZONE,
   orderDateMatchInTimezone,
 } from "@/lib/store-timezone";
+import { convertToBaseCurrency } from "@/lib/fx";
 
 const num = (v: unknown): number => {
   const n = Number(v);
@@ -64,14 +68,48 @@ function initiatedAtMatch(
 type DisputeLean = {
   storeId: Types.ObjectId;
   amount?: number | null;
+  currency?: string | null;
   status?: string | null;
   orderShopifyId?: string | null;
   initiatedAt: Date;
 };
 
+async function resolveBaseCurrency(
+  storeIds: Types.ObjectId[],
+  explicit?: string | null,
+): Promise<string> {
+  if (explicit && explicit.trim().length === 3) return explicit.toUpperCase();
+  if (!storeIds.length) return "EUR";
+  const store = await Store.findById(storeIds[0]).select("workspaceId").lean();
+  if (!store?.workspaceId) return "EUR";
+  const ws = await Workspace.findById(store.workspaceId)
+    .select("baseCurrency")
+    .lean();
+  return (ws?.baseCurrency ?? "EUR").toUpperCase();
+}
+
+async function disputeAmountInBase(
+  amount: number,
+  currency: string | null | undefined,
+  initiatedAt: Date,
+  baseCurrency: string,
+  storeTz?: string | null,
+): Promise<number> {
+  const from = (currency ?? baseCurrency).toUpperCase();
+  const to = baseCurrency.toUpperCase();
+  if (!(amount > 0) || from === to) return amount;
+  const dateKey = storeTz
+    ? dateKeyInTimezone(initiatedAt, storeTz)
+    : initiatedAt.toISOString().slice(0, 10);
+  const fx = await convertToBaseCurrency(amount, from, to, dateKey);
+  return fx.amountBase;
+}
+
 async function netChargebacksFromDisputes(
   disputes: DisputeLean[],
   storeIds: Types.ObjectId[],
+  baseCurrency: string,
+  storeTz?: string | null,
 ): Promise<{ byStore: Map<string, number>; total: number }> {
   const byStore = new Map<string, number>();
   if (!disputes.length) return { byStore, total: 0 };
@@ -89,19 +127,34 @@ async function netChargebacksFromDisputes(
       storeId: { $in: storeIds },
       shopifyId: { $in: orderIds },
     })
-      .select("shopifyId refunded")
+      .select("shopifyId storeId refunded amountsBase.refunded")
       .lean();
     for (const o of orders) {
-      refundByOrder.set(String(o.shopifyId), num(o.refunded));
+      const refundBase =
+        o.amountsBase?.refunded != null
+          ? num(o.amountsBase.refunded)
+          : num(o.refunded);
+      refundByOrder.set(`${String(o.storeId)}:${String(o.shopifyId)}`, refundBase);
     }
   }
 
+  const tz = storeTz ?? DEFAULT_STORE_TIMEZONE;
   let total = 0;
   for (const d of disputes) {
     if (!disputeCountsAsCost(d.status)) continue;
-    const effective = effectiveChargebackAmount(
+    const amountBase = await disputeAmountInBase(
       num(d.amount),
-      d.orderShopifyId ? (refundByOrder.get(d.orderShopifyId) ?? 0) : 0,
+      d.currency,
+      d.initiatedAt,
+      baseCurrency,
+      tz,
+    );
+    const refundKey = d.orderShopifyId
+      ? `${String(d.storeId)}:${d.orderShopifyId}`
+      : "";
+    const effective = effectiveChargebackAmount(
+      amountBase,
+      refundKey ? (refundByOrder.get(refundKey) ?? 0) : 0,
     );
     if (effective <= 0.009) continue;
     total += effective;
@@ -116,15 +169,22 @@ export async function sumChargebacksByStore(
   storeIds: Types.ObjectId[],
   slice: DateSlice,
   storeTz?: string | null,
+  baseCurrency?: string | null,
 ): Promise<Map<string, number>> {
   if (!storeIds.length) return new Map();
+  const currency = await resolveBaseCurrency(storeIds, baseCurrency);
   const disputes = await Dispute.find({
     storeId: { $in: storeIds },
     ...initiatedAtMatch(slice, storeTz),
   })
-    .select("storeId amount status orderShopifyId initiatedAt")
+    .select("storeId amount currency status orderShopifyId initiatedAt")
     .lean();
-  const { byStore } = await netChargebacksFromDisputes(disputes, storeIds);
+  const { byStore } = await netChargebacksFromDisputes(
+    disputes,
+    storeIds,
+    currency,
+    storeTz,
+  );
   return byStore;
 }
 
@@ -133,8 +193,14 @@ export async function sumChargebacksForStoreDay(
   storeId: Types.ObjectId,
   slice: DateSlice,
   storeTz: string,
+  baseCurrency?: string | null,
 ): Promise<number> {
-  const map = await sumChargebacksByStore([storeId], slice, storeTz);
+  const map = await sumChargebacksByStore(
+    [storeId],
+    slice,
+    storeTz,
+    baseCurrency,
+  );
   return map.get(String(storeId)) ?? 0;
 }
 
@@ -143,15 +209,17 @@ export async function sumChargebacksByDayKey(
   storeIds: Types.ObjectId[],
   slice: DateSlice,
   storeTz: string,
+  baseCurrency?: string | null,
 ): Promise<Map<string, number>> {
   const byDay = new Map<string, number>();
   if (!storeIds.length) return byDay;
+  const currency = await resolveBaseCurrency(storeIds, baseCurrency);
 
   const disputes = await Dispute.find({
     storeId: { $in: storeIds },
     ...initiatedAtMatch(slice, storeTz),
   })
-    .select("storeId amount status orderShopifyId initiatedAt")
+    .select("storeId amount currency status orderShopifyId initiatedAt")
     .lean();
 
   const orderIds = [
@@ -167,18 +235,32 @@ export async function sumChargebacksByDayKey(
       storeId: { $in: storeIds },
       shopifyId: { $in: orderIds },
     })
-      .select("shopifyId refunded")
+      .select("shopifyId storeId refunded amountsBase.refunded")
       .lean();
     for (const o of orders) {
-      refundByOrder.set(String(o.shopifyId), num(o.refunded));
+      const refundBase =
+        o.amountsBase?.refunded != null
+          ? num(o.amountsBase.refunded)
+          : num(o.refunded);
+      refundByOrder.set(`${String(o.storeId)}:${String(o.shopifyId)}`, refundBase);
     }
   }
 
   for (const d of disputes) {
     if (!disputeCountsAsCost(d.status)) continue;
-    const effective = effectiveChargebackAmount(
+    const amountBase = await disputeAmountInBase(
       num(d.amount),
-      d.orderShopifyId ? (refundByOrder.get(d.orderShopifyId) ?? 0) : 0,
+      d.currency,
+      d.initiatedAt,
+      currency,
+      storeTz,
+    );
+    const refundKey = d.orderShopifyId
+      ? `${String(d.storeId)}:${d.orderShopifyId}`
+      : "";
+    const effective = effectiveChargebackAmount(
+      amountBase,
+      refundKey ? (refundByOrder.get(refundKey) ?? 0) : 0,
     );
     if (effective <= 0.009) continue;
     const dayKey = dateKeyInTimezone(new Date(d.initiatedAt), storeTz);
@@ -192,8 +274,14 @@ export async function sumChargebacksTotal(
   storeIds: Types.ObjectId[],
   slice: DateSlice,
   storeTz?: string | null,
+  baseCurrency?: string | null,
 ): Promise<number> {
-  const byStore = await sumChargebacksByStore(storeIds, slice, storeTz);
+  const byStore = await sumChargebacksByStore(
+    storeIds,
+    slice,
+    storeTz,
+    baseCurrency,
+  );
   let total = 0;
   for (const v of byStore.values()) total += v;
   return total;

@@ -149,7 +149,7 @@ export default async function FinancasPage({
   }
   if (Math.abs(profitShareAdjustment) > 0.005) {
     lines.push({
-      label: "Partner profit share",
+      label: "Partner’s profit share",
       value: -profitShareAdjustment,
       tone: "text-muted-foreground",
       share: Math.abs(profitShareAdjustment),
@@ -433,7 +433,7 @@ export default async function FinancasPage({
                   className={`px-5 py-3 text-right tabular-nums ${s.netProfit >= 0 ? "text-positive" : "text-negative"}`}
                   title={
                     hasCustomProfitShare(s.profitSharePercent)
-                      ? `Store profit ${money(s.operatingNetProfit)} · ${formatPercent(s.profitSharePercent)} in P&L`
+                      ? `Store profit ${money(s.operatingNetProfit)} after 100% of costs · you keep ${formatPercent(s.profitSharePercent)}`
                       : undefined
                   }
                   data-sensitive

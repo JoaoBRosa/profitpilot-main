@@ -45,8 +45,11 @@ import { mergeEuCustomsEligibleOrderFilter } from "@/lib/order-fulfillment-statu
 export { appliesAutoEuCustomsFees } from "@/lib/cogs-modes";
 
 /** @deprecated use appliesAutoEuCustomsFees */
-export function appliesEuCategoryFees(mode?: CogsMode | null): boolean {
-  return appliesAutoEuCustomsFees(mode);
+export function appliesEuCategoryFees(
+  mode?: CogsMode | null,
+  opts?: { cogsPercentIncludesEuFee?: boolean | null },
+): boolean {
+  return appliesAutoEuCustomsFees(mode, opts);
 }
 
 export function isEuCustomsFeeDay(dateKey: string): boolean {
@@ -286,9 +289,14 @@ export async function sumEuCategoryFeesByDay(
   dayKeys: string[],
 ): Promise<Map<string, number>> {
   const store = await Store.findById(storeId)
-    .select("workspaceId ianaTimezone cogsMode analyticsSessionCountry")
+    .select("workspaceId ianaTimezone cogsMode cogsPercentIncludesEuFee analyticsSessionCountry")
     .lean();
-  if (!store || !appliesAutoEuCustomsFees(store.cogsMode as CogsMode)) {
+  if (
+    !store ||
+    !appliesAutoEuCustomsFees(store.cogsMode as CogsMode, {
+      cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+    })
+  ) {
     return new Map();
   }
   const baseCurrency = await getBaseCurrency(store.workspaceId);
@@ -347,9 +355,14 @@ export async function sumEuCategoryFeesForPeriod(
 ): Promise<number> {
   if (!storeIds.length) return 0;
   const store = await Store.findById(storeIds[0])
-    .select("workspaceId cogsMode analyticsSessionCountry")
+    .select("workspaceId cogsMode cogsPercentIncludesEuFee analyticsSessionCountry")
     .lean();
-  if (!store || !appliesAutoEuCustomsFees(store.cogsMode as CogsMode)) {
+  if (
+    !store ||
+    !appliesAutoEuCustomsFees(store.cogsMode as CogsMode, {
+      cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+    })
+  ) {
     return 0;
   }
   const baseCurrency = await getBaseCurrency(store.workspaceId);
@@ -469,9 +482,14 @@ export async function countMissingEuCustomsOrdersWithoutCountry(
   fromDateKey = EU_CUSTOMS_FEE_EFFECTIVE_FROM,
 ): Promise<number> {
   const store = await Store.findById(storeId)
-    .select("analyticsSessionCountry cogsMode")
+    .select("analyticsSessionCountry cogsMode cogsPercentIncludesEuFee")
     .lean();
-  if (!store || !appliesAutoEuCustomsFees(store.cogsMode as CogsMode)) {
+  if (
+    !store ||
+    !appliesAutoEuCustomsFees(store.cogsMode as CogsMode, {
+      cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+    })
+  ) {
     return 0;
   }
   if (

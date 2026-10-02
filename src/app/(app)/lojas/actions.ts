@@ -88,6 +88,7 @@ const schema = z.object({
   startingBalance: zLocaleNumber(z.number().min(0)).optional(),
   startingBalanceDate: z.string().trim().optional(),
   freeShipping: z.boolean().optional(),
+  cogsPercentIncludesEuFee: z.boolean().optional(),
 });
 
 export async function addStoreAction(
@@ -114,6 +115,7 @@ export async function addStoreAction(
     cogsMode: String(formData.get("cogsMode") ?? ""),
     cogsPercent: formData.get("cogsPercent") ?? "",
     profitSharePercent: formData.get("profitSharePercent") ?? "100",
+    cogsPercentIncludesEuFee: formData.get("cogsPercentIncludesEuFee") === "on",
     cogsInputCurrency: String(formData.get("cogsInputCurrency") ?? ""),
     bankrollMode: String(formData.get("bankrollMode") ?? "workspace"),
     startingBalance: formData.get("startingBalance") ?? "0",
@@ -254,6 +256,7 @@ export async function addStoreAction(
     currency: shop.currencyCode || "EUR",
     cogsMode,
     cogsPercent,
+    cogsPercentIncludesEuFee: Boolean(parsed.data.cogsPercentIncludesEuFee),
     cogsInputCurrency,
     profitSharePercent: parsed.data.profitSharePercent,
     credentials,

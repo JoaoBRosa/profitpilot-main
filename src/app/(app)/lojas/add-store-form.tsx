@@ -340,9 +340,24 @@ export function AddStoreForm({
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 Type a number to use COGS as this % of each sale’s gross
-                revenue. The EU €3/order fee is a separate P&amp;L line. Leave
-                empty if you use another COGS mode.
+                revenue. Leave empty if you use another COGS mode.
               </p>
+              {cogsPercent.trim() !== "" && (
+                <label className="mt-3 flex items-start gap-2 text-sm">
+                  <input
+                    name="cogsPercentIncludesEuFee"
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 rounded border-border"
+                  />
+                  <span>
+                    This % already includes the €3 EU fee per order
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      Tick if the quote already covers Win-Win. Leave off to
+                      add €3/order on EU destinations as its own P&amp;L line.
+                    </span>
+                  </span>
+                </label>
+              )}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               By order, by day or % of revenue: the top products on the
@@ -370,15 +385,17 @@ export function AddStoreForm({
         </div>
 
         <div>
-          <label className={labelCls}>% of profit in the P&amp;L</label>
+          <label className={labelCls}>Your share of profit (%)</label>
           <DecimalInput
             name="profitSharePercent"
             defaultValue="100"
             className={inputCls}
+            placeholder="100"
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            Profit-share stores: 100 = all net profit counts in the final
-            P&amp;L. 50 = only half. Revenue, ads and cash stay at 100%.
+            You always book 100% of costs. Only this percent of <em>profit</em>{" "}
+            counts in the P&amp;L. 100 = fully yours. 50 = you keep half after
+            costs; losses stay 100% yours. Change this later in Settings → Stores.
           </p>
         </div>
 

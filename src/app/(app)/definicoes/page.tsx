@@ -195,7 +195,12 @@ export default async function DefinicoesPage() {
   await Promise.all(
     stores.map(async (s) => {
       const mode = (s.cogsMode ?? "shopify") as CogsMode;
-      if (!appliesAutoEuCustomsFees(mode)) return;
+      if (
+        !appliesAutoEuCustomsFees(mode, {
+          cogsPercentIncludesEuFee: s.cogsPercentIncludesEuFee,
+        })
+      )
+        return;
       const count = await countMissingEuCustomsOrdersWithoutCountry(s._id);
       missingShippingByStore.set(String(s._id), count);
     }),
@@ -399,9 +404,10 @@ export default async function DefinicoesPage() {
                       storeName={s.name}
                       displayUrl={getStoreDisplayUrl(s) ?? s.shopDomain ?? ""}
                       status={status}
+                      profitSharePercent={s.profitSharePercent ?? 100}
                     >
                       <StoreSettingsForm
-                        key={`${s._id}-${cogsMode}-${s.cogsPercent ?? ""}`}
+                        key={`${s._id}-${cogsMode}-${s.cogsPercent ?? ""}-${s.profitSharePercent ?? 100}`}
                         canEdit={canEditStores}
                         globalSyncLabel={globalSyncLabel}
                         baseCurrency={baseCurrency}
@@ -425,6 +431,9 @@ export default async function DefinicoesPage() {
                           cogsDayFromKey: s.cogsDayFromKey ?? null,
                           cogsMode,
                           cogsPercent: s.cogsPercent ?? null,
+                          cogsPercentIncludesEuFee: Boolean(
+                            s.cogsPercentIncludesEuFee,
+                          ),
                           profitSharePercent: s.profitSharePercent ?? 100,
                           cogsInputCurrency: s.cogsInputCurrency ?? "EUR",
                           externalGatewayPayoutBusinessDays:

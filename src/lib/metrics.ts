@@ -2618,7 +2618,7 @@ export function buildCostBreakdown(
   if (Number.isFinite(ownedNetProfit) && partnerCut > 0.005) {
     items.push({
       key: "profit_share",
-      label: "Partner profit share",
+      label: "Partner’s profit share",
       value: partnerCut,
       valueFmt: fmtMoney(partnerCut),
     });
@@ -3636,7 +3636,7 @@ export async function buildWorkspaceSummary(
         ? [
             {
               key: "profit_share",
-              label: `Partner profit share (${String(normalizeProfitSharePercent(scoped.profitSharePercent)).replace(".", ",")}% in P&L)`,
+              label: `Partner’s profit share (you keep ${String(normalizeProfitSharePercent(scoped.profitSharePercent)).replace(".", ",")}%)`,
               value: -partnerCut,
               display: fmtMoney(-partnerCut),
               type: "negative" as const,
@@ -3973,7 +3973,7 @@ export async function fetchStoreDayFinancials(
     ...NON_ARCHIVED_STORE_FILTER,
   })
     .select(
-      "ianaTimezone analyticsSessionCountry analyticsSessionCountries cogsMode cogsDayFromKey cogsModePriorToDayForce",
+      "ianaTimezone analyticsSessionCountry analyticsSessionCountries cogsMode cogsDayFromKey cogsModePriorToDayForce profitSharePercent",
     )
     .lean();
   if (!store) return null;
@@ -4057,12 +4057,15 @@ export async function fetchStoreDayFinancials(
     orders: 0,
   };
   const { amount: ad, hasEntry } = resolveDailyAdSpend(adByDay, dateKey);
-  const profit = calcDailyProfit(
-    o,
-    hasEntry ? ad : 0,
-    operatingExpenses,
-    dayChargebacks,
-    otherIncome,
+  const profit = applyProfitShare(
+    calcDailyProfit(
+      o,
+      hasEntry ? ad : 0,
+      operatingExpenses,
+      dayChargebacks,
+      otherIncome,
+    ),
+    store.profitSharePercent,
   );
   const fromKey = store.cogsDayFromKey ?? null;
   const dayNeedsManual =
@@ -4138,7 +4141,7 @@ export async function fetchStoreRangeFinancials(
     ...NON_ARCHIVED_STORE_FILTER,
   })
     .select(
-      "ianaTimezone analyticsSessionCountry analyticsSessionCountries cogsMode cogsDayFromKey cogsModePriorToDayForce",
+      "ianaTimezone analyticsSessionCountry analyticsSessionCountries cogsMode cogsDayFromKey cogsModePriorToDayForce profitSharePercent",
     )
     .lean();
   if (!store) return null;
@@ -4268,12 +4271,15 @@ export async function fetchStoreRangeFinancials(
     missingCogs = 0;
   }
 
-  const profit = calcDailyProfit(
-    totals,
-    adSpendHasEntry ? adSpend : 0,
-    operatingExpenses,
-    rangeChargebacks,
-    otherIncome,
+  const profit = applyProfitShare(
+    calcDailyProfit(
+      totals,
+      adSpendHasEntry ? adSpend : 0,
+      operatingExpenses,
+      rangeChargebacks,
+      otherIncome,
+    ),
+    store.profitSharePercent,
   );
 
   const funnelByCountry: StoreDayFunnelByCountry[] | undefined =
@@ -4445,7 +4451,7 @@ export async function buildStoreDailySheet(
     ...NON_ARCHIVED_STORE_FILTER,
   })
     .select(
-      "name currency ianaTimezone analyticsSessionCountry analyticsSessionCountries cogsMode cogsDayFromKey cogsModePriorToDayForce",
+      "name currency ianaTimezone analyticsSessionCountry analyticsSessionCountries cogsMode cogsDayFromKey cogsModePriorToDayForce profitSharePercent",
     )
     .lean();
   if (!store) return null;
@@ -4541,7 +4547,10 @@ export async function buildStoreDailySheet(
       storeId,
     );
     const sess = sessionsByDay.get(dateKey);
-    const profit = calcDailyProfit(o, adSpend ?? 0, dayOpEx, 0, dayIncome);
+    const profit = applyProfitShare(
+      calcDailyProfit(o, adSpend ?? 0, dayOpEx, 0, dayIncome),
+      store.profitSharePercent,
+    );
     return {
       dateKey,
       dateLabel: formatDateKeyLabel(dateKey, { withYear: true }),

@@ -38,6 +38,8 @@ export type StoreValues = {
   cogsDayFromKey?: string | null;
   cogsMode: CogsMode;
   cogsPercent: number | null;
+  /** When true, the COGS % already includes the €3 EU fee — don’t add it again. */
+  cogsPercentIncludesEuFee: boolean;
   /** 0–100; 100 = all of this store’s net profit counts in the P&L. */
   profitSharePercent: number;
   cogsInputCurrency: string;
@@ -88,6 +90,9 @@ export function StoreSettingsForm({
   );
   const [profitSharePercent, setProfitSharePercent] = useState<string>(
     String(store.profitSharePercent ?? 100).replace(".", ","),
+  );
+  const [cogsPercentIncludesEuFee, setCogsPercentIncludesEuFee] = useState(
+    Boolean(store.cogsPercentIncludesEuFee),
   );
   const multiCountry = selectedCountries.length > 1;
   const forceDayCogs =
@@ -293,10 +298,29 @@ export function StoreSettingsForm({
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
                 Type a number to use COGS as this % of each order’s gross
-                revenue (before refunds). The EU €3/order fee is a separate
-                P&amp;L line — it is not included in this percent. Leave empty
-                if you use Shopify, variant, order or by-day COGS instead.
+                revenue (before refunds). Leave empty if you use Shopify,
+                variant, order or by-day COGS instead.
               </p>
+              {(effectiveCogsMode === "percent" || cogsPercent.trim() !== "") && (
+                <label className="mt-3 flex items-start gap-2 text-sm">
+                  <input
+                    name="cogsPercentIncludesEuFee"
+                    type="checkbox"
+                    checked={cogsPercentIncludesEuFee}
+                    disabled={!canEdit}
+                    onChange={(e) => setCogsPercentIncludesEuFee(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-border"
+                  />
+                  <span>
+                    This % already includes the €3 EU fee per order
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      Tick if your supplier quote already covers Win-Win. Leave
+                      off to add €3/order on EU destinations as its own P&amp;L
+                      line (you pay it on top of the %).
+                    </span>
+                  </span>
+                </label>
+              )}
             </div>
           </div>
           <div>
@@ -321,15 +345,17 @@ export function StoreSettingsForm({
       </div>
 
       <div>
-        <p className="text-sm font-medium">Profit share</p>
+        <p className="text-sm font-medium">Your ownership of profit</p>
         <p className="mb-2 text-xs text-muted-foreground">
-          For stores you split with a partner. Only this percent of the store’s
-          net profit counts in the final P&amp;L and dashboard profit. Revenue,
-          ads and cash stay at 100% so you can still run the store.
+          You always book <strong className="font-medium">100% of costs</strong>{" "}
+          (COGS, ads, fees, expenses, chargebacks). Change this percent when you
+          only own part of the profit. A partner only gets a cut on profit days
+          — if the store loses money, the full loss stays yours. Revenue, ads
+          and cash stay at 100% so you can still run the store.
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelCls}>% of profit in the P&amp;L</label>
+            <label className={labelCls}>Your share of profit (%)</label>
             <div className="relative">
               <DecimalInput
                 name="profitSharePercent"
@@ -341,9 +367,30 @@ export function StoreSettingsForm({
               />
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              100 = all of it. 50 = half of this store’s profit (and half of
-              the loss) goes into the workspace P&amp;L.
+              100 = fully yours. 50 = you keep half the profit after costs.
+              Commas work (e.g. 33,3).
             </p>
+            {(() => {
+              const raw = profitSharePercent.trim().replace(",", ".");
+              const n = Number(raw);
+              const pct =
+                raw !== "" && Number.isFinite(n)
+                  ? Math.min(100, Math.max(0, n))
+                  : 100;
+              if (pct >= 99.999) return null;
+              const keep = (1000 * pct) / 100;
+              const keepFmt = keep.toLocaleString("pt-PT", {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2,
+              });
+              return (
+                <p className="mt-2 rounded-md border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
+                  Example at {String(pct).replace(".", ",")}%: a €1.000 profit
+                  day books €{keepFmt} in your P&amp;L. An €800 loss day books
+                  the full −€800 (you take all the costs).
+                </p>
+              );
+            })()}
           </div>
         </div>
       </div>

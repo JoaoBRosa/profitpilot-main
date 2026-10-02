@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   applyProfitShare,
+  formatProfitSharePercent,
   hasCustomProfitShare,
   normalizeProfitSharePercent,
   partnerProfitShare,
@@ -35,9 +36,14 @@ describe("applyProfitShare", () => {
     assert.equal(partnerProfitShare(1000, 50), 500);
   });
 
-  it("takes half of a loss at 50%", () => {
-    assert.equal(applyProfitShare(-800, 50), -400);
-    assert.equal(partnerProfitShare(-800, 50), -400);
+  it("keeps the full loss — you take all the costs", () => {
+    assert.equal(applyProfitShare(-800, 50), -800);
+    assert.equal(partnerProfitShare(-800, 50), 0);
+  });
+
+  it("keeps a zero day unchanged", () => {
+    assert.equal(applyProfitShare(0, 40), 0);
+    assert.equal(partnerProfitShare(0, 40), 0);
   });
 
   it("puts nothing in the P&L at 0%", () => {
@@ -55,5 +61,12 @@ describe("hasCustomProfitShare", () => {
   it("is true when the store splits profit", () => {
     assert.equal(hasCustomProfitShare(40), true);
     assert.equal(hasCustomProfitShare(0), true);
+  });
+});
+
+describe("formatProfitSharePercent", () => {
+  it("uses a comma decimal", () => {
+    assert.equal(formatProfitSharePercent(50.5), "50,5");
+    assert.equal(formatProfitSharePercent(100), "100");
   });
 });

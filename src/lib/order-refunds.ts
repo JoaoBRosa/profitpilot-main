@@ -21,6 +21,7 @@ export type DailyOrderAgg = {
   fees: number;
   refunds: number;
   orders: number;
+  euCustomsFee?: number;
 };
 
 const zeroAgg = (): DailyOrderAgg => ({
@@ -30,6 +31,7 @@ const zeroAgg = (): DailyOrderAgg => ({
   fees: 0,
   refunds: 0,
   orders: 0,
+  euCustomsFee: 0,
 });
 
 /** REV bruta por dia de venda (antes de reembolsos). */

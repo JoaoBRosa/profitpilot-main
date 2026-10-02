@@ -98,6 +98,27 @@ export default async function StoresPage() {
                       : "No sync"}
                   </span>
                 </div>
+                {(() => {
+                  const share =
+                    s.profitSharePercent == null ||
+                    !Number.isFinite(s.profitSharePercent)
+                      ? 100
+                      : Math.min(100, Math.max(0, s.profitSharePercent));
+                  const shareLabel = `${String(share).replace(".", ",")}%`;
+                  return (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      You own {shareLabel} of profit
+                      {share < 100 ? " · you take 100% of costs" : ""}
+                      {" · "}
+                      <Link
+                        href="/definicoes#lojas"
+                        className="font-medium text-accent hover:underline"
+                      >
+                        Change in Settings
+                      </Link>
+                    </p>
+                  );
+                })()}
                 {s.lastSyncError && (
                   <p className="mt-2 text-xs text-negative">
                     Last error: {s.lastSyncError}

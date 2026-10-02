@@ -139,6 +139,7 @@ const storeSchema = z.object({
     },
     z.number().min(0).max(100),
   ),
+  cogsPercentIncludesEuFee: z.boolean().optional(),
   cogsInputCurrency: z.enum(COGS_INPUT_CURRENCIES).optional(),
   externalGatewayPayoutBusinessDays: z.preprocess(
     (v) => {
@@ -176,6 +177,7 @@ export async function updateStoreSettingsAction(
     cogsMode: String(formData.get("cogsMode") ?? ""),
     cogsPercent: formData.get("cogsPercent") ?? "",
     profitSharePercent: formData.get("profitSharePercent") ?? "100",
+    cogsPercentIncludesEuFee: formData.get("cogsPercentIncludesEuFee") === "on",
     cogsInputCurrency: String(formData.get("cogsInputCurrency") ?? ""),
     externalGatewayPayoutBusinessDays:
       formData.get("externalGatewayPayoutBusinessDays") ?? "",
@@ -273,6 +275,7 @@ export async function updateStoreSettingsAction(
         displayUrl: normalizeDisplayUrl(d.displayUrl),
         cogsMode,
         cogsPercent: d.cogsPercent,
+        cogsPercentIncludesEuFee: Boolean(d.cogsPercentIncludesEuFee),
         profitSharePercent: d.profitSharePercent,
         ...(forceDay && cogsDayFromKey
           ? {

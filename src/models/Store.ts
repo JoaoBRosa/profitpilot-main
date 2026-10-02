@@ -108,9 +108,14 @@ const StoreSchema = new Schema(
     /** Percentagem da receita usada como COGS quando cogsMode === "percent" (0-100). */
     cogsPercent: { type: Number, default: null, min: 0, max: 100 },
     /**
-     * Percent of this store’s net profit that counts in the final P&L (0–100).
-     * 100 = you keep it all. 50 = only half goes into workspace/dashboard P&L.
-     * Revenue, ads and cash stay at 100%.
+     * When true, cogsPercent already covers the Win-Win €3/order EU fee —
+     * do not add that fee again on the P&L.
+     */
+    cogsPercentIncludesEuFee: { type: Boolean, default: false },
+    /**
+     * Percent of this store’s *positive* net profit that counts in the P&L (0–100).
+     * You always book 100% of costs. Partners only share profit, never losses.
+     * 100 = fully yours. 50 = after costs, half the profit is yours.
      */
     profitSharePercent: { type: Number, default: 100, min: 0, max: 100 },
     /** Portes grátis ao cliente — ignora o valor de envio vindo da Shopify (fica sempre 0). */

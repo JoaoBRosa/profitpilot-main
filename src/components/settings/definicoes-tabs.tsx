@@ -124,8 +124,8 @@ export function DefinicoesTabs({
           <div className="mb-4">
             <h2 className="text-lg font-semibold">Stores</h2>
             <p className="text-sm text-muted-foreground">
-              Name, sync, starting bankroll, session countries, COGS and fees —
-              one section per store.
+              Name, sync, profit ownership, COGS and fees — one section per
+              store. You can set the % of profit you own; costs stay 100% yours.
             </p>
           </div>
           {panels.lojas}

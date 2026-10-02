@@ -11,17 +11,26 @@ export function normalizeProfitSharePercent(value: unknown): number {
   return Math.min(100, Math.max(0, n));
 }
 
-/** Slice of store net profit that belongs in the workspace P&L. */
+/**
+ * Slice of store net profit that belongs in the workspace P&L.
+ * Costs stay at 100%. Partners only share *positive* profit — a loss is yours.
+ */
 export function applyProfitShare(netProfit: number, percent: unknown): number {
   if (!Number.isFinite(netProfit)) return 0;
+  if (netProfit <= 0) return netProfit;
   return netProfit * (normalizeProfitSharePercent(percent) / 100);
 }
 
-/** Slice of store net profit that does not count in your P&L (partner’s cut). */
+/** Partner’s cut of positive profit. Zero on a loss (you take all the costs). */
 export function partnerProfitShare(netProfit: number, percent: unknown): number {
+  if (!Number.isFinite(netProfit) || netProfit <= 0) return 0;
   return netProfit - applyProfitShare(netProfit, percent);
 }
 
 export function hasCustomProfitShare(percent: unknown): boolean {
   return normalizeProfitSharePercent(percent) !== DEFAULT_PROFIT_SHARE_PERCENT;
+}
+
+export function formatProfitSharePercent(percent: unknown): string {
+  return String(normalizeProfitSharePercent(percent)).replace(".", ",");
 }
