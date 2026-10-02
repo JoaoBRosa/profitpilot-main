@@ -23,6 +23,7 @@ import { connectToDatabase } from "@/lib/db";
 import { Store } from "@/models/Store";
 import { Workspace } from "@/models/Workspace";
 import { activeStoreQueryForUser } from "@/lib/store-scope";
+import { isRecordedAdSpendEntry, recordedAdSpendMongoMatch } from "@/lib/usd-ad-spend-sheet";
 import { canAccessStore } from "@/lib/store-access";
 
 export const AD_SPEND_LOOKBACK_DAYS = 60;
@@ -172,6 +173,7 @@ export async function countAdSpendEntriesByStore(
       $match: {
         storeId: { $in: storeIds },
         ...adSpendDateMatch(slice, storeTimeZone),
+        ...recordedAdSpendMongoMatch(),
       },
     },
     { $group: { _id: "$storeId", count: { $sum: 1 } } },
@@ -207,6 +209,7 @@ export async function sumAdSpendForPeriod(
       $match: {
         storeId: { $in: storeIds },
         ...adSpendDateMatch(slice, storeTimeZone),
+        ...recordedAdSpendMongoMatch(),
       },
     },
     { $group: { _id: null, total: { $sum: { $add: ["$amount", { $ifNull: ["$extraFee", 0] }] } } } },
@@ -360,7 +363,13 @@ export async function buildAdSpendCalendar(
     .reverse()
     .map((dateKey) => {
       const entry = byKey.get(dateKey);
-      const amount = entry != null ? Number(entry.amount) : null;
+      const recorded = isRecordedAdSpendEntry({
+        amount: entry?.amount,
+        extraFee: entry?.extraFee,
+        inputAmount: entry?.inputAmount,
+        ctr: entry?.ctr,
+      });
+      const amount = recorded ? Number(entry!.amount) : null;
       const extraFee =
         entry?.extraFee != null ? Number(entry.extraFee) : null;
       const source = (entry?.source as "manual" | "api" | undefined) ?? null;
@@ -459,6 +468,7 @@ export async function aggregateDailyGoogleAdSpend(
       $match: {
         storeId: { $in: storeOids },
         ...adSpendDateMatch(slice, storeTimeZone),
+        ...recordedAdSpendMongoMatch(),
       },
     },
     {

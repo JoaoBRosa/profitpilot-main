@@ -36,14 +36,14 @@ export function syncsShopifyProductCosts(
 
 /**
  * Taxa alfandegária UE automática (Win-Win, 3 €/order).
- * Aplica-se no COGS Shopify e no modo percentagem — sempre como linha
- * própria no P&L, nunca misturada na % da receita.
+ * Own P&L line on EU-destination orders. Not mixed into COGS %.
+ * Skipped only in by-day COGS (the daily total is entered as a lump sum).
  */
 export function appliesAutoEuCustomsFees(
   mode: CogsMode | null | undefined,
 ): boolean {
   const m = mode ?? defaultCogsMode();
-  return m === "shopify" || m === "percent";
+  return m !== "day";
 }
 
 /** COGS já gravado na order (`amountsBase.cogs` / `cogs`). */

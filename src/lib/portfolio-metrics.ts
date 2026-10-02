@@ -461,6 +461,7 @@ export async function buildPortfolioSummary(
       fmtMoney,
       0,
       totalAgg.euCustomsFee,
+      0,
     ),
     refundWindowDays: 30,
     profitWindowStatus: "provisional",

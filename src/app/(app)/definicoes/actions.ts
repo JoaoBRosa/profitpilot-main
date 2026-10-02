@@ -34,7 +34,7 @@ import {
 import { applyRevenuePercentCogsToStoreOrders } from "@/lib/apply-percent-cogs";
 import { isValidCogsPercent } from "@/lib/cogs-percent";
 import { resolveCogsModeForStoreSessionCountries } from "@/lib/session-cogs-policy";
-import { parseLocaleNumberOrZero } from "@/lib/parse-number";
+import { parseLocaleNumber, parseLocaleNumberOrZero } from "@/lib/parse-number";
 
 export type SettingsState = { ok?: boolean; error?: string };
 
@@ -128,16 +128,14 @@ const storeSchema = z.object({
   cogsPercent: z.preprocess(
     (v) => {
       if (v === "" || v === null || v === undefined) return null;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : null;
+      return parseLocaleNumber(v);
     },
     z.number().min(0).max(100).nullable(),
   ),
   profitSharePercent: z.preprocess(
     (v) => {
       if (v === "" || v === null || v === undefined) return 100;
-      const n = Number(String(v).replace(",", "."));
-      return Number.isFinite(n) ? n : 100;
+      return parseLocaleNumber(v) ?? 100;
     },
     z.number().min(0).max(100),
   ),

@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   dailySheetDisplayCurrency,
+  isRecordedAdSpendEntry,
   pnlAdSpendFromEntry,
   sheetDaysForStoreName,
   storeUsesUsdRevenue,
@@ -20,9 +21,11 @@ describe("usd ad spend sheet", () => {
     assert.equal(totalUsdFromDays(days), 175.44);
   });
 
-  it("não atribui a folha a outras lojas", () => {
+  it("não atribui a folha a outras lojas nem a um nome curto que só é substring", () => {
     assert.deepEqual(sheetDaysForStoreName("Louise Mael"), []);
     assert.deepEqual(sheetDaysForStoreName("Anna Charleston"), []);
+    assert.deepEqual(sheetDaysForStoreName("Atelier"), []);
+    assert.deepEqual(sheetDaysForStoreName("Lorrain Vintage"), []);
   });
 
   it("Anna Charleston fica em USD; as outras em EUR", () => {
@@ -50,5 +53,31 @@ describe("usd ad spend sheet", () => {
     assert.equal(pnlAdSpendFromEntry(entry, "EUR"), 38.91);
     assert.equal(usdInputFromEntry(entry), 45.69);
     assert.equal(usdInputFromEntry(null), null);
+  });
+
+  it("CTR-only stubs are not treated as ad spend", () => {
+    const stub = {
+      amount: 0,
+      extraFee: 0,
+      inputAmount: 0,
+      inputCurrency: "USD",
+      ctr: 0.16,
+    };
+    assert.equal(isRecordedAdSpendEntry(stub), false);
+    assert.equal(pnlAdSpendFromEntry(stub, "EUR"), null);
+    assert.equal(usdInputFromEntry(stub), null);
+  });
+
+  it("explicit 0 spend still counts as a recorded day", () => {
+    const zero = {
+      amount: 0,
+      extraFee: 0,
+      inputAmount: 0,
+      inputCurrency: "USD",
+      ctr: null,
+    };
+    assert.equal(isRecordedAdSpendEntry(zero), true);
+    assert.equal(pnlAdSpendFromEntry(zero, "EUR"), 0);
+    assert.equal(usdInputFromEntry(zero), 0);
   });
 });

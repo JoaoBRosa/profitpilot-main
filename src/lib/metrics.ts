@@ -84,6 +84,7 @@ import type { CollectionReminder } from "@/lib/collection-schedule";
 import {
   dailySheetDisplayCurrency,
   pnlAdSpendFromEntry,
+  recordedAdSpendMongoMatch,
   sheetDaysForStoreName,
   storeUsesUsdRevenue,
   usdInputFromEntry,
@@ -1181,6 +1182,7 @@ async function aggregateDailyAdSpend(
       $match: {
         storeId: { $in: storeOids },
         ...adSpendDateMatch(slice, storeTimeZone),
+        ...recordedAdSpendMongoMatch(),
       },
     },
     {
@@ -1210,7 +1212,7 @@ async function aggregateDailyOrders(
 ): Promise<
   Map<
     string,
-    Pick<StoreAgg, "revenue" | "cogs" | "shipping" | "fees" | "refunds" | "orders">
+    Pick<StoreAgg, "revenue" | "cogs" | "shipping" | "fees" | "refunds" | "orders" | "euCustomsFee">
   >
 > {
   const match = mergePaidOrderFilter({
@@ -1281,6 +1283,7 @@ async function aggregateDailyOrders(
         fees: r.fees,
         refunds: 0,
         orders: r.orders,
+        euCustomsFee: 0,
       },
     ]),
   );
@@ -1305,6 +1308,7 @@ async function aggregateDailyOrders(
         fees: 0,
         refunds: 0,
         orders: 0,
+        euCustomsFee: 0,
       };
       if (!fromKey || dateKey >= fromKey) {
         data.cogs = dayCogs.get(dateKey) ?? 0;
@@ -1320,7 +1324,10 @@ async function aggregateDailyOrders(
     for (const [dateKey, fee] of euFees) {
       if (fromKey && dateKey >= fromKey) continue;
       const data = result.get(dateKey);
-      if (data && fee > 0) data.cogs += fee;
+      if (data && fee > 0) {
+        data.cogs += fee;
+        data.euCustomsFee = (data.euCustomsFee ?? 0) + fee;
+      }
     }
   }
 
@@ -1341,7 +1348,7 @@ async function aggregateDailyOrdersByStore(
 > {
   const map = new Map<
     string,
-    Pick<StoreAgg, "revenue" | "cogs" | "shipping" | "fees" | "refunds">
+    Pick<StoreAgg, "revenue" | "cogs" | "shipping" | "fees" | "refunds" | "euCustomsFee">
   >();
   if (!stores.length) return map;
 
@@ -1351,6 +1358,7 @@ async function aggregateDailyOrdersByStore(
     shipping: 0,
     fees: 0,
     refunds: 0,
+    euCustomsFee: 0,
   });
 
   await Promise.all(
@@ -1449,6 +1457,7 @@ async function aggregateDailyOrdersByStore(
           const key = storeDayKey(dateKey, sid);
           const row = map.get(key) ?? zeroRow();
           row.cogs += fee;
+          row.euCustomsFee = (row.euCustomsFee ?? 0) + fee;
           map.set(key, row);
         }
       }
@@ -1473,6 +1482,7 @@ async function aggregateDailyAdSpendByStore(
       $match: {
         storeId: { $in: storeOids },
         ...adSpendDateMatch(slice, storeTimeZone),
+        ...recordedAdSpendMongoMatch(),
       },
     },
     {
@@ -1988,6 +1998,7 @@ async function buildStoreSparklinesBatch(
     shipping: 0,
     fees: 0,
     refunds: 0,
+    euCustomsFee: 0,
   });
 
   for (const s of stores) {
@@ -2558,10 +2569,11 @@ export function buildCostBreakdown(
   adSpend: number,
   adSpendKnown: boolean,
   operatingExpenses: number,
-  netProfit: number,
+  ownedNetProfit: number,
   fmtMoney: (v: number) => string,
   chargebacks = 0,
   euCustomsFee = 0,
+  otherIncome = 0,
 ): CostBreakdown {
   const euFee = euCustomsFee > 0 ? euCustomsFee : (agg.euCustomsFee ?? 0);
   const productCogs = productCogsExcludingEuFee(agg.cogs, euFee);
@@ -2575,7 +2587,7 @@ export function buildCostBreakdown(
       ? [{ key: "adspend", label: "Ads", value: adSpend }]
       : []),
     ...(operatingExpenses > 0
-      ? [{ key: "opex", label: "Expenses operacionais", value: operatingExpenses }]
+      ? [{ key: "opex", label: "Operating expenses", value: operatingExpenses }]
       : []),
     ...(chargebacks > 0
       ? [{ key: "chargebacks", label: "Chargebacks", value: chargebacks }]
@@ -2593,9 +2605,26 @@ export function buildCostBreakdown(
     });
   }
 
-  const totalCosts = items
+  let totalCosts = items
     .filter((i) => !i.informative)
     .reduce((s, i) => s + i.value, 0);
+
+  // Always Revenue − listed costs + other income so this number cannot
+  // drift from the KPI / waterfall (the old panel used a second profit path).
+  let netProfit =
+    agg.revenue - totalCosts + (otherIncome > 0 ? otherIncome : 0);
+
+  const partnerCut = netProfit - ownedNetProfit;
+  if (Number.isFinite(ownedNetProfit) && partnerCut > 0.005) {
+    items.push({
+      key: "profit_share",
+      label: "Partner profit share",
+      value: partnerCut,
+      valueFmt: fmtMoney(partnerCut),
+    });
+    totalCosts += partnerCut;
+    netProfit = ownedNetProfit;
+  }
 
   return {
     totalCosts,
@@ -3143,6 +3172,7 @@ export async function buildWorkspaceSummary(
   let extendedKpis: SummaryKpi[] = [];
   let scopedCurAgg: StoreAgg | null = null;
   let scopedPrevAgg: StoreAgg | null = null;
+  let scopedNetProfit: number | null = null;
   const scopedCurCb = scoped
     ? (curCbByStore.get(String(scoped._id)) ?? 0)
     : 0;
@@ -3176,6 +3206,7 @@ export async function buildWorkspaceSummary(
     );
     const curProfit = applyProfitShare(curProfitOp, scoped.profitSharePercent);
     const prevProfit = applyProfitShare(prevProfitOp, scoped.profitSharePercent);
+    scopedNetProfit = curProfit;
     const curMargin =
       cur.revenue > 0 ? (curProfit / cur.revenue) * 100 : 0;
     const prevMargin =
@@ -3782,10 +3813,11 @@ export async function buildWorkspaceSummary(
     costBreakdownAdKnown ? adSpend : 0,
     costBreakdownAdKnown,
     curOperatingExpenses,
-    netProfit,
+    scopedNetProfit ?? netProfit,
     fmtMoney,
     scoped ? (curCbByStore.get(String(scoped._id)) ?? 0) : curChargebacks,
     (scopedCurAgg ?? totals).euCustomsFee ?? 0,
+    curOtherIncome,
   );
 
   const syncStoreIds = storeId

@@ -328,20 +328,15 @@ export function AddStoreForm({
               <label className={labelCls}>
                 % of revenue used as COGS
               </label>
-              <input
-                type="number"
+              <DecimalInput
                 name="cogsPercent"
-                inputMode="decimal"
-                min={0}
-                max={100}
-                step="0.1"
                 value={cogsPercent}
                 onChange={(e) => {
                   setCogsPercent(e.target.value);
                   if (e.target.value.trim()) setCogsMode("percent");
                 }}
                 className={inputCls}
-                placeholder="e.g. 30"
+                placeholder="e.g. 30 or 30,5"
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 Type a number to use COGS as this % of each sale’s gross
@@ -376,13 +371,8 @@ export function AddStoreForm({
 
         <div>
           <label className={labelCls}>% of profit in the P&amp;L</label>
-          <input
-            type="number"
+          <DecimalInput
             name="profitSharePercent"
-            inputMode="decimal"
-            min={0}
-            max={100}
-            step="0.1"
             defaultValue="100"
             className={inputCls}
           />

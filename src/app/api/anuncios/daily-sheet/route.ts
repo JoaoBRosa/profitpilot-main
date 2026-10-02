@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { buildStoreDailySheet } from "@/lib/metrics";
 import { addDays, formatDateInput, startOfDay } from "@/lib/period";
-import { importUsdAdSpendSheetForStore } from "@/lib/import-usd-ad-spend-sheet";
 import {
   authErrorResponse,
   requireUser,
@@ -26,13 +25,6 @@ export async function GET(request: Request) {
     const to = params.get("to")?.trim() || today;
 
     const canEdit = ["owner", "admin", "editor"].includes(user.role);
-    if (canEdit) {
-      await importUsdAdSpendSheetForStore({
-        workspaceId: user.workspaceId,
-        storeId,
-        userId: user.id,
-      });
-    }
 
     const sheet = await buildStoreDailySheet(
       user.workspaceId,

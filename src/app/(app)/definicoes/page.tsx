@@ -401,6 +401,7 @@ export default async function DefinicoesPage() {
                       status={status}
                     >
                       <StoreSettingsForm
+                        key={`${s._id}-${cogsMode}-${s.cogsPercent ?? ""}`}
                         canEdit={canEditStores}
                         globalSyncLabel={globalSyncLabel}
                         baseCurrency={baseCurrency}

@@ -34,9 +34,46 @@ export function sheetDaysForStoreName(name: string): UsdAdSpendDay[] {
   const key = normalizeStoreName(name);
   if (!key) return [];
   for (const [needle, days] of Object.entries(USD_AD_SPEND_SHEET)) {
-    if (key.includes(needle) || needle.includes(key)) return days;
+    // Only the store name may contain the sheet needle — never the reverse
+    // (a store named "Atelier" must not inherit Atelier Lorrain spend).
+    if (key === needle || key.includes(needle)) return days;
   }
   return [];
+}
+
+type AdSpendEntryLike = {
+  amount?: number | null;
+  extraFee?: number | null;
+  inputAmount?: number | null;
+  inputCurrency?: string | null;
+  ctr?: number | null;
+};
+
+/** True when the day has real ad spend or an explicit 0 — not a CTR-only stub. */
+export function isRecordedAdSpendEntry(
+  entry: AdSpendEntryLike | null | undefined,
+): entry is AdSpendEntryLike {
+  if (!entry) return false;
+  if (Number(entry.amount ?? 0) > 0) return true;
+  if (Number(entry.extraFee ?? 0) > 0) return true;
+  if (Number(entry.inputAmount ?? 0) > 0) return true;
+  if (entry.inputAmount === 0 && entry.ctr == null) return true;
+  return false;
+}
+
+/** Mongo $match fragment: skip CTR-only stubs that are not real spend. */
+export function recordedAdSpendMongoMatch(): Record<string, unknown> {
+  return {
+    $or: [
+      { amount: { $gt: 0 } },
+      { extraFee: { $gt: 0 } },
+      { inputAmount: { $gt: 0 } },
+      {
+        inputAmount: 0,
+        $or: [{ ctr: null }, { ctr: { $exists: false } }],
+      },
+    ],
+  };
 }
 
 /** Anna Charleston books in USD; every other store books revenue in EUR. */
@@ -67,10 +104,11 @@ export function pnlAdSpendFromEntry(
     extraFee?: number | null;
     inputAmount?: number | null;
     inputCurrency?: string | null;
+    ctr?: number | null;
   } | null,
   displayCurrency: string,
 ): number | null {
-  if (!entry) return null;
+  if (!isRecordedAdSpendEntry(entry)) return null;
   if (displayCurrency.toUpperCase() === "USD") {
     const inputCur = (entry.inputCurrency ?? "").toUpperCase();
     if (inputCur === "USD" && entry.inputAmount != null) {
@@ -85,8 +123,9 @@ export function usdInputFromEntry(entry: {
   extraFee?: number | null;
   inputAmount?: number | null;
   inputCurrency?: string | null;
+  ctr?: number | null;
 } | null): number | null {
-  if (!entry) return null;
+  if (!isRecordedAdSpendEntry(entry)) return null;
   if ((entry.inputCurrency ?? "").toUpperCase() === "USD" && entry.inputAmount != null) {
     return Number(entry.inputAmount);
   }

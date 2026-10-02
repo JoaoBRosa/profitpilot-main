@@ -35,7 +35,7 @@ import { isValidCogsPercent } from "@/lib/cogs-percent";
 import { normalizeFeeConfig, type FeeScheduleEntry } from "@/lib/fee-schedule";
 import { dateKeyInTimezone, normalizeStoreTimezone } from "@/lib/store-timezone";
 import { parseDateInput } from "@/lib/period";
-import { zLocaleNumber } from "@/lib/parse-number";
+import { parseLocaleNumber, zLocaleNumber } from "@/lib/parse-number";
 
 export type AddStoreState = { error?: string };
 export type SyncState = { ok?: boolean; message?: string; error?: string };
@@ -71,16 +71,14 @@ const schema = z.object({
   cogsPercent: z.preprocess(
     (v) => {
       if (v === "" || v === null || v === undefined) return null;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : null;
+      return parseLocaleNumber(v);
     },
     z.number().min(0).max(100).nullable(),
   ),
   profitSharePercent: z.preprocess(
     (v) => {
       if (v === "" || v === null || v === undefined) return 100;
-      const n = Number(String(v).replace(",", "."));
-      return Number.isFinite(n) ? n : 100;
+      return parseLocaleNumber(v) ?? 100;
     },
     z.number().min(0).max(100),
   ),

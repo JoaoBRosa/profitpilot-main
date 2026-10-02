@@ -375,10 +375,11 @@ export async function saveDailySheetRowAction(
       };
     }
   } else if (!existing) {
+    // CTR-only: do not record 0 USD spend — that showed up as phantom ads.
     $set.amount = 0;
-    $set.inputAmount = 0;
+    $set.inputAmount = null;
     $set.inputCurrency = "USD";
-    $set.fxRate = 1;
+    $set.fxRate = null;
     $set.extraFee = 0;
     $set.lines = [];
   }

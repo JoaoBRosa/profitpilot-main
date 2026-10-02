@@ -82,10 +82,12 @@ export function StoreSettingsForm({
   );
   const [cogsMode, setCogsMode] = useState<CogsMode>(store.cogsMode);
   const [cogsPercent, setCogsPercent] = useState<string>(
-    store.cogsPercent != null ? String(store.cogsPercent) : "",
+    store.cogsPercent != null
+      ? String(store.cogsPercent).replace(".", ",")
+      : "",
   );
   const [profitSharePercent, setProfitSharePercent] = useState<string>(
-    String(store.profitSharePercent ?? 100),
+    String(store.profitSharePercent ?? 100).replace(".", ","),
   );
   const multiCountry = selectedCountries.length > 1;
   const forceDayCogs =
@@ -277,13 +279,8 @@ export function StoreSettingsForm({
                 % of revenue used as COGS
               </label>
               <div className="relative">
-                <input
-                  type="number"
+                <DecimalInput
                   name="cogsPercent"
-                  inputMode="decimal"
-                  min={0}
-                  max={100}
-                  step="0.1"
                   value={cogsPercent}
                   disabled={!canEdit}
                   onChange={(e) => {
@@ -291,7 +288,7 @@ export function StoreSettingsForm({
                     if (e.target.value.trim()) setCogsMode("percent");
                   }}
                   className={inputCls}
-                  placeholder="e.g. 30"
+                  placeholder="e.g. 30 or 30,5"
                 />
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -334,13 +331,8 @@ export function StoreSettingsForm({
           <div>
             <label className={labelCls}>% of profit in the P&amp;L</label>
             <div className="relative">
-              <input
-                type="number"
+              <DecimalInput
                 name="profitSharePercent"
-                inputMode="decimal"
-                min={0}
-                max={100}
-                step="0.1"
                 value={profitSharePercent}
                 disabled={!canEdit}
                 onChange={(e) => setProfitSharePercent(e.target.value)}

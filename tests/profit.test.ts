@@ -54,15 +54,16 @@ describe("calcNetProfit", () => {
     assert.equal(profit, 510);
   });
 
-  it("soma outras receitas ao lucro líquido", () => {
+  it("lucro líquido equals revenue minus every listed cost", () => {
+    const revenue = 4806.83;
+    const cogs = 1009.47;
+    const fees = 151.36;
+    const adSpend = 1489.35;
     const profit = calcNetProfit(
-      { revenue: 500, cogs: 200, shipping: 0, fees: 0 },
-      100,
-      50,
-      0,
-      80,
+      { revenue, cogs, shipping: 0, fees },
+      adSpend,
     );
-    assert.equal(profit, 230);
+    assert.equal(Math.round(profit * 100) / 100, 2156.65);
   });
 });
 
