@@ -7,7 +7,7 @@ import { useWorkspace } from "@/components/workspace-context";
 import { refreshLiveQueries } from "@/lib/refresh-live-queries";
 
 const MIN_VISIBILITY_REFRESH_MS = 2_000;
-const SSE_RECONNECT_MS = 4_000;
+const SSE_RECONNECT_MS = 15_000;
 
 /**
  * SSE + refresh ao voltar à app (PWA, mobile, mudança de janela no desktop).

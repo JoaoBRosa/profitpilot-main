@@ -27,8 +27,15 @@ export async function connectToDatabase() {
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {
+    // Atlas M0 allows 500 connections. The driver default is 100 per server
+    // instance, and Vercel can keep many instances open at once.
     cached.promise = mongoose.connect(MONGODB_URI, {
       bufferCommands: false,
+      maxPoolSize: 5,
+      minPoolSize: 0,
+      maxConnecting: 2,
+      maxIdleTimeMS: 10_000,
+      serverSelectionTimeoutMS: 8_000,
     });
   }
 
