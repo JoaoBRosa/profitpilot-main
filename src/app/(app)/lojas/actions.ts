@@ -32,6 +32,7 @@ import {
   isCogsMode,
 } from "@/lib/cogs-modes";
 import { isValidCogsPercent } from "@/lib/cogs-percent";
+import { defaultEuFeeSchedule } from "@/lib/eu-fee-schedule";
 import { normalizeFeeConfig, type FeeScheduleEntry } from "@/lib/fee-schedule";
 import { dateKeyInTimezone, normalizeStoreTimezone } from "@/lib/store-timezone";
 import { parseDateInput } from "@/lib/period";
@@ -270,6 +271,7 @@ export async function addStoreAction(
     cogsPercent,
     cogsPercentIncludesEuFee: Boolean(parsed.data.cogsPercentIncludesEuFee),
     cogsSchedule,
+    euFeeSchedule: defaultEuFeeSchedule(),
     cogsInputCurrency,
     profitSharePercent: parsed.data.profitSharePercent,
     credentials,

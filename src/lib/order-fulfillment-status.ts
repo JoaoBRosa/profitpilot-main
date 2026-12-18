@@ -27,7 +27,7 @@ export function orderCountsTowardEuCustomsFee(
 }
 
 /**
- * COGS de produto / taxa UE (3 €): no dia conta logo (report ao coach).
+ * COGS de produto / taxa UE (valor datado): no dia conta logo (report ao coach).
  * No sync, se a order foi cancelada/reembolsada sem ter sido enviada,
  * o custo é revertido (COGS zerado; a taxa UE deixa de contar nessa order).
  */

@@ -350,10 +350,11 @@ export function AddStoreForm({
                     className="mt-0.5 h-4 w-4 rounded border-border"
                   />
                   <span>
-                    This % already includes the €3 EU fee per order
+                    This % already includes the EU fee per order
                     <span className="mt-0.5 block text-xs text-muted-foreground">
                       Tick if the quote already covers Win-Win. Leave off to
-                      add €3/order on EU destinations as its own P&amp;L line.
+                      add the dated EU fee (€3 until 31 Oct 2026, €5 from 1
+                      Nov) on EU destinations as its own P&amp;L line.
                     </span>
                   </span>
                 </label>

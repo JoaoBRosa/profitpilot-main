@@ -35,7 +35,7 @@ export function syncsShopifyProductCosts(
 }
 
 /**
- * Taxa alfandegária UE automática (Win-Win, 3 €/order).
+ * Taxa alfandegária UE automática (Win-Win; amount is dated per store).
  * Own P&L line on EU-destination orders. Not mixed into COGS % unless the
  * store’s percent already includes that fee.
  * Skipped in by-day COGS (the daily total is entered as a lump sum).

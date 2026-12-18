@@ -30,6 +30,15 @@ const CogsScheduleEntrySchema = new Schema(
   { _id: false },
 );
 
+const EuFeeScheduleEntrySchema = new Schema(
+  {
+    /** Dia civil YYYY-MM-DD (fuso da loja) — esta taxa UE vale desde este dia. */
+    effectiveFromKey: { type: String, required: true },
+    feePerOrderEur: { type: Number, required: true, min: 0, max: 100 },
+  },
+  { _id: false },
+);
+
 const SyncStateSchema = new Schema(
   {
     status: {
@@ -118,7 +127,7 @@ const StoreSchema = new Schema(
     /** Percentagem da receita usada como COGS quando cogsMode === "percent" (0-100). */
     cogsPercent: { type: Number, default: null, min: 0, max: 100 },
     /**
-     * When true, cogsPercent already covers the Win-Win €3/order EU fee —
+     * When true, cogsPercent already covers the Win-Win EU fee —
      * do not add that fee again on the P&L.
      */
     cogsPercentIncludesEuFee: { type: Boolean, default: false },
@@ -127,6 +136,10 @@ const StoreSchema = new Schema(
      * `cogsPercent` / `cogsPercentIncludesEuFee` mirror the latest entry.
      */
     cogsSchedule: { type: [CogsScheduleEntrySchema], default: [] },
+    /**
+     * Dated EU customs fee amounts. Empty = €3 from 2026-06-26 and €5 from 2026-11-01.
+     */
+    euFeeSchedule: { type: [EuFeeScheduleEntrySchema], default: [] },
     /**
      * Percent of this store’s *positive* net profit that counts in the P&L (0–100).
      * You always book 100% of costs. Partners only share profit, never losses.

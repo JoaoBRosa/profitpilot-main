@@ -1,5 +1,5 @@
 /** Linha de P&L da taxa Win-Win — fora do COGS % / custo de produto. */
-export const EU_CUSTOMS_FEE_PNL_LABEL = "Taxa UE (3 €/order)";
+export const EU_CUSTOMS_FEE_PNL_LABEL = "Taxa UE";
 
 /** COGS de produto sem a taxa UE (esta última é linha própria). */
 export function productCogsExcludingEuFee(

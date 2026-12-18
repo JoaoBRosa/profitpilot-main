@@ -5,7 +5,6 @@ import { Order } from "@/models/Order";
 import { Store } from "@/models/Store";
 import {
   EU_CUSTOMS_FEE_EFFECTIVE_FROM,
-  EU_CUSTOMS_FEE_PER_ORDER_EUR,
   type EuCustomsFeeAutoSummary,
   type EuCustomsFeeDaySummary,
 } from "@/lib/eu-category-fees-types";
@@ -33,6 +32,11 @@ import {
   ensureCogsSchedule,
   type CogsScheduleEntry,
 } from "@/lib/cogs-schedule";
+import {
+  latestEuFeeScheduleEntry,
+  resolveEuFeeEurForDateKey,
+  type EuFeeScheduleEntry,
+} from "@/lib/eu-fee-schedule";
 import {
   dayKeysBetweenInTimezone,
   importDateKey,
@@ -246,10 +250,11 @@ async function countEuOrdersByDayForStore(
 async function feePerOrderInBase(
   baseCurrency: string,
   dateKey: string,
+  feePerOrderEur: number,
 ): Promise<number> {
-  if (baseCurrency === "EUR") return EU_CUSTOMS_FEE_PER_ORDER_EUR;
+  if (baseCurrency === "EUR") return feePerOrderEur;
   const fx = await convertToBaseCurrency(
-    EU_CUSTOMS_FEE_PER_ORDER_EUR,
+    feePerOrderEur,
     "EUR",
     baseCurrency,
     dateKey,
@@ -260,12 +265,14 @@ async function feePerOrderInBase(
 async function sumFeesFromDayCounts(
   counts: Map<string, number>,
   baseCurrency: string,
+  euFeeSchedule?: EuFeeScheduleEntry[] | null,
 ): Promise<{ total: number; byDay: Map<string, number> }> {
   const byDay = new Map<string, number>();
   let total = 0;
   for (const [dateKey, count] of counts) {
     if (count <= 0) continue;
-    const unit = await feePerOrderInBase(baseCurrency, dateKey);
+    const feeEur = resolveEuFeeEurForDateKey(euFeeSchedule, dateKey);
+    const unit = await feePerOrderInBase(baseCurrency, dateKey, feeEur);
     const fee = Math.round(count * unit * 100) / 100;
     byDay.set(dateKey, fee);
     total += fee;
@@ -279,6 +286,7 @@ export async function sumAutoEuCustomsFeesByDay(
   baseCurrency: string,
   storeTimeZone?: string | null,
   analyticsSessionCountry?: string | null,
+  euFeeSchedule?: EuFeeScheduleEntry[] | null,
 ): Promise<Map<string, number>> {
   const counts = await countEuOrdersByDay(
     [storeId],
@@ -286,7 +294,12 @@ export async function sumAutoEuCustomsFeesByDay(
     storeTimeZone,
     analyticsSessionCountry,
   );
-  const { byDay } = await sumFeesFromDayCounts(counts, baseCurrency);
+  let schedule = euFeeSchedule;
+  if (schedule === undefined) {
+    const store = await Store.findById(storeId).select("euFeeSchedule").lean();
+    schedule = store?.euFeeSchedule as EuFeeScheduleEntry[] | undefined;
+  }
+  const { byDay } = await sumFeesFromDayCounts(counts, baseCurrency, schedule);
   return byDay;
 }
 
@@ -368,7 +381,7 @@ function filterDayKeysWhereEuFeeApplies(
 }
 
 const EU_FEE_STORE_SELECT =
-  "workspaceId ianaTimezone cogsMode cogsPercent cogsPercentIncludesEuFee cogsSchedule analyticsSessionCountry importStartDate createdAt";
+  "workspaceId ianaTimezone cogsMode cogsPercent cogsPercentIncludesEuFee cogsSchedule euFeeSchedule analyticsSessionCountry importStartDate createdAt";
 
 /** @deprecated use sumAutoEuCustomsFeesByDay */
 export async function sumEuCategoryFeesByDay(
@@ -388,6 +401,7 @@ export async function sumEuCategoryFeesByDay(
     baseCurrency,
     store.ianaTimezone,
     store.analyticsSessionCountry,
+    store.euFeeSchedule as EuFeeScheduleEntry[] | undefined,
   );
 }
 
@@ -419,14 +433,22 @@ export async function sumAutoEuCustomsFeesForPeriod(
     }
   }
 
-  const counts = await countEuOrdersByDay(
-    storeIds,
-    dayKeys,
-    storeTimeZone,
-    analyticsSessionCountry,
-  );
-  const { total } = await sumFeesFromDayCounts(counts, baseCurrency);
-  return total;
+  let total = 0;
+  for (const storeId of storeIds) {
+    const store = await Store.findById(storeId)
+      .select("euFeeSchedule ianaTimezone analyticsSessionCountry")
+      .lean();
+    const byDay = await sumAutoEuCustomsFeesByDay(
+      storeId,
+      dayKeys,
+      baseCurrency,
+      storeTimeZone ?? store?.ianaTimezone,
+      analyticsSessionCountry ?? store?.analyticsSessionCountry,
+      store?.euFeeSchedule as EuFeeScheduleEntry[] | undefined,
+    );
+    for (const amount of byDay.values()) total += amount;
+  }
+  return Math.round(total * 100) / 100;
 }
 
 /** @deprecated use sumAutoEuCustomsFeesForPeriod */
@@ -488,6 +510,7 @@ export async function buildEuCustomsFeeAutoSummary(
     cogsPercent?: number | null;
     cogsPercentIncludesEuFee?: boolean | null;
     cogsSchedule?: CogsScheduleEntry[] | null;
+    euFeeSchedule?: EuFeeScheduleEntry[] | null;
   },
   baseCurrency: string,
   periodSlice?: PeriodSlice,
@@ -517,6 +540,7 @@ export async function buildEuCustomsFeeAutoSummary(
   const { total: periodFee, byDay } = await sumFeesFromDayCounts(
     periodCounts,
     baseCurrency,
+    store.euFeeSchedule,
   );
 
   const recentKeys = filterDayKeysWhereEuFeeApplies(
@@ -542,6 +566,7 @@ export async function buildEuCustomsFeeAutoSummary(
   const { byDay: recentByDay } = await sumFeesFromDayCounts(
     recentCounts,
     baseCurrency,
+    store.euFeeSchedule,
   );
   const recentDays: EuCustomsFeeDaySummary[] = recentKeys
     .map((dateKey) => ({
@@ -555,7 +580,7 @@ export async function buildEuCustomsFeeAutoSummary(
 
   return {
     automatic: true,
-    feePerOrderEur: EU_CUSTOMS_FEE_PER_ORDER_EUR,
+    feePerOrderEur: latestEuFeeScheduleEntry(store.euFeeSchedule).feePerOrderEur,
     effectiveFrom: EU_CUSTOMS_FEE_EFFECTIVE_FROM,
     baseCurrency,
     periodEuOrders: periodOrders,

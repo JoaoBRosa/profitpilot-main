@@ -39,10 +39,10 @@ export function EuCustomsFeeAutoPanel({
             EU customs fee (automatic)
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Win-Win: {summary.feePerOrderEur} € per paid order
-            to the EU — its own line on P&amp;L (not in COGS %).
-            From {summary.effectiveFrom}. Cancelled without shipment are
-            corrected on sync.
+            Win-Win fee per paid EU order — €3 until 31 Oct 2026, then{" "}
+            {summary.feePerOrderEur} € from 1 Nov 2026. Own line on P&amp;L
+            (not in COGS %). From {summary.effectiveFrom}. Cancelled without
+            shipment are corrected on sync.
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-sm font-medium text-muted-foreground">
@@ -89,8 +89,8 @@ export function EuCustomsFeeAutoPanel({
                   </Sensitive>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {summary.periodEuOrders} EU order{summary.periodEuOrders === 1 ? "" : "s"} ×{" "}
-                  {summary.feePerOrderEur} €
+                  {summary.periodEuOrders} EU order{summary.periodEuOrders === 1 ? "" : "s"} ·
+                  current fee {summary.feePerOrderEur} €
                 </p>
               </div>
               <div className="rounded-lg border border-border bg-muted/30 p-3">

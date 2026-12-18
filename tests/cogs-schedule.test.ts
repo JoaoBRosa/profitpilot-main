@@ -58,7 +58,7 @@ describe("cogs schedule", () => {
     assert.equal(seeded[0]!.cogsPercentIncludesEuFee, false);
   });
 
-  it("adds the €3 fee only on days whose structure does not include it", () => {
+  it("adds the EU fee only on days whose structure does not include it", () => {
     assert.equal(
       cogsScheduleIncludesEuFeeOnDate(
         schedule,

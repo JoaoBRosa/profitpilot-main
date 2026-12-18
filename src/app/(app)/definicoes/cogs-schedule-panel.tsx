@@ -114,7 +114,7 @@ function EditCogsEntryForm({
           onChange={(e) => setIncludesFee(e.target.checked)}
           className="mt-0.5 h-4 w-4 rounded border-border"
         />
-        <span>This % already includes the €3 EU fee per order</span>
+        <span>This % already includes the EU fee per order</span>
       </label>
       <button
         type="submit"
@@ -233,9 +233,10 @@ export function CogsSchedulePanel({
         <form action={action} className="space-y-4 border-t border-border pt-4">
           <p className="text-sm font-medium">New cost structure</p>
           <p className="text-xs text-muted-foreground">
-            Example: 35% with the €3 fee on top until 30 November, then 37% with
-            the €3 already included from 1 December onwards. You can pick dates
-            in the past.
+            Example: 35% with the EU fee on top until 30 November, then 37% with
+            the EU fee already included from 1 December onwards. You can pick
+            dates in the past. The fee amount itself is set in the EU fee
+            history (€3 until 31 Oct 2026, €5 from 1 Nov).
           </p>
 
           {state.error && (
@@ -301,10 +302,10 @@ export function CogsSchedulePanel({
                 className="mt-0.5 h-4 w-4 rounded border-border"
               />
               <span>
-                This % already includes the €3 EU fee per order
+                This % already includes the EU fee per order
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Leave off to add €3/order on EU destinations as its own P&amp;L
-                  line for this period.
+                  Leave off to add the dated EU fee on EU destinations as its
+                  own P&amp;L line for this period.
                 </span>
               </span>
             </label>

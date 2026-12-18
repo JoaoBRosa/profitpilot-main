@@ -26,6 +26,7 @@ import type { CogsMode } from "@/lib/cogs-modes";
 import { listCashEntriesForWorkspace } from "@/lib/cash-entries";
 import { FeeSchedulePanel } from "./fee-schedule-panel";
 import { CogsSchedulePanel } from "./cogs-schedule-panel";
+import { EuFeeSchedulePanel } from "./eu-fee-schedule-panel";
 import { OwnedWorkspacesPanel } from "./owned-workspaces-panel";
 import { StoreSettingsBlock } from "./store-settings-block";
 import { StoreDataPanel } from "./store-data-panel";
@@ -52,6 +53,12 @@ import {
   cogsScheduleAppliesEuFee,
   type CogsScheduleEntry,
 } from "@/lib/cogs-schedule";
+import {
+  buildEuFeeScheduleViews,
+  ensureEuFeeSchedule,
+  latestEuFeeScheduleEntry,
+  type EuFeeScheduleEntry,
+} from "@/lib/eu-fee-schedule";
 import {
   dateKeyInTimezone,
   importDateKey,
@@ -493,6 +500,38 @@ export default async function DefinicoesPage() {
                           defaultIncludesEuFee={Boolean(
                             s.cogsPercentIncludesEuFee,
                           )}
+                        />
+                      )}
+                      {appliesAutoEuCustomsFees(cogsMode, {
+                        cogsPercentIncludesEuFee: s.cogsPercentIncludesEuFee,
+                        cogsScheduleAppliesEuFee:
+                          cogsMode === "percent"
+                            ? cogsScheduleAppliesEuFee(
+                                s.cogsSchedule as
+                                  | CogsScheduleEntry[]
+                                  | undefined,
+                                s.cogsPercentIncludesEuFee,
+                              )
+                            : undefined,
+                      }) && (
+                        <EuFeeSchedulePanel
+                          storeId={String(s._id)}
+                          canEdit={canEditStores}
+                          importStartDateKey={floorKey}
+                          entries={buildEuFeeScheduleViews(
+                            ensureEuFeeSchedule(
+                              s.euFeeSchedule as
+                                | EuFeeScheduleEntry[]
+                                | undefined,
+                            ),
+                          )}
+                          currentLabel={`${String(
+                            latestEuFeeScheduleEntry(
+                              s.euFeeSchedule as
+                                | EuFeeScheduleEntry[]
+                                | undefined,
+                            ).feePerOrderEur,
+                          ).replace(".", ",")} € / order`}
                         />
                       )}
                       <FeeSchedulePanel

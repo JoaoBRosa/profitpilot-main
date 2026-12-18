@@ -47,7 +47,7 @@ describe("eu-customs-countries", () => {
 });
 
 describe("eu-customs-fee — regras", () => {
-  it("taxa fixa 3 EUR por order UE", () => {
+  it("opening Win-Win amount is 3 EUR before the 1 Nov 2026 change", () => {
     assert.equal(EU_CUSTOMS_FEE_PER_ORDER_EUR, 3);
   });
 
@@ -62,7 +62,7 @@ describe("eu-customs-fee — regras", () => {
   it("COGS de produto exclui a taxa UE da percentagem", () => {
     assert.equal(productCogsExcludingEuFee(4303.03, 0), 4303.03);
     assert.equal(productCogsExcludingEuFee(4303.03, 150), 4153.03);
-    assert.equal(EU_CUSTOMS_FEE_PNL_LABEL.includes("3 €"), true);
+    assert.equal(EU_CUSTOMS_FEE_PNL_LABEL, "Taxa UE");
   });
 
   it("vigência desde 2026-06-26", () => {

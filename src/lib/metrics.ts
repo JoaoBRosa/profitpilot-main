@@ -3537,7 +3537,7 @@ export async function buildWorkspaceSummary(
       scoped.profitSharePercent,
     );
     const partnerCut = operatingNetProfit - netProfit;
-    /** Waterfall: COGS de produto vs taxa UE (3 €/order) em linha própria. */
+    /** Waterfall: COGS de produto vs taxa UE (valor datado) em linha própria. */
     const euCustomsFee = cur.euCustomsFee ?? 0;
     const waterfallCogs = productCogsExcludingEuFee(cur.cogs, euCustomsFee);
 

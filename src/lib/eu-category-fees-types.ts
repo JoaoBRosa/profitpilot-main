@@ -1,9 +1,10 @@
-/** Win-Win: €3 por order enviada para a UE — vigência desde 26/06/2026 (hora China). */
+/** Win-Win EU fee starts 26/06/2026. Amount is dated: €3 until 31 Oct 2026, €5 from 1 Nov 2026. */
 export const EU_CUSTOMS_FEE_EFFECTIVE_FROM = "2026-06-26";
 
 /** @deprecated use EU_CUSTOMS_FEE_EFFECTIVE_FROM */
 export const EU_CATEGORY_FEE_EFFECTIVE_FROM = EU_CUSTOMS_FEE_EFFECTIVE_FROM;
 
+/** Opening Win-Win amount before the 1 Nov 2026 change. */
 export const EU_CUSTOMS_FEE_PER_ORDER_EUR = 3;
 
 export type EuCustomsFeeDaySummary = {

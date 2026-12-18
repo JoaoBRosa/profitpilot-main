@@ -1,6 +1,6 @@
 import { isValidCogsPercent } from "@/lib/cogs-percent";
 
-/** Dated COGS % + whether that % already includes the €3 EU fee. */
+/** Dated COGS % + whether that % already includes the EU fee. */
 export type CogsScheduleEntry = {
   /** Civil day YYYY-MM-DD (store timezone) from which this structure applies. */
   effectiveFromKey: string;
@@ -87,7 +87,7 @@ export function latestCogsScheduleEntry(
   return sorted.length > 0 ? sorted[sorted.length - 1]! : null;
 }
 
-/** True when any dated structure still adds the €3 EU fee on top of COGS %. */
+/** True when any dated structure still adds the EU fee on top of COGS %. */
 export function cogsScheduleAppliesEuFee(
   schedule: CogsScheduleEntry[] | undefined | null,
   fallbackIncludesEuFee?: boolean | null,
@@ -144,8 +144,8 @@ export function formatCogsScheduleRangeLabel(
 export function formatCogsScheduleLabel(entry: CogsScheduleEntry): string {
   const pct = String(entry.cogsPercent).replace(".", ",");
   return entry.cogsPercentIncludesEuFee
-    ? `${pct}% · €3 EU fee included`
-    : `${pct}% · €3 EU fee added on top`;
+    ? `${pct}% · EU fee included`
+    : `${pct}% · EU fee added on top`;
 }
 
 export type CogsScheduleEntryView = {

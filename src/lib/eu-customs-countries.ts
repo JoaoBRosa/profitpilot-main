@@ -1,4 +1,4 @@
-/** Países UE/EEE onde a Win-Win aplica €3 por order (código ISO 3166-1 alpha-2). */
+/** Países UE/EEE onde a Win-Win aplica a taxa por order (código ISO 3166-1 alpha-2). */
 export const EU_SHIPPING_COUNTRY_CODES = [
   "AT",
   "BE",

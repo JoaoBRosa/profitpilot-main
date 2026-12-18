@@ -219,10 +219,10 @@ export default async function CogsPage({
         </p>
         {showEuCustomsFeeInfo && scoped && (
           <p className="mt-2 text-sm text-muted-foreground">
-            The EU customs fee (€3 per paid order to
-            EU destinations) is not in COGS % — it is its own line on
-            P&amp;L. It counts on the day and is corrected on sync if cancelled
-            without shipment — see the detail on the{" "}
+            The EU customs fee (€3 per paid order until 31 Oct 2026, then €5
+            from 1 Nov, on EU destinations) is not in COGS % — it is its own
+            line on P&amp;L. It counts on the day and is corrected on sync if
+            cancelled without shipment — see the detail on the{" "}
             <a
               href={`/metricas?store=${String(scoped._id)}`}
               className="text-accent hover:underline"
@@ -287,8 +287,8 @@ export default async function CogsPage({
                   {scoped.cogsPercent != null
                     ? `${String(scoped.cogsPercent).replace(".", ",")}%`
                     : "a percentagem definida"}{" "}
-                  of gross revenue as product cost — without the EU fee of
-                  €3/order, which enters P&amp;L as its own line.
+                  of gross revenue as product cost — without the dated EU fee,
+                  which enters P&amp;L as its own line.
                   Refunds do not change COGS on the sale day — they enter on
                   P&amp;L no dia em que a Shopify os emite.
                 </p>

@@ -21,7 +21,7 @@ export async function ShopifyExtraFeesSection({
   const store = await findStoreForUser(
     user,
     storeId,
-    "name cogsMode cogsPercent cogsPercentIncludesEuFee cogsSchedule workspaceId ianaTimezone importStartDate createdAt analyticsSessionCountry",
+    "name cogsMode cogsPercent cogsPercentIncludesEuFee cogsSchedule euFeeSchedule workspaceId ianaTimezone importStartDate createdAt analyticsSessionCountry",
     { activeOnly: true },
   );
   if (!store) return null;
