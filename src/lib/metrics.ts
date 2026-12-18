@@ -153,6 +153,8 @@ import {
   sumChargebacksByStore,
   sumChargebacksForStoreDay,
   sumChargebacksByDayKey,
+  sumWonChargebackRevenueByDay,
+  sumWonChargebackRevenueByStore,
 } from "@/lib/dispute-cost";
 import { buildStoreColorMap } from "@/lib/store-colors";
 import {
@@ -620,6 +622,18 @@ async function aggregateStoreAggs(
         addEuCustomsFeeToAgg(result.get(String(s._id))!, fees);
       }),
   );
+
+  const wonRevenueByStore = await sumWonChargebackRevenueByStore(
+    storeOids,
+    slice,
+    sharedTimeZone,
+  );
+  for (const [sid, amount] of wonRevenueByStore) {
+    if (amount <= 0) continue;
+    const agg = result.get(sid);
+    if (!agg) continue;
+    agg.revenue += amount;
+  }
 
   return result;
 }
@@ -1331,6 +1345,28 @@ async function aggregateDailyOrders(
     }
   }
 
+  if (storeOids.length) {
+    const wonByDay = await sumWonChargebackRevenueByDay(
+      storeOids,
+      slice,
+      storeTimeZone,
+    );
+    for (const [dateKey, amount] of wonByDay) {
+      if (amount <= 0) continue;
+      const data = result.get(dateKey) ?? {
+        revenue: 0,
+        cogs: 0,
+        shipping: 0,
+        fees: 0,
+        refunds: 0,
+        orders: 0,
+        euCustomsFee: 0,
+      };
+      data.revenue += amount;
+      result.set(dateKey, data);
+    }
+  }
+
   return result;
 }
 
@@ -1445,6 +1481,19 @@ async function aggregateDailyOrdersByStore(
           }
           map.set(key, row);
         }
+      }
+
+      const wonByDay = await sumWonChargebackRevenueByDay(
+        [store._id],
+        slice,
+        tz,
+      );
+      for (const [dateKey, amount] of wonByDay) {
+        if (amount <= 0) continue;
+        const key = storeDayKey(dateKey, sid);
+        const row = map.get(key) ?? zeroRow();
+        row.revenue += amount;
+        map.set(key, row);
       }
 
       const euMode = hybridDay ? priorMode : mode;
@@ -2922,6 +2971,13 @@ export async function buildWorkspaceSummary(
         await sumEuCategoryFeesForPeriod([storeOid], slice, storeTz),
       );
     }
+
+    const wonByStore = await sumWonChargebackRevenueByStore(
+      storeOid ? [storeOid] : stores.map((s) => s._id),
+      slice,
+      storeTz,
+    );
+    for (const amount of wonByStore.values()) agg.revenue += amount;
 
     return agg;
   }

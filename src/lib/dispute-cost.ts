@@ -11,6 +11,12 @@ import {
   orderDateMatchInTimezone,
 } from "@/lib/store-timezone";
 import { convertToBaseCurrency } from "@/lib/fx";
+import {
+  isWonDispute,
+  wonChargebackRevenueDateKey,
+} from "@/lib/won-chargeback";
+
+export { isWonDispute, wonChargebackRevenueDateKey } from "@/lib/won-chargeback";
 
 const num = (v: unknown): number => {
   const n = Number(v);
@@ -19,10 +25,9 @@ const num = (v: unknown): number => {
 
 type DateSlice = Pick<ResolvedPeriod, "start" | "end" | "specificDates">;
 
-/** Disputa ganha pelo merchant — montante já não é custo. */
+/** Disputa ganha pelo merchant — montante entra em REV, não como custo. */
 export function disputeCountsAsCost(status?: string | null): boolean {
-  const s = (status ?? "").toLowerCase().replace(/-/g, "_");
-  return s !== "won";
+  return !isWonDispute(status);
 }
 
 /**
@@ -36,33 +41,48 @@ export function effectiveChargebackAmount(
   return Math.max(0, num(disputeAmount) - num(orderRefunded));
 }
 
-function initiatedAtMatch(
+function dateFieldMatch(
+  field: "initiatedAt" | "finalizedAt",
   slice: DateSlice,
   storeTz?: string | null,
 ): Record<string, unknown> {
   if (storeTz) {
     const m = orderDateMatchInTimezone(slice, storeTz);
-    if ("orderDate" in m) return { initiatedAt: m.orderDate };
+    if ("orderDate" in m) return { [field]: m.orderDate };
     if ("$or" in m) {
       return {
         $or: (m.$or as Array<{ orderDate: unknown }>).map((clause) => ({
-          initiatedAt: clause.orderDate,
+          [field]: clause.orderDate,
         })),
       };
     }
   }
   const m = orderDateMatch(slice);
-  if ("orderDate" in m) return { initiatedAt: m.orderDate };
+  if ("orderDate" in m) return { [field]: m.orderDate };
   if ("$or" in m) {
     return {
       $or: (m.$or as Array<{ orderDate: unknown }>).map((clause) => ({
-        initiatedAt: clause.orderDate,
+        [field]: clause.orderDate,
       })),
     };
   }
   return {
-    initiatedAt: { $gte: slice.start, $lte: slice.end },
+    [field]: { $gte: slice.start, $lte: slice.end },
   };
+}
+
+function initiatedAtMatch(
+  slice: DateSlice,
+  storeTz?: string | null,
+): Record<string, unknown> {
+  return dateFieldMatch("initiatedAt", slice, storeTz);
+}
+
+function finalizedAtMatch(
+  slice: DateSlice,
+  storeTz?: string | null,
+): Record<string, unknown> {
+  return dateFieldMatch("finalizedAt", slice, storeTz);
 }
 
 type DisputeLean = {
@@ -267,6 +287,90 @@ export async function sumChargebacksByDayKey(
     byDay.set(dayKey, (byDay.get(dayKey) ?? 0) + effective);
   }
   return byDay;
+}
+
+type WonDisputeLean = {
+  storeId: Types.ObjectId;
+  amount?: number | null;
+  currency?: string | null;
+  status?: string | null;
+  finalizedAt?: Date | null;
+};
+
+const WON_STATUS_FILTER = { status: { $regex: /^won$/i } };
+
+async function loadWonDisputes(
+  storeIds: Types.ObjectId[],
+  slice: DateSlice,
+  storeTz?: string | null,
+): Promise<WonDisputeLean[]> {
+  if (!storeIds.length) return [];
+  return Dispute.find({
+    storeId: { $in: storeIds },
+    ...WON_STATUS_FILTER,
+    finalizedAt: { $ne: null },
+    ...finalizedAtMatch(slice, storeTz),
+  })
+    .select("storeId amount currency status finalizedAt")
+    .lean();
+}
+
+/** REV de chargebacks ganhos, no dia em que foram ganhos. Vale para todo o histórico. */
+export async function sumWonChargebackRevenueByDay(
+  storeIds: Types.ObjectId[],
+  slice: DateSlice,
+  storeTz?: string | null,
+  baseCurrency?: string | null,
+): Promise<Map<string, number>> {
+  const byDay = new Map<string, number>();
+  const disputes = await loadWonDisputes(storeIds, slice, storeTz);
+  if (!disputes.length) return byDay;
+  const currency = await resolveBaseCurrency(storeIds, baseCurrency);
+  const tz = storeTz?.trim() ? storeTz : "UTC";
+  for (const d of disputes) {
+    const dateKey = wonChargebackRevenueDateKey(d.status, d.finalizedAt, tz);
+    if (!dateKey || !d.finalizedAt) continue;
+    const amount = await disputeAmountInBase(
+      num(d.amount),
+      d.currency,
+      d.finalizedAt,
+      currency,
+      tz,
+    );
+    if (amount <= 0.009) continue;
+    byDay.set(dateKey, (byDay.get(dateKey) ?? 0) + amount);
+  }
+  return byDay;
+}
+
+/** REV de chargebacks ganhos por loja, no período do dia em que foram ganhos. */
+export async function sumWonChargebackRevenueByStore(
+  storeIds: Types.ObjectId[],
+  slice: DateSlice,
+  storeTz?: string | null,
+  baseCurrency?: string | null,
+): Promise<Map<string, number>> {
+  const byStore = new Map<string, number>();
+  const disputes = await loadWonDisputes(storeIds, slice, storeTz);
+  if (!disputes.length) return byStore;
+  const currency = await resolveBaseCurrency(storeIds, baseCurrency);
+  const tz = storeTz?.trim() ? storeTz : "UTC";
+  for (const d of disputes) {
+    if (!wonChargebackRevenueDateKey(d.status, d.finalizedAt, tz) || !d.finalizedAt) {
+      continue;
+    }
+    const amount = await disputeAmountInBase(
+      num(d.amount),
+      d.currency,
+      d.finalizedAt,
+      currency,
+      tz,
+    );
+    if (amount <= 0.009) continue;
+    const sid = String(d.storeId);
+    byStore.set(sid, (byStore.get(sid) ?? 0) + amount);
+  }
+  return byStore;
 }
 
 /** Total de chargebacks no período. */
