@@ -241,7 +241,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     expiresAt: { $gt: new Date() },
   });
   if (!session) {
-    cookieStore.delete(SESSION_COOKIE);
+    // Page renders cannot clear cookies. A stale cookie is ignored here;
+    // login overwrites it, and logout clears it.
     return null;
   }
 
@@ -258,7 +259,6 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const user = await User.findById(session.userId);
   if (!user) {
     await Session.deleteOne({ _id: session._id });
-    cookieStore.delete(SESSION_COOKIE);
     return null;
   }
 
@@ -280,10 +280,10 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     ? await Workspace.findById(membership.workspaceId)
     : null;
 
-  // Sessão órfã (sem membership/workspace) — apaga cookie para não loop login↔dashboard.
+  // Orphan session (no membership/workspace). Leave the cookie; /login does
+  // not bounce back to the dashboard unless getCurrentUser finds a real user.
   if (!membership || !workspace) {
     await Session.deleteOne({ _id: session._id });
-    cookieStore.delete(SESSION_COOKIE);
     return null;
   }
 
