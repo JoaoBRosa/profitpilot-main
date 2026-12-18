@@ -20,6 +20,16 @@ const FeeScheduleEntrySchema = new Schema(
   { _id: false },
 );
 
+const CogsScheduleEntrySchema = new Schema(
+  {
+    /** Dia civil YYYY-MM-DD (fuso da loja) — esta estrutura vale desde este dia. */
+    effectiveFromKey: { type: String, required: true },
+    cogsPercent: { type: Number, required: true, min: 0, max: 100 },
+    cogsPercentIncludesEuFee: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+
 const SyncStateSchema = new Schema(
   {
     status: {
@@ -112,6 +122,11 @@ const StoreSchema = new Schema(
      * do not add that fee again on the P&L.
      */
     cogsPercentIncludesEuFee: { type: Boolean, default: false },
+    /**
+     * Dated COGS % structures. Each entry applies from `effectiveFromKey`.
+     * `cogsPercent` / `cogsPercentIncludesEuFee` mirror the latest entry.
+     */
+    cogsSchedule: { type: [CogsScheduleEntrySchema], default: [] },
     /**
      * Percent of this store’s *positive* net profit that counts in the P&L (0–100).
      * You always book 100% of costs. Partners only share profit, never losses.

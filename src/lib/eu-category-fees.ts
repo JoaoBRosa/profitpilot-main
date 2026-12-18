@@ -28,7 +28,14 @@ import { getBaseCurrency } from "@/lib/manual-cogs";
 import type { CogsMode } from "@/lib/cogs-modes";
 import { appliesAutoEuCustomsFees } from "@/lib/cogs-modes";
 import {
+  cogsScheduleAppliesEuFee,
+  cogsScheduleIncludesEuFeeOnDate,
+  ensureCogsSchedule,
+  type CogsScheduleEntry,
+} from "@/lib/cogs-schedule";
+import {
   dayKeysBetweenInTimezone,
+  importDateKey,
   normalizeStoreTimezone,
 } from "@/lib/store-timezone";
 import type { PeriodSlice } from "@/lib/ad-spend";
@@ -283,26 +290,101 @@ export async function sumAutoEuCustomsFeesByDay(
   return byDay;
 }
 
+function storeCogsFloorKey(store: {
+  importStartDate?: Date | null;
+  createdAt?: Date | null;
+  ianaTimezone?: string | null;
+}): string {
+  const tz = normalizeStoreTimezone(store.ianaTimezone);
+  return (
+    importDateKey(store.importStartDate, store.createdAt, tz) ??
+    "1970-01-01"
+  );
+}
+
+function storeAppliesEuFeeOnAnyDay(store: {
+  cogsMode?: string | null;
+  cogsPercent?: number | null;
+  cogsPercentIncludesEuFee?: boolean | null;
+  cogsSchedule?: CogsScheduleEntry[] | null;
+}): boolean {
+  const mode = store.cogsMode as CogsMode;
+  if (mode !== "percent") {
+    return appliesAutoEuCustomsFees(mode, {
+      cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+    });
+  }
+  const schedule = ensureCogsSchedule(
+    store.cogsSchedule,
+    {
+      cogsPercent: store.cogsPercent,
+      cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+    },
+    "1970-01-01",
+  );
+  return appliesAutoEuCustomsFees(mode, {
+    cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+    cogsScheduleAppliesEuFee: cogsScheduleAppliesEuFee(
+      schedule,
+      store.cogsPercentIncludesEuFee,
+    ),
+  });
+}
+
+function filterDayKeysWhereEuFeeApplies(
+  store: {
+    cogsMode?: string | null;
+    cogsPercent?: number | null;
+    cogsPercentIncludesEuFee?: boolean | null;
+    cogsSchedule?: CogsScheduleEntry[] | null;
+    importStartDate?: Date | null;
+    createdAt?: Date | null;
+    ianaTimezone?: string | null;
+  },
+  dayKeys: string[],
+): string[] {
+  if ((store.cogsMode ?? "shopify") !== "percent") return dayKeys;
+  const floorKey = storeCogsFloorKey(store);
+  const schedule = ensureCogsSchedule(
+    store.cogsSchedule,
+    {
+      cogsPercent: store.cogsPercent,
+      cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+    },
+    floorKey,
+  );
+  return dayKeys.filter(
+    (dateKey) =>
+      !cogsScheduleIncludesEuFeeOnDate(
+        schedule,
+        {
+          cogsPercent: store.cogsPercent,
+          cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+        },
+        dateKey,
+        floorKey,
+      ),
+  );
+}
+
+const EU_FEE_STORE_SELECT =
+  "workspaceId ianaTimezone cogsMode cogsPercent cogsPercentIncludesEuFee cogsSchedule analyticsSessionCountry importStartDate createdAt";
+
 /** @deprecated use sumAutoEuCustomsFeesByDay */
 export async function sumEuCategoryFeesByDay(
   storeId: Types.ObjectId,
   dayKeys: string[],
 ): Promise<Map<string, number>> {
-  const store = await Store.findById(storeId)
-    .select("workspaceId ianaTimezone cogsMode cogsPercentIncludesEuFee analyticsSessionCountry")
-    .lean();
-  if (
-    !store ||
-    !appliesAutoEuCustomsFees(store.cogsMode as CogsMode, {
-      cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
-    })
-  ) {
+  const store = await Store.findById(storeId).select(EU_FEE_STORE_SELECT).lean();
+  if (!store || !storeAppliesEuFeeOnAnyDay(store)) {
     return new Map();
   }
+  const eligibleKeys = filterDayKeysWhereEuFeeApplies(store, dayKeys);
+  if (!eligibleKeys.length) return new Map();
   const baseCurrency = await getBaseCurrency(store.workspaceId);
   return sumAutoEuCustomsFeesByDay(
     storeId,
-    dayKeys,
+    eligibleKeys,
     baseCurrency,
     store.ianaTimezone,
     store.analyticsSessionCountry,
@@ -355,24 +437,43 @@ export async function sumEuCategoryFeesForPeriod(
 ): Promise<number> {
   if (!storeIds.length) return 0;
   const store = await Store.findById(storeIds[0])
-    .select("workspaceId cogsMode cogsPercentIncludesEuFee analyticsSessionCountry")
+    .select(EU_FEE_STORE_SELECT)
     .lean();
-  if (
-    !store ||
-    !appliesAutoEuCustomsFees(store.cogsMode as CogsMode, {
-      cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
-    })
-  ) {
+  if (!store || !storeAppliesEuFeeOnAnyDay(store)) {
     return 0;
   }
   const baseCurrency = await getBaseCurrency(store.workspaceId);
-  return sumAutoEuCustomsFeesForPeriod(
-    storeIds,
-    slice,
-    baseCurrency,
-    storeTimeZone,
-    store.analyticsSessionCountry,
-  );
+  if ((store.cogsMode ?? "shopify") !== "percent") {
+    return sumAutoEuCustomsFeesForPeriod(
+      storeIds,
+      slice,
+      baseCurrency,
+      storeTimeZone,
+      store.analyticsSessionCountry,
+    );
+  }
+  let dayKeys: string[];
+  if (slice.specificDates?.length) {
+    dayKeys = [...slice.specificDates];
+  } else if (storeTimeZone) {
+    dayKeys = dayKeysBetweenInTimezone(
+      slice.start,
+      slice.end,
+      normalizeStoreTimezone(storeTimeZone),
+    );
+  } else {
+    dayKeys = [];
+    let cur = startOfDay(slice.start);
+    const end = startOfDay(slice.end);
+    while (cur <= end) {
+      dayKeys.push(formatDateInput(cur));
+      cur = addDays(cur, 1);
+    }
+  }
+  const fees = await sumEuCategoryFeesByDay(storeIds[0]!, dayKeys);
+  let total = 0;
+  for (const amount of fees.values()) total += amount;
+  return Math.round(total * 100) / 100;
 }
 
 export async function buildEuCustomsFeeAutoSummary(
@@ -383,6 +484,10 @@ export async function buildEuCustomsFeeAutoSummary(
     analyticsSessionCountry?: string | null;
     importStartDate?: Date | null;
     createdAt?: Date | null;
+    cogsMode?: string | null;
+    cogsPercent?: number | null;
+    cogsPercentIncludesEuFee?: boolean | null;
+    cogsSchedule?: CogsScheduleEntry[] | null;
   },
   baseCurrency: string,
   periodSlice?: PeriodSlice,
@@ -398,7 +503,10 @@ export async function buildEuCustomsFeeAutoSummary(
       specificDates: undefined,
     } satisfies PeriodSlice);
 
-  const periodDayKeys = dayKeysBetweenInTimezone(slice.start, slice.end, tz);
+  const periodDayKeys = filterDayKeysWhereEuFeeApplies(
+    store,
+    dayKeysBetweenInTimezone(slice.start, slice.end, tz),
+  );
   const periodCounts = await countEuOrdersByDay(
     [store._id],
     periodDayKeys,
@@ -411,11 +519,14 @@ export async function buildEuCustomsFeeAutoSummary(
     baseCurrency,
   );
 
-  const recentKeys = filterEuCustomsFeeDayKeys(
-    dayKeysBetweenInTimezone(
-      addDays(startOfDay(new Date()), -(recentLimit - 1)),
-      startOfDay(new Date()),
-      tz,
+  const recentKeys = filterDayKeysWhereEuFeeApplies(
+    store,
+    filterEuCustomsFeeDayKeys(
+      dayKeysBetweenInTimezone(
+        addDays(startOfDay(new Date()), -(recentLimit - 1)),
+        startOfDay(new Date()),
+        tz,
+      ),
     ),
   )
     .filter((k) => k <= today)
@@ -482,14 +593,9 @@ export async function countMissingEuCustomsOrdersWithoutCountry(
   fromDateKey = EU_CUSTOMS_FEE_EFFECTIVE_FROM,
 ): Promise<number> {
   const store = await Store.findById(storeId)
-    .select("analyticsSessionCountry cogsMode cogsPercentIncludesEuFee")
+    .select(EU_FEE_STORE_SELECT)
     .lean();
-  if (
-    !store ||
-    !appliesAutoEuCustomsFees(store.cogsMode as CogsMode, {
-      cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
-    })
-  ) {
+  if (!store || !storeAppliesEuFeeOnAnyDay(store)) {
     return 0;
   }
   if (

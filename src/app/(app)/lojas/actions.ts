@@ -223,6 +223,18 @@ export async function addStoreAction(
   const feeSchedule: FeeScheduleEntry[] = [
     { effectiveFromKey: floorKey, ...feeConfig },
   ];
+  const cogsSchedule =
+    cogsMode === "percent" && isValidCogsPercent(cogsPercent)
+      ? [
+          {
+            effectiveFromKey: floorKey,
+            cogsPercent,
+            cogsPercentIncludesEuFee: Boolean(
+              parsed.data.cogsPercentIncludesEuFee,
+            ),
+          },
+        ]
+      : [];
 
   const bankrollMode = parsed.data.bankrollMode === "own" ? "own" : "workspace";
   let startingBalance = 0;
@@ -257,6 +269,7 @@ export async function addStoreAction(
     cogsMode,
     cogsPercent,
     cogsPercentIncludesEuFee: Boolean(parsed.data.cogsPercentIncludesEuFee),
+    cogsSchedule,
     cogsInputCurrency,
     profitSharePercent: parsed.data.profitSharePercent,
     credentials,

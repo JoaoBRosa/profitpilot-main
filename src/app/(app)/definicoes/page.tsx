@@ -25,6 +25,7 @@ import { canAccessStore } from "@/lib/store-access";
 import type { CogsMode } from "@/lib/cogs-modes";
 import { listCashEntriesForWorkspace } from "@/lib/cash-entries";
 import { FeeSchedulePanel } from "./fee-schedule-panel";
+import { CogsSchedulePanel } from "./cogs-schedule-panel";
 import { OwnedWorkspacesPanel } from "./owned-workspaces-panel";
 import { StoreSettingsBlock } from "./store-settings-block";
 import { StoreDataPanel } from "./store-data-panel";
@@ -43,6 +44,14 @@ import {
   shopifyOrderConversionPercent,
   type FeeScheduleEntry,
 } from "@/lib/fee-schedule";
+import {
+  buildCogsScheduleViews,
+  ensureCogsSchedule,
+  formatCogsScheduleLabel,
+  latestCogsScheduleEntry,
+  cogsScheduleAppliesEuFee,
+  type CogsScheduleEntry,
+} from "@/lib/cogs-schedule";
 import {
   dateKeyInTimezone,
   importDateKey,
@@ -198,6 +207,13 @@ export default async function DefinicoesPage() {
       if (
         !appliesAutoEuCustomsFees(mode, {
           cogsPercentIncludesEuFee: s.cogsPercentIncludesEuFee,
+          cogsScheduleAppliesEuFee:
+            mode === "percent"
+              ? cogsScheduleAppliesEuFee(
+                  s.cogsSchedule as CogsScheduleEntry[] | undefined,
+                  s.cogsPercentIncludesEuFee,
+                )
+              : undefined,
         })
       )
         return;
@@ -440,6 +456,45 @@ export default async function DefinicoesPage() {
                             s.externalGatewayPayoutBusinessDays ?? null,
                         }}
                       />
+                      {(cogsMode === "percent" ||
+                        (s.cogsSchedule?.length ?? 0) > 0 ||
+                        s.cogsPercent != null) && (
+                        <CogsSchedulePanel
+                          storeId={String(s._id)}
+                          canEdit={canEditStores}
+                          importStartDateKey={floorKey}
+                          entries={buildCogsScheduleViews(
+                            ensureCogsSchedule(
+                              s.cogsSchedule as CogsScheduleEntry[] | undefined,
+                              {
+                                cogsPercent: s.cogsPercent,
+                                cogsPercentIncludesEuFee:
+                                  s.cogsPercentIncludesEuFee,
+                              },
+                              floorKey,
+                            ),
+                          )}
+                          currentLabel={(() => {
+                            const cogsSched = ensureCogsSchedule(
+                              s.cogsSchedule as CogsScheduleEntry[] | undefined,
+                              {
+                                cogsPercent: s.cogsPercent,
+                                cogsPercentIncludesEuFee:
+                                  s.cogsPercentIncludesEuFee,
+                              },
+                              floorKey,
+                            );
+                            const latestCogs = latestCogsScheduleEntry(cogsSched);
+                            return latestCogs
+                              ? formatCogsScheduleLabel(latestCogs)
+                              : "No percent structure yet";
+                          })()}
+                          defaultPercent={s.cogsPercent ?? null}
+                          defaultIncludesEuFee={Boolean(
+                            s.cogsPercentIncludesEuFee,
+                          )}
+                        />
+                      )}
                       <FeeSchedulePanel
                         storeId={String(s._id)}
                         canEdit={canEditStores}

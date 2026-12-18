@@ -8,6 +8,7 @@ import {
 import { getBaseCurrency } from "@/lib/manual-cogs";
 import type { CogsMode } from "@/lib/cogs-modes";
 import { EuCustomsFeeAutoPanel } from "@/components/dashboard/eu-customs-fee-auto-panel";
+import { cogsScheduleAppliesEuFee } from "@/lib/cogs-schedule";
 
 export async function ShopifyExtraFeesSection({
   storeId,
@@ -20,13 +21,26 @@ export async function ShopifyExtraFeesSection({
   const store = await findStoreForUser(
     user,
     storeId,
-    "name cogsMode workspaceId ianaTimezone importStartDate createdAt analyticsSessionCountry",
+    "name cogsMode cogsPercent cogsPercentIncludesEuFee cogsSchedule workspaceId ianaTimezone importStartDate createdAt analyticsSessionCountry",
     { activeOnly: true },
   );
   if (!store) return null;
 
   const mode = (store.cogsMode ?? "shopify") as CogsMode;
-  if (!appliesAutoEuCustomsFees(mode)) return null;
+  if (
+    !appliesAutoEuCustomsFees(mode, {
+      cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+      cogsScheduleAppliesEuFee:
+        mode === "percent"
+          ? cogsScheduleAppliesEuFee(
+              store.cogsSchedule,
+              store.cogsPercentIncludesEuFee,
+            )
+          : undefined,
+    })
+  ) {
+    return null;
+  }
 
   await purgeLegacyManualEuFeesForStore(store._id);
 

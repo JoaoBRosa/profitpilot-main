@@ -285,9 +285,9 @@ export function StoreSettingsForm({
               </label>
               <div className="relative">
                 <DecimalInput
-                  name="cogsPercent"
+                  name={store.cogsPercent != null ? undefined : "cogsPercent"}
                   value={cogsPercent}
-                  disabled={!canEdit}
+                  disabled={!canEdit || store.cogsPercent != null}
                   onChange={(e) => {
                     setCogsPercent(e.target.value);
                     if (e.target.value.trim()) setCogsMode("percent");
@@ -295,11 +295,14 @@ export function StoreSettingsForm({
                   className={inputCls}
                   placeholder="e.g. 30 or 30,5"
                 />
+                {store.cogsPercent != null && (
+                  <input type="hidden" name="cogsPercent" value={cogsPercent} />
+                )}
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                Type a number to use COGS as this % of each order’s gross
-                revenue (before refunds). Leave empty if you use Shopify,
-                variant, order or by-day COGS instead.
+                {store.cogsPercent != null
+                  ? "This is the current %. To use a different structure from a date, including a past date, use the cost structure history below. Earlier orders keep their own period."
+                  : "Type a number to use COGS as this % of each order’s gross revenue (before refunds). Leave empty if you use Shopify, variant, order or by-day COGS instead."}
               </p>
               {(effectiveCogsMode === "percent" || cogsPercent.trim() !== "") && (
                 <label className="mt-3 flex items-start gap-2 text-sm">
@@ -307,10 +310,13 @@ export function StoreSettingsForm({
                     name="cogsPercentIncludesEuFee"
                     type="checkbox"
                     checked={cogsPercentIncludesEuFee}
-                    disabled={!canEdit}
+                    disabled={!canEdit || store.cogsPercent != null}
                     onChange={(e) => setCogsPercentIncludesEuFee(e.target.checked)}
                     className="mt-0.5 h-4 w-4 rounded border-border"
                   />
+                  {store.cogsPercent != null && cogsPercentIncludesEuFee && (
+                    <input type="hidden" name="cogsPercentIncludesEuFee" value="on" />
+                  )}
                   <span>
                     This % already includes the €3 EU fee per order
                     <span className="mt-0.5 block text-xs text-muted-foreground">

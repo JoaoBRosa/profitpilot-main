@@ -3,6 +3,10 @@ import type { AnyBulkWriteOperation } from "mongoose";
 import { Types } from "mongoose";
 import { orderNetRevenue } from "@/lib/order-revenue";
 import { cogsFromRevenuePercent, orderGrossRevenueAmount } from "@/lib/cogs-percent";
+import {
+  resolveCogsScheduleForDateKey,
+  type CogsScheduleEntry,
+} from "@/lib/cogs-schedule";
 import { backfillOrderNetRevenueForStore } from "@/lib/order-backfill";
 import {
   backfillOrderLinePricesForStore,
@@ -10,6 +14,7 @@ import {
 } from "@/lib/order-price-backfill";
 import {
   dateKeyInTimezone,
+  importDateKey,
   normalizeStoreTimezone,
 } from "@/lib/store-timezone";
 import { connectToDatabase } from "@/lib/db";
@@ -1527,12 +1532,31 @@ export async function syncOrdersPage(
       const refunded = num(o.totalRefundedSet?.shopMoney.amount);
       const shipping = 0;
       const netRevenue = orderNetRevenue({ subtotal, totalPrice, refunded });
-      // Modo "percent": COGS = % fixa da receita bruta (antes de reembolsos).
+      // Modo "percent": COGS = % da receita bruta vigente na data da encomenda.
+      const storeTz = normalizeStoreTimezone(store.ianaTimezone);
+      const cogsFloorKey =
+        importDateKey(store.importStartDate, store.createdAt, storeTz) ??
+        dateKeyInTimezone(new Date(store.createdAt ?? Date.now()), storeTz);
+      const orderDateKey = dateKeyInTimezone(orderDate, storeTz);
+      const percentEntry =
+        store.cogsMode === "percent"
+          ? resolveCogsScheduleForDateKey(
+              store.cogsSchedule as CogsScheduleEntry[] | undefined,
+              {
+                cogsPercent: store.cogsPercent,
+                cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+              },
+              orderDateKey,
+              cogsFloorKey,
+            )
+          : null;
+      const cogsPercentForOrder =
+        percentEntry?.cogsPercent ?? store.cogsPercent;
       const cogs =
-        store.cogsMode === "percent" && store.cogsPercent != null
+        store.cogsMode === "percent" && cogsPercentForOrder != null
           ? cogsFromRevenuePercent(
               orderGrossRevenueAmount(netRevenue, refunded),
-              store.cogsPercent,
+              cogsPercentForOrder,
             )
           : perLineCogs;
       const feesForBase = existingFees.get(o.id) ?? 0;

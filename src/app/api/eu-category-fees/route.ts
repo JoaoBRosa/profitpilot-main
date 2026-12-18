@@ -13,6 +13,7 @@ import {
 } from "@/lib/eu-category-fees";
 import { getBaseCurrency } from "@/lib/manual-cogs";
 import type { CogsMode } from "@/lib/cogs-modes";
+import { cogsScheduleAppliesEuFee } from "@/lib/cogs-schedule";
 
 export async function GET(req: Request) {
   try {
@@ -29,7 +30,7 @@ export async function GET(req: Request) {
     const store = await findStoreForUser(
       user,
       storeId,
-      "name cogsMode workspaceId ianaTimezone importStartDate createdAt analyticsSessionCountry",
+      "name cogsMode cogsPercent cogsPercentIncludesEuFee cogsSchedule workspaceId ianaTimezone importStartDate createdAt analyticsSessionCountry",
       { activeOnly: true },
     );
     if (!store) {
@@ -37,7 +38,18 @@ export async function GET(req: Request) {
     }
 
     const mode = (store.cogsMode ?? "shopify") as CogsMode;
-    if (!appliesAutoEuCustomsFees(mode)) {
+    if (
+      !appliesAutoEuCustomsFees(mode, {
+        cogsPercentIncludesEuFee: store.cogsPercentIncludesEuFee,
+        cogsScheduleAppliesEuFee:
+          mode === "percent"
+            ? cogsScheduleAppliesEuFee(
+                store.cogsSchedule,
+                store.cogsPercentIncludesEuFee,
+              )
+            : undefined,
+      })
+    ) {
       return NextResponse.json({ automatic: false });
     }
 

@@ -42,11 +42,20 @@ export function syncsShopifyProductCosts(
  */
 export function appliesAutoEuCustomsFees(
   mode: CogsMode | null | undefined,
-  opts?: { cogsPercentIncludesEuFee?: boolean | null },
+  opts?: {
+    cogsPercentIncludesEuFee?: boolean | null;
+    /** When a dated schedule exists, apply the fee if any period still adds it. */
+    cogsScheduleAppliesEuFee?: boolean | null;
+  },
 ): boolean {
   const m = mode ?? defaultCogsMode();
   if (m === "day") return false;
-  if (m === "percent" && opts?.cogsPercentIncludesEuFee) return false;
+  if (m === "percent") {
+    if (opts?.cogsScheduleAppliesEuFee != null) {
+      return Boolean(opts.cogsScheduleAppliesEuFee);
+    }
+    if (opts?.cogsPercentIncludesEuFee) return false;
+  }
   return true;
 }
 

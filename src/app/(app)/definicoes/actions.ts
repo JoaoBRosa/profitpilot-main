@@ -31,8 +31,14 @@ import {
   isCogsMode,
   type CogsMode,
 } from "@/lib/cogs-modes";
-import { applyRevenuePercentCogsToStoreOrders } from "@/lib/apply-percent-cogs";
 import { isValidCogsPercent } from "@/lib/cogs-percent";
+import { latestCogsScheduleEntry } from "@/lib/cogs-schedule";
+import {
+  persistStoreCogsSchedule,
+  recalculateAllPercentCogs,
+  seedStoreCogsSchedule,
+  storeCogsFloorKey,
+} from "@/lib/cogs-schedule-persist";
 import { resolveCogsModeForStoreSessionCountries } from "@/lib/session-cogs-policy";
 import { parseLocaleNumber, parseLocaleNumberOrZero } from "@/lib/parse-number";
 
@@ -224,7 +230,7 @@ export async function updateStoreSettingsAction(
   const store = await findStoreForUser(
     user,
     d.storeId,
-    "_id analyticsSessionCountry analyticsSessionCountries platform cogsMode cogsDayFromKey cogsModePriorToDayForce",
+    "_id analyticsSessionCountry analyticsSessionCountries platform cogsMode cogsPercent cogsPercentIncludesEuFee cogsSchedule cogsDayFromKey cogsModePriorToDayForce importStartDate createdAt ianaTimezone",
   );
   if (!store) return { error: "Store not found or no access." };
 
@@ -304,8 +310,28 @@ export async function updateStoreSettingsAction(
     );
   }
 
-  if (cogsMode === "percent") {
-    await applyRevenuePercentCogsToStoreOrders(d.storeId, d.cogsPercent);
+  if (cogsMode === "percent" && isValidCogsPercent(d.cogsPercent)) {
+    const hadSchedule = Array.isArray(store.cogsSchedule)
+      ? store.cogsSchedule.length > 0
+      : false;
+    const hadPercent = isValidCogsPercent(store.cogsPercent);
+    let schedule = await seedStoreCogsSchedule(store);
+    const latest = latestCogsScheduleEntry(schedule);
+    if (!latest) {
+      schedule = [
+        {
+          effectiveFromKey: storeCogsFloorKey(store),
+          cogsPercent: d.cogsPercent,
+          cogsPercentIncludesEuFee: Boolean(d.cogsPercentIncludesEuFee),
+        },
+      ];
+    }
+    await persistStoreCogsSchedule(d.storeId, schedule);
+    // First time this store uses % COGS: apply it to imported orders.
+    // Later changes go through dated structures so earlier days stay intact.
+    if (!hadSchedule && !hadPercent) {
+      await recalculateAllPercentCogs(d.storeId);
+    }
   }
 
   if (countriesChanged) {

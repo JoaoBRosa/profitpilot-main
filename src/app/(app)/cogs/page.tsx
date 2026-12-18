@@ -18,6 +18,7 @@ import {
 } from "@/lib/manual-cogs";
 import { mergePaidOrderFilter } from "@/lib/order-financial-status";
 import { appliesAutoEuCustomsFees } from "@/lib/eu-category-fees";
+import { cogsScheduleAppliesEuFee } from "@/lib/cogs-schedule";
 import {
   COGS_MODE_LABELS,
   tracksVariantCogs,
@@ -45,7 +46,7 @@ export default async function CogsPage({
   if (!user) return null;
 
   const stores = await Store.find(activeStoreQueryForUser(user))
-    .select("name currency cogsMode cogsPercent cogsInputCurrency workspaceId importStartDate createdAt ianaTimezone")
+    .select("name currency cogsMode cogsPercent cogsPercentIncludesEuFee cogsSchedule cogsInputCurrency workspaceId importStartDate createdAt ianaTimezone")
     .lean();
   const scoped =
     storeId && canAccessStore(user.storeAccess, storeId)
@@ -126,7 +127,18 @@ export default async function CogsPage({
   }
 
   const showEuCustomsFeeInfo =
-    scoped && activeMode && appliesAutoEuCustomsFees(activeMode);
+    scoped &&
+    activeMode &&
+    appliesAutoEuCustomsFees(activeMode, {
+      cogsPercentIncludesEuFee: scoped.cogsPercentIncludesEuFee,
+      cogsScheduleAppliesEuFee:
+        activeMode === "percent"
+          ? cogsScheduleAppliesEuFee(
+              scoped.cogsSchedule,
+              scoped.cogsPercentIncludesEuFee,
+            )
+          : undefined,
+    });
 
   const showVariantTable = variantStoreIds.length > 0;
 
@@ -198,7 +210,7 @@ export default async function CogsPage({
                     scoped?.cogsPercent != null
                       ? `${String(scoped.cogsPercent).replace(".", ",")}%`
                       : "—%"
-                  } of each sale’s gross revenue (without the €3 EU fee, which is its own line). Change the percentage in Settings.`
+                  } of each sale’s gross revenue for the current cost structure. Earlier dates can use a different % and EU-fee setting. Change structures in Settings.`
                 : scoped
                 ? "Products sold on this store without a defined cost."
                 : showVariantTable
